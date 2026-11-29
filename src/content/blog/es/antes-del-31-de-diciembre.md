@@ -18,6 +18,8 @@ sources:
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2002-25039'
   - label: 'Ley 58/2003 General Tributaria, art. 65.2 - deudas que no se pueden aplazar'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186'
+  - label: 'Real Decreto-ley 43/2026 - gastos de difícil justificación al 10 % en 2026 y nuevo plazo de renuncia a módulos (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
 ---
 
 El 31 de diciembre cierra el ejercicio. Lo que no hagas antes ya no cuenta para el impuesto de este año, y algunas opciones solo se pueden pedir en diciembre. Esta es la lista que repasamos con nuestros clientes cada fin de año.
@@ -33,6 +35,8 @@ Para el IRPF, los ingresos y los gastos se imputan al año en que se **devengan*
 - Los bienes que duran más de un año (ordenadores, maquinaria, vehículo) no se deducen de golpe: se amortizan desde que empiezas a usarlos.
 
 Lo que puedes deducir y cómo justificarlo lo explicamos en [gastos deducibles de autónomos](/blog/gastos-deducibles-autonomos).
+
+**Novedad de 2026:** si estás en estimación directa simplificada, este año la deducción por gastos de difícil justificación sube del 5 % al **10 %**, con un máximo de **3.000 €** (antes, 2.000 €). Se aplica ya en el 130 del cuarto trimestre, que se presenta en enero.
 
 ### 2. Aporta a tu plan de pensiones, si te interesa
 

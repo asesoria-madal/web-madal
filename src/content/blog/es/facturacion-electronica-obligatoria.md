@@ -7,7 +7,7 @@ seoTitle: "Factura electrónica obligatoria y Verifactu: las diferencias"
 seoDescription: "Factura electrónica obligatoria: quién está obligado, desde cuándo y en qué se diferencia de Verifactu, las dos normas que más se confunden."
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-10-13
+updatedDate: 2026-11-29
 sources:
   - label: 'Ley 18/2022, de creación y crecimiento de empresas ("Crea y Crece")'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-15818'
@@ -19,7 +19,7 @@ Es muy habitual mezclar dos obligaciones que no son la misma cosa: Verifactu y l
 
 <aside class="aviso">
 
-**Aviso: posible aplazamiento de Verifactu a octubre de 2028.** Hacienda lo ha anunciado, pero aún no está en el BOE: hasta entonces siguen vigentes las fechas de 2027. [Qué se sabe](/blog/aplazamiento-verifactu-2028).
+**Actualización (25 de noviembre de 2026): Verifactu se aplaza al 6 de octubre de 2028.** Lo ha publicado el BOE (Real Decreto-ley 43/2026), con la misma fecha para sociedades y autónomos. [Qué cambia](/blog/aplazamiento-verifactu-2028).
 
 </aside>
 

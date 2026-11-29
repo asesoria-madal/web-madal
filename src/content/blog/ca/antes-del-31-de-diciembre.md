@@ -18,6 +18,8 @@ sources:
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2002-25039'
   - label: 'Llei 58/2003 general tributària, art. 65.2 - deutes que no es poden ajornar'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186'
+  - label: 'Reial decret llei 43/2026 - despeses de difícil justificació al 10 % el 2026 i nou termini de renúncia als mòduls (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
 ---
 
 El 31 de desembre es tanca l’exercici. El que no facis abans ja no compta per a l’impost d’aquest any, i algunes opcions només es poden demanar al desembre. Aquesta és la llista que repassem amb els nostres clients cada final d’any.
@@ -33,6 +35,8 @@ A l’IRPF, els ingressos i les despeses s’imputen a l’any en què es **meri
 - Els béns que duren més d’un any (ordinadors, maquinària, vehicle) no es dedueixen de cop: s’amortitzen des que els comences a fer servir.
 
 Què pots deduir i com justificar-ho ho expliquem a [despeses deduïbles dels autònoms](/ca/blog/gastos-deducibles-autonomos).
+
+**Novetat del 2026:** si estàs en estimació directa simplificada, aquest any la deducció per despeses de difícil justificació puja del 5 % al **10 %**, amb un màxim de **3.000 €** (abans, 2.000 €). S’aplica ja al 130 del quart trimestre, que es presenta al gener.
 
 ### 2. Aporta al pla de pensions, si t’interessa
 

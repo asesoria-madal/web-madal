@@ -7,7 +7,7 @@ seoTitle: "Mandatory e-invoicing vs. Verifactu: what's the difference"
 seoDescription: "Mandatory e-invoicing in Spain: who must comply, from when, and how it differs from Verifactu, the two rules people mix up the most."
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-10-13
+updatedDate: 2026-11-29
 sources:
   - label: 'Ley 18/2022, business creation and growth act ("Crea y Crece")'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-15818'
@@ -19,7 +19,7 @@ It's very common to mix up two obligations that aren't the same thing: Verifactu
 
 <aside class="aviso">
 
-**Notice: possible postponement of Verifactu to October 2028.** The Tax Ministry has announced it, but it is not in the BOE yet: until then the 2027 dates still apply. [What we know](/en/blog/aplazamiento-verifactu-2028).
+**Update (25 November 2026): Verifactu is postponed to 6 October 2028.** It has been published in the BOE (Royal Decree-law 43/2026), with the same date for companies and freelancers. [What changes](/en/blog/aplazamiento-verifactu-2028).
 
 </aside>
 

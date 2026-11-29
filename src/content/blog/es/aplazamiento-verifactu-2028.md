@@ -1,54 +1,50 @@
 ---
 lang: es
 slug: aplazamiento-verifactu-2028
-title: 'Verifactu se aplaza a octubre de 2028: qué ha anunciado Hacienda y qué sigue vigente'
-description: 'Hacienda ha anunciado un tercer aplazamiento de Verifactu. Todavía no está en el BOE: qué fechas siguen vigentes y qué hacer mientras tanto.'
-seoTitle: "Verifactu se aplaza a octubre de 2028: qué sigue vigente"
+title: 'Verifactu se aplaza al 6 de octubre de 2028: ya está en el BOE'
+description: 'El Real Decreto-ley 43/2026 aplaza Verifactu al 6 de octubre de 2028, la misma fecha para sociedades y autónomos. Qué dice la norma y qué no cambia.'
+seoTitle: 'Verifactu se aplaza a octubre de 2028: ya es oficial'
+seoDescription: 'El BOE del 25 de noviembre de 2026 aplaza Verifactu al 6 de octubre de 2028 para sociedades y autónomos. Qué dice el Real Decreto-ley 43/2026 y qué hacer mientras tanto.'
 cat: fiscalidad
 date: 2026-10-13
+updatedDate: 2026-11-29
 sources:
+  - label: 'Real Decreto-ley 43/2026, disposición final primera - nueva fecha de Verifactu (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
   - label: 'Real Decreto 1007/2023 - Reglamento que desarrolla Verifactu'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2023-24840'
-  - label: 'Real Decreto-ley 15/2025 - aplazamiento del calendario a 2027 (norma vigente)'
-    url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2025-24446'
 ---
 
 <aside class="aviso">
 
-**Es un anuncio, no una norma publicada.** A fecha de hoy el aplazamiento no está en el BOE. Mientras no se publique, las fechas legalmente vigentes siguen siendo las de 2027.
+**Actualizado el 29 de noviembre de 2026.** Lo que en octubre era un anuncio de Hacienda ya es norma: el BOE del 25 de noviembre publicó el Real Decreto-ley 43/2026.
 
 </aside>
 
-## Qué ha anunciado Hacienda
+## Qué ha publicado el BOE
 
-El 5 de octubre de 2026, el Ministerio de Hacienda comunicó su intención de aplazar de nuevo las obligaciones pendientes de Verifactu hasta **octubre de 2028**, con una única fecha para sociedades y autónomos. Sería el tercer aplazamiento de esta obligación.
+El **Real Decreto-ley 43/2026**, de 24 de noviembre, cambia la disposición final cuarta del Real Decreto 1007/2023, que es la que fijaba cuándo había que tener adaptado el programa de facturación.
 
-Para que sea efectivo hace falta modificar el Real Decreto 1007/2023, que es el que fija los plazos en su disposición final cuarta. Esa modificación todavía no se ha publicado.
+Ya no hay una fecha propia para Verifactu: ahora coincide con el **último plazo de la factura electrónica obligatoria** entre empresas y profesionales, el del Real Decreto 238/2026. Ese plazo acaba el **6 de octubre de 2028**.
 
-## Qué fechas siguen vigentes hoy
+## Qué cambia
 
-Hasta que el BOE publique el cambio, rige lo que estableció el Real Decreto-ley 15/2025, de 2 de diciembre:
+- **Una sola fecha para todos:** 6 de octubre de 2028, para sociedades y autónomos. Antes eran el 1 de enero de 2027 (sociedades) y el 1 de julio de 2027 (resto).
+- **En 2027 no es obligatorio.** Puedes seguir facturando como ahora.
+- **Los fabricantes de software** tienen nueve meses, desde la orden ministerial que lo desarrolla, para ofrecer sus programas adaptados.
 
-- **1 de enero de 2027**, para sociedades y empresas.
-- **1 de julio de 2027**, para autónomos y el resto de obligados.
+**Un matiz:** un real decreto-ley está en vigor desde que se publica, pero el Congreso tiene que convalidarlo en un plazo de 30 días hábiles. Si no lo convalida, decae. Actualizaremos este artículo con lo que pase.
 
-Si el aplazamiento se aprueba tal como se ha anunciado, estas fechas dejarían de aplicarse y pasaría a contar octubre de 2028. Mientras tanto, apoyarse en el anuncio y no en el BOE es arriesgado: si se retrasa o cambia, las fechas de 2027 seguirían en pie.
+## Qué no cambia
 
-## No lo confundas con la factura electrónica entre empresas
-
-Es un error muy frecuente. Verifactu es una obligación sobre el **programa** con el que facturas. La factura electrónica B2B de la Ley Crea y Crece es otra obligación distinta, sobre el **formato** de las facturas entre empresas y autónomos.
-
-Esta segunda sí tiene ya calendario publicado, con la Orden HAC/1028/2026: **6 de octubre de 2027** para empresas con más de 8 millones de euros de facturación y **6 de octubre de 2028** para el resto. El anuncio de Hacienda no la modifica. Lo explicamos en [Facturación electrónica obligatoria: qué es y en qué se diferencia de Verifactu](/blog/facturacion-electronica-obligatoria).
+- **Los requisitos son los mismos:** huella encadenada, registros que no se pueden borrar y código QR en cada factura.
+- **La factura electrónica entre empresas** mantiene su calendario: 6 de octubre de 2027 para empresas que facturan más de 8 millones de euros y 6 de octubre de 2028 para el resto. Lo explicamos en [facturación electrónica obligatoria](/blog/facturacion-electronica-obligatoria).
+- **La sanción** por usar un programa que no cumple, cuando llegue la fecha, sigue siendo de 50.000 € por ejercicio.
 
 ## Qué hacer mientras tanto
 
-- **No te relajes.** Aunque la fecha se retrase, el cambio de fondo es el mismo: tu programa de facturación tendrá que adaptarse.
-- **Comprueba ahora si el tuyo es compatible.** Es más barato revisarlo con margen que a contrarreloj.
-- **Si facturas gratis con la herramienta de la Agencia Tributaria,** no cambia nada para ti: lo explicamos en [No necesitas pagar ningún programa para cumplir con Verifactu](/blog/facturar-gratis-con-verifactu).
-- **Fíate solo del BOE.** Las guías que dan 2028 como definitivo se adelantan a lo publicado.
+- **Aprovecha el margen.** En 2028 llegarán a la vez Verifactu y la factura electrónica, así que conviene elegir un programa que resuelva las dos.
+- **Si facturas con Excel o Word,** tendrás que cambiar antes de esa fecha.
+- **Si facturas poco,** la aplicación gratuita de la Agencia Tributaria ya cumple: [no necesitas pagar ningún programa](/blog/facturar-gratis-con-verifactu).
 
-Tienes el resumen general de qué es Verifactu y a quién afecta en [Verifactu: qué es y cuándo te afecta](/blog/verifactu-2026).
-
-## Actualizaremos este artículo
-
-En cuanto se publique la norma en el BOE, cambiaremos este texto con las fechas definitivas. Si quieres que revisemos cómo te afecta, escríbenos a [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).
+Tienes el resumen de qué es Verifactu y a quién afecta en [Verifactu: qué es y desde cuándo es obligatorio](/blog/verifactu-2026). Si quieres que revisemos cómo te afecta, escríbenos a [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).

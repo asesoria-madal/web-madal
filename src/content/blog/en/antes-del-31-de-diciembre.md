@@ -18,6 +18,8 @@ sources:
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2002-25039'
   - label: 'Law 58/2003, General Tax Act, art. 65.2 - debts that cannot be deferred'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186'
+  - label: 'Royal Decree-law 43/2026 - hard-to-justify expenses at 10% in 2026 and new deadline to leave modules (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
 ---
 
 The tax year closes on 31 December. Whatever you do not do before then no longer counts for this year's tax, and some options can only be requested in December. This is the list we go through with our clients at the end of every year.
@@ -33,6 +35,8 @@ For personal income tax (IRPF), income and expenses go to the year in which they
 - Assets that last more than a year (computers, machinery, a vehicle) are not deducted all at once: they are depreciated from the moment you start using them.
 
 What you can deduct and how to back it up is explained in [deductible expenses for the self-employed](/en/blog/gastos-deducibles-autonomos).
+
+**New for 2026:** if you are under simplified direct assessment, this year the deduction for hard-to-justify expenses rises from 5% to **10%**, up to **€3,000** (previously €2,000). It already applies to the fourth-quarter form 130, filed in January.
 
 ### 2. Pay into your pension plan, if it suits you
 

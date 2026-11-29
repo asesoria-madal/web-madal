@@ -6,6 +6,7 @@ description: 'Todos los plazos de 2027, mes a mes: IVA, IRPF, retenciones e Impu
 seoTitle: 'Calendario fiscal 2027 para autónomos y SL, mes a mes'
 cat: fiscalidad
 date: 2026-11-07
+updatedDate: 2026-11-29
 sources:
   - label: 'Agencia Tributaria - Calendario del contribuyente (la edición de 2027 aún no está publicada)'
     url: 'https://sede.agenciatributaria.gob.es/Sede/presentacion-declaraciones-calendario-contribuyente.html'
@@ -34,7 +35,6 @@ Si eres autónomo o tienes una SL pequeña, tu año gira en torno a estos plazos
 
 | Hasta el | Modelo | Qué es | A quién afecta |
 |---|---|---|---|
-| **1 de enero** | VeriFactu | Obligatorio para sociedades, según la norma vigente | Sociedades que facturan con programa informático |
 | **20 de enero** | 111, 115, 123 | Retenciones del cuarto trimestre de 2026 | Quien paga nóminas, a profesionales, alquileres o capital mobiliario |
 | **1 de febrero** | 303 | IVA del cuarto trimestre de 2026 | Autónomos y sociedades |
 | **1 de febrero** | 130, 131 | Pago fraccionado de IRPF del cuarto trimestre de 2026 | Autónomos obligados a presentarlo |
@@ -43,10 +43,10 @@ Si eres autónomo o tienes una SL pequeña, tu año gira en torno a estos plazos
 | **1 de febrero** | 180, 190 | Resúmenes anuales de retenciones de 2026 | Quien presentó 115 o 111 |
 | **1 de marzo** | 347 | Operaciones con terceros de 2026, por encima de 3.005,06 € | Quien las tenga, salvo quien esté en el SII |
 | **31 de marzo** | 720 | Bienes en el extranjero | Quien los tenga por más de 50.000 € |
+| **Marzo** | IVA anual | Plazo para elegir el nuevo régimen de declaración anual del IVA para 2027 (una declaración al año y tres pagos a cuenta) | Autónomos con hasta 85.000 € de volumen de operaciones en 2026 |
 | **20 de abril** | 303, 130, 131, 111, 115, 123, 349 | Primer trimestre | Según el modelo |
 | **20 de abril** | 202 | Primer pago fraccionado de Sociedades | Sociedades obligadas |
 | **Abril a junio** | 100, 714 | Campaña de la Renta y Patrimonio de 2026. Fechas aún sin confirmar | Personas físicas |
-| **1 de julio** | VeriFactu | Obligatorio para autónomos y el resto, según la norma vigente | Quien factura con programa informático |
 | **20 de julio** | 303, 130, 131, 111, 115, 123, 349 | Segundo trimestre | Según el modelo |
 | **26 de julio** | 200 | Impuesto de Sociedades de 2026, si el ejercicio coincide con el año natural | Sociedades |
 | **20 de octubre** | 303, 130, 131, 111, 115, 123, 349 | Tercer trimestre | Según el modelo |
@@ -55,9 +55,9 @@ Si eres autónomo o tienes una SL pequeña, tu año gira en torno a estos plazos
 
 Este calendario es para quien presenta por trimestres. Si declaras cada mes, como las grandes empresas o quien está en el registro de devolución mensual, tus plazos son otros.
 
-## VeriFactu: 1 de enero y 1 de julio, mientras no cambie el BOE
+## VeriFactu ya no llega en 2027
 
-Hacienda ha anunciado que aplazará VeriFactu a octubre de 2028, pero todavía no está en el BOE. Mientras no se publique, siguen vigentes el 1 de enero de 2027 para sociedades y el 1 de julio de 2027 para el resto. Te lo explicamos en [el aplazamiento de VeriFactu](/blog/aplazamiento-verifactu-2028).
+El Real Decreto-ley 43/2026 (BOE del 25 de noviembre de 2026) ha aplazado VeriFactu al **6 de octubre de 2028**, la misma fecha para sociedades y autónomos. En 2027 no es obligatorio. Te lo explicamos en [el aplazamiento de VeriFactu](/blog/aplazamiento-verifactu-2028).
 
 ## Si domicilias el pago, tienes menos tiempo
 
