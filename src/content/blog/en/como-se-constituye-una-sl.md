@@ -1,12 +1,13 @@
 ---
 lang: en
 slug: como-se-constituye-una-sl
-title: 'How to set up an SL in Spain: steps, capital and timing'
-description: 'Minimum capital, the 5 steps in the process, and how long it takes: the full guide, with a notary or through CIRCE.'
-seoDescription: "How to set up an SL in Spain: minimum capital, the 5 steps, how long it takes and what it costs, with a notary or through CIRCE."
+title: 'How to set up an SL in Spain: steps, documents, cost and timing'
+description: 'Minimum capital, the 5 steps in the process, the documents you need, the total cost and how long it takes: the full guide, with a notary or through CIRCE.'
+seoTitle: 'Set up an SL in Spain: steps, documents and cost'
+seoDescription: "How to set up an SL (limited company) in Spain step by step: minimum capital, documents you need, total notary and Registry cost, timing and whether you can do it online through CIRCE."
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-11-07
+updatedDate: 2026-11-29
 sources:
   - label: 'Ley 18/2022, business creation and growth act - minimum share capital of €1'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-15818'
@@ -46,6 +47,30 @@ That mandatory 20% keeps going into the legal reserve every year until, between 
 If you file through CIRCE, one of the partners must also create the [Virtual Wallet](/en/blog/cartera-virtual-circe) first: without it and without enough balance, the application cannot be submitted.
 
 With standard bylaws and up to €3,100 of capital, steps 3 and 5 cost €60 + VAT for the notary and €40 + VAT for the registrar; above that, or with custom bylaws, the cost goes up. We cover the full comparison in [CIRCE or the traditional route: what actually changes](/en/blog/montar-sl-circe-o-tradicional).
+
+## What documents you need
+
+- **ID or NIE** of each partner and of the director. If a partner is a foreigner, see [setting up an SL as a foreigner](/en/blog/constituir-sl-extranjero).
+- **Three possible names** for the company, in order of preference.
+- **The activity** it will carry out (the corporate purpose) and the company's **registered address**.
+- **How much capital** each partner contributes and how the shares are split.
+- **Who will be the director** and whether they will be paid for the role. These are points in the [articles of association](/en/blog/estatutos-sl) worth deciding before signing.
+- **Proof of paying in the capital** to an account in the name of the company being formed, or the declaration of responsibility if the notary accepts it.
+
+## How much it costs in total
+
+| Item | With standard articles and capital up to €3,100 |
+|---|---|
+| Notary | €60 + VAT |
+| Companies Registry | €40 + VAT |
+| Our service, including the name application | €175 + VAT |
+| **Total** | **€275 + VAT** (€332.75 including VAT) |
+
+With custom articles or more capital, the notary and Registry cost more. The full breakdown is in [how much it costs to set up an SL](/en/blog/cuanto-cuesta-constituir-sl).
+
+## Can you set up an SL online?
+
+Yes. Through **CIRCE**, the online filing system, much of the process is done online: the Single Electronic Document (DUE) gathers the details and sends them to the notary, the Tax Agency and the Registry. The deed is still signed before a notary. To file through CIRCE you need the [Virtual Wallet](/en/blog/cartera-virtual-circe).
 
 ## How long it takes
 

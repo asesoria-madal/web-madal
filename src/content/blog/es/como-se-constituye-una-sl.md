@@ -1,12 +1,13 @@
 ---
 lang: es
 slug: como-se-constituye-una-sl
-title: 'Cómo constituir una SL en España: pasos, capital y plazos'
-description: 'Capital mínimo, los 5 pasos del trámite y cuánto tardas: la guía completa, con notario o por CIRCE.'
-seoDescription: "Capital mínimo, reserva legal, los 5 pasos del trámite y cuánto tardas en constituir una SL: la guía completa, con notario o por CIRCE."
+title: 'Cómo crear una SL en España: pasos, documentos, coste y plazos'
+description: 'Capital mínimo, los 5 pasos del trámite, qué documentos necesitas, cuánto cuesta en total y cuánto tardas: la guía completa, con notario o por CIRCE.'
+seoTitle: 'Crear una SL en España: pasos, documentos y coste'
+seoDescription: "Cómo crear una SL paso a paso: capital mínimo, documentos que necesitas, coste total de notaría y Registro, plazos y si se puede hacer online por CIRCE."
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-11-07
+updatedDate: 2026-11-29
 sources:
   - label: 'Ley 18/2022, de creación y crecimiento de empresas - capital social mínimo de 1 €'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-15818'
@@ -46,6 +47,30 @@ Ese 20% obligatorio sigue destinándose a reserva legal cada año hasta que, ent
 Si tramitas por CIRCE, además, uno de los socios tiene que crear antes la [Cartera Virtual](/blog/cartera-virtual-circe): sin ella y sin saldo no se puede enviar el trámite.
 
 Con estatutos tipo y capital hasta 3.100 €, los pasos 3 y 5 cuestan 60 € + IVA de notario y 40 € + IVA de registrador; por encima de esa cifra, o con estatutos a medida, el coste sube. Lo desarrollamos con la comparación completa en [CIRCE o vía tradicional: qué cambia de verdad](/blog/montar-sl-circe-o-tradicional).
+
+## Qué documentos necesitas
+
+- **DNI o NIE** de cada socio y del administrador. Si algún socio es extranjero, mira [constituir una SL siendo extranjero](/blog/constituir-sl-extranjero).
+- **Tres nombres** posibles para la sociedad, por orden de preferencia.
+- **La actividad** a la que se va a dedicar (el objeto social) y el **domicilio** de la sociedad.
+- **Cuánto capital** aporta cada socio y cómo se reparten las participaciones.
+- **Quién será administrador** y si cobrará por el cargo. Son puntos de los [estatutos](/blog/estatutos-sl) que conviene decidir antes de firmar.
+- **El justificante del ingreso del capital** en una cuenta a nombre de la sociedad en constitución, o la declaración de responsabilidad si el notario la admite.
+
+## Cuánto cuesta en total
+
+| Concepto | Con estatutos tipo y capital hasta 3.100 € |
+|---|---|
+| Notaría | 60 € + IVA |
+| Registro Mercantil | 40 € + IVA |
+| Nuestra gestión, con la solicitud del nombre incluida | 175 € + IVA |
+| **Total** | **275 € + IVA** (332,75 € con IVA) |
+
+Con estatutos a medida o más capital, la notaría y el Registro cuestan más. El desglose completo está en [cuánto cuesta constituir una SL](/blog/cuanto-cuesta-constituir-sl).
+
+## ¿Se puede crear una SL online?
+
+Sí. Por **CIRCE**, el sistema de tramitación telemática, gran parte del trámite se hace por internet: el Documento Único Electrónico (DUE) reúne los datos y se envía a la notaría, Hacienda y el Registro. La escritura se sigue firmando ante notario. Para tramitar por CIRCE hace falta la [Cartera Virtual](/blog/cartera-virtual-circe).
 
 ## Cuánto se tarda
 

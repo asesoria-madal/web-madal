@@ -1,61 +1,64 @@
 ---
 lang: es
 slug: cuanto-cuesta-realmente-un-empleado
-title: 'Cuánto cuesta realmente un empleado: coste empresa vs. salario neto'
-description: 'El salario que ve tu empleado en su nómina no es ni de lejos lo que te cuesta a ti cada mes.'
-seoTitle: "Cuánto cuesta un empleado: coste empresa vs. salario neto"
-seoDescription: "El salario de la nómina no es lo que te cuesta un empleado. Qué cotiza la empresa a la Seguridad Social y cuánto suma, con un ejemplo con varios sueldos."
+title: 'Cuánto le cuesta un trabajador a la empresa en 2026: cotizaciones y ejemplos'
+description: 'El sueldo de la nómina no es lo que te cuesta un trabajador. Encima va la Seguridad Social de la empresa, alrededor de un 32 % más. Te lo calculamos con ejemplos.'
+seoTitle: 'Cuánto cuesta un trabajador a la empresa en 2026 (con ejemplos)'
+seoDescription: 'Coste de un trabajador para la empresa en 2026: tipos de cotización a la Seguridad Social, tabla con sueldos de 1.200 a 3.000 €, media jornada y qué le queda neto al trabajador.'
 cat: laboral
 date: 2026-10-07
+updatedDate: 2026-11-29
 sources:
-  - label: 'Real Decreto Legislativo 8/2015, texto refundido de la Ley General de la Seguridad Social - cotización: bases y tipos a cargo de empresa y trabajador'
+  - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social - cotización en el Régimen General'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
 ---
-## La confusión más habitual al contratar por primera vez
 
-Cuando alguien piensa "voy a pagarle 1.500 € al mes", casi siempre se refiere al salario bruto que aparece en la nómina. Pero ese no es el número que te va a salir de la cuenta de la empresa cada mes: encima del bruto hay que sumar lo que cotiza la empresa a la Seguridad Social, y eso no lo ve el trabajador en ningún papel.
+Si piensas «voy a pagarle 1.500 € al mes», casi siempre hablas del **sueldo bruto** de la nómina. Pero lo que sale de la cuenta de la empresa es más: encima del bruto va la cotización a la Seguridad Social que paga la empresa, que el trabajador no ve en ningún papel.
 
-## Las tres cifras que no son la misma cosa
+## La respuesta corta
 
-- **Salario bruto**: lo que se pacta en el contrato y aparece como base en la nómina.
-- **Salario neto**: lo que el trabajador recibe de verdad en su cuenta, después de restarle al bruto su propia cotización a la Seguridad Social (a cargo del trabajador) y la retención de IRPF.
-- **Coste empresa**: el bruto más las cotizaciones sociales que paga la empresa por tenerlo contratado (contingencias comunes, desempleo, Fondo de Garantía Salarial, formación profesional, y accidentes de trabajo según la actividad). Esta cifra suele quedar entre un 30% y un 33% por encima del bruto, aunque el porcentaje exacto depende del tipo de contrato y de la actividad - no lo des por fijo sin comprobar los tipos vigentes.
+Un trabajador con contrato indefinido en una actividad de oficina le cuesta a la empresa **alrededor de un 32 % más que su sueldo bruto**. Con un contrato temporal, algo más del 33 %.
 
-## Qué cotiza la empresa, por partida
-
-Estos son los tipos generales a cargo de la empresa en régimen general con contrato indefinido - orientativos, hay que confirmar los vigentes en el momento de contratar:
-
-| Concepto | Tipo a cargo de la empresa |
-|---|---|
-| Contingencias comunes | 23,60% |
-| Desempleo | 5,50% |
-| FOGASA (Fondo de Garantía Salarial) | 0,20% |
-| Formación profesional | 0,60% |
-| Accidentes de trabajo | Variable según actividad (habitualmente 1,5%-3%) |
-| **Total aproximado** | **~31%-33% sobre el bruto** |
-
-El tipo de accidentes de trabajo es el que más varía: depende de la "tarifa de primas" de tu actividad concreta, así que el 31%-33% es una referencia para una actividad de riesgo bajo (oficina, servicios), no un número fijo para cualquier negocio.
-
-## Un ejemplo con varios sueldos
-
-Con un tipo aproximado del 32% a cargo de la empresa:
-
-| Salario bruto mensual | Cotización empresa (~32%) | Coste empresa aprox. |
+| Sueldo bruto mensual | Seguridad Social de la empresa (~32,15 %) | Coste total para la empresa |
 |---|---|---|
-| 1.500 € | 480 € | 1.980 €/mes |
-| 2.000 € | 640 € | 2.640 €/mes |
-| 3.000 € | 960 € | 3.960 €/mes |
+| 1.200 € | 386 € | 1.586 € |
+| 1.500 € | 482 € | 1.982 € |
+| 2.000 € | 643 € | 2.643 € |
+| 2.500 € | 804 € | 3.304 € |
+| 3.000 € | 965 € | 3.965 € |
 
-Y del lado del trabajador: cotiza una parte pequeña del bruto (algo más del 6%) y paga su retención de IRPF - lo que le queda en la cuenta es bastante menos que el bruto pactado, pero eso no afecta a lo que te cuesta a ti como empresa.
+Son cifras mensuales con las **pagas extra prorrateadas**: la Seguridad Social se calcula cada mes sobre el sueldo más la parte proporcional de las extras. Si pactas 21.000 € brutos al año, mira la tabla con 1.750 € al mes (21.000 entre 12), cobre en 12 o en 14 pagas.
 
-Estos porcentajes cambian cada año (se revisan en los Presupuestos Generales del Estado y en la normativa de cotización), así que un cálculo real siempre debería hacerse con los tipos vigentes en el momento de contratar, no con una cifra que viste hace un tiempo.
+## Qué paga la empresa, partida por partida
 
-## Por qué esto importa antes de poner un precio a tu servicio
+Tipos de 2026 para un contrato indefinido:
 
-Si vendes servicios y calculas tu margen sin tener en cuenta el coste empresa real de cada persona que trabaja para ti (no solo el bruto que le pagas), es fácil terminar facturando por debajo de lo que en realidad te cuesta prestar ese servicio. Esto conecta directamente con cómo poner precio con margen real, otro artículo de esta serie.
+| Concepto | Empresa | Trabajador |
+|---|---|---|
+| Contingencias comunes | 23,60 % | 4,70 % |
+| Desempleo | 5,50 % (6,70 % si es temporal) | 1,55 % (1,60 % si es temporal) |
+| FOGASA (Fondo de Garantía Salarial) | 0,20 % | - |
+| Formación profesional | 0,60 % | 0,10 % |
+| MEI (Mecanismo de Equidad Intergeneracional) | 0,75 % | 0,15 % |
+| Accidentes de trabajo | Según la actividad (oficinas, ~1,50 %) | - |
+| **Total** | **~32,15 %** | **6,50 %** |
 
-## No calcules esto a ojo
+El tipo de **accidentes de trabajo** depende de la actividad de tu empresa: en una oficina ronda el 1,50 %, pero en la construcción o el transporte es bastante más alto. Por eso el 32 % es una referencia para servicios y oficinas, no para cualquier negocio.
 
-Antes de decidir si puedes permitirte contratar, o de subir un salario, te hacemos la cuenta real con las cotizaciones vigentes y tu caso concreto - no una regla general que puede llevar meses desactualizada. Escríbenos a [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).
+Además, la cotización tiene una **base mínima y una máxima**: por debajo de la mínima se cotiza por la mínima, y por encima de la máxima se paga una cotización adicional de solidaridad.
 
-Si es tu primera contratación, mira también [la guía para contratar a tu primer empleado siendo autónomo](/blog/contratar-primer-empleado-autonomo).
+## ¿Y si es a media jornada?
+
+Se cotiza por lo que cobra de verdad, con los mismos porcentajes. Un sueldo de 495 € al mes a tiempo parcial le cuesta a la empresa unos **654 €** (495 € + 32,15 %), siempre que no quede por debajo de la base mínima por horas de su grupo.
+
+## Lo que le queda al trabajador
+
+Del sueldo bruto, al trabajador se le descuenta su **6,50 %** de Seguridad Social y la **retención de IRPF**, que depende de su sueldo y su situación familiar. Con 1.500 € brutos al mes, cobrará en mano entre 1.250 € y 1.300 €, según su retención. Eso no cambia lo que te cuesta a ti.
+
+## Si eres autónomo y quieres contratar
+
+Lo primero es darte de alta como empresa en la Seguridad Social y elegir bien el contrato. Te lo contamos paso a paso en [contratar a tu primer empleado siendo autónomo](/blog/contratar-primer-empleado-autonomo).
+
+## Por qué conviene calcularlo antes
+
+Si vendes servicios y calculas tu margen solo con el sueldo bruto, es fácil acabar cobrando por debajo de lo que te cuesta prestar el servicio. Antes de contratar o de subir un sueldo, te hacemos la cuenta real con tu actividad y el tipo de contrato: escríbenos a [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).

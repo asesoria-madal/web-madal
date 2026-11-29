@@ -1,40 +1,64 @@
 ---
 lang: en
 slug: cuanto-cuesta-realmente-un-empleado
-title: 'What an employee really costs: cost to the company vs. net salary'
-description: 'The salary your employee sees on their payslip is nowhere near what they cost you each month.'
-seoDescription: "The salary on the payslip isn't what an employee costs you. What the company pays in social security and how it adds up, with examples at several salaries."
-seoTitle: "What an employee really costs in Spain: company vs. net"
+title: 'What an employee costs a company in Spain in 2026: contributions and examples'
+description: 'The salary on the payslip is not what an employee costs you. On top comes the employer’s Social Security, around 32% more. We work it out with examples.'
+seoTitle: 'Cost of an employee to a company in Spain in 2026 (with examples)'
+seoDescription: 'What an employee costs a company in Spain in 2026: employer Social Security rates, a table for salaries from €1,200 to €3,000, part-time staff and the employee’s net pay.'
 cat: laboral
 date: 2026-10-07
+updatedDate: 2026-11-29
 sources:
-  - label: 'Real Decreto Legislativo 8/2015, consolidated General Social Security Act - contributions: bases and rates borne by employer and employee'
+  - label: 'Royal Legislative Decree 8/2015, General Social Security Act - contributions in the General Scheme (in Spanish)'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
 ---
-## The most common confusion when hiring for the first time
 
-When someone thinks "I'll pay them €1,500 a month", they almost always mean the gross salary shown on the payslip. But that's not the figure that will actually leave the company's account each month: on top of the gross salary you have to add the employer's social security contributions, which the employee never sees on any document.
+When you think "I'll pay them €1,500 a month", you are almost always talking about the **gross salary** on the payslip. But what leaves the company's account is more: on top of the gross salary comes the employer's Social Security contribution, which the employee never sees.
 
-## The three figures that are not the same thing
+## The short answer
 
-- **Gross salary**: what's agreed in the contract and appears as the base amount on the payslip.
-- **Net salary**: what the employee actually receives in their account, after deducting their own social security contribution (the employee's share) and personal income tax withholding from the gross figure.
-- **Cost to the company**: the gross salary plus the social security contributions the company pays for employing them (common contingencies, unemployment, the Wage Guarantee Fund, vocational training, and workplace accident insurance depending on the industry). This figure usually comes out between 30% and 33% above the gross salary, though the exact percentage depends on the type of contract and the industry - don't treat it as fixed without checking the rates in force.
+An employee on a permanent contract in an office job costs the company **around 32% more than their gross salary**. On a temporary contract, a little over 33%.
 
-## An example with round numbers
+| Gross monthly salary | Employer Social Security (~32.15%) | Total cost to the company |
+|---|---|---|
+| €1,200 | €386 | €1,586 |
+| €1,500 | €482 | €1,982 |
+| €2,000 | €643 | €2,643 |
+| €2,500 | €804 | €3,304 |
+| €3,000 | €965 | €3,965 |
 
-If you agree a gross salary of €1,500/month:
-- The employee pays a small share of that gross amount (a little over 6%) plus their income tax withholding - what's left in their account is quite a bit less than €1,500.
-- The company, on top of paying that gross salary, adds its own contributions - so the real cost to you can run to around €1,950-2,000/month, not €1,500.
+These are monthly figures with **extra payments spread across the year**: Social Security is calculated each month on the salary plus a proportional share of the extra payments. If you agree €21,000 gross a year, use the table with €1,750 a month (21,000 divided by 12), whether it is paid in 12 or 14 instalments.
 
-These percentages change every year (they're reviewed in the State Budget and in social security contribution rules), so a real calculation should always use the rates in force at the time you hire, not a figure you saw a while back.
+## What the company pays, item by item
 
-## Why this matters before you price your service
+2026 rates for a permanent contract:
 
-If you sell services and calculate your margin without accounting for the real cost to the company of every person working for you (not just the gross salary you pay them), it's easy to end up charging less than what it actually costs you to deliver that service. This links directly to how to price with a real margin, another article in this series.
+| Item | Employer | Employee |
+|---|---|---|
+| Common contingencies | 23.60% | 4.70% |
+| Unemployment | 5.50% (6.70% if temporary) | 1.55% (1.60% if temporary) |
+| FOGASA (Wage Guarantee Fund) | 0.20% | - |
+| Vocational training | 0.60% | 0.10% |
+| MEI (intergenerational equity mechanism) | 0.75% | 0.15% |
+| Workplace accidents | Depends on the activity (offices, ~1.50%) | - |
+| **Total** | **~32.15%** | **6.50%** |
 
-## Don't estimate this by eye
+The **workplace accident** rate depends on your company's activity: in an office it is around 1.50%, but in construction or transport it is much higher. So the 32% is a guide for services and offices, not for every business.
 
-Before deciding whether you can afford to hire, or raising a salary, we'll run the real numbers with the current contribution rates and your specific case - not a general rule of thumb that may be months out of date. Write to us at [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).
+Contributions also have a **minimum and a maximum base**: below the minimum you pay on the minimum, and above the maximum there is an additional solidarity contribution.
 
-If this is your first hire, see also [the guide to hiring your first employee as a self-employed person](/blog/contratar-primer-empleado-autonomo).
+## What about part-time staff?
+
+Contributions are based on what they actually earn, at the same rates. A part-time salary of €495 a month costs the company about **€654** (€495 + 32.15%), as long as it is not below the hourly minimum base for their group.
+
+## What the employee takes home
+
+From the gross salary, the employee's **6.50%** Social Security and their **income tax withholding**, which depends on their salary and family situation, are deducted. On €1,500 gross a month, they will take home between €1,250 and €1,300, depending on their withholding. That does not change what they cost you.
+
+## If you are self-employed and want to hire
+
+First you need to register as an employer with Social Security and choose the right contract. We explain it step by step in [hiring your first employee as a freelancer](/en/blog/contratar-primer-empleado-autonomo).
+
+## Why it is worth working it out first
+
+If you sell services and calculate your margin using only the gross salary, it is easy to end up charging less than it costs you to deliver the service. Before you hire or raise a salary, we will work out the real cost for your activity and type of contract: write to us at [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).

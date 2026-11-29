@@ -1,12 +1,13 @@
 ---
 lang: ca
 slug: como-se-constituye-una-sl
-title: 'Com constituir una SL a Espanya: passos, capital i terminis'
-description: 'Capital mínim, els 5 passos del tràmit i quant trigues: la guia completa, amb notari o per CIRCE.'
-seoDescription: "Capital mínim, reserva legal, els 5 passos del tràmit i quant trigues a constituir una SL: la guia completa, amb notari o per CIRCE."
+title: 'Com crear una SL a Espanya: passos, documents, cost i terminis'
+description: 'Capital mínim, els 5 passos del tràmit, quins documents necessites, quant costa en total i quant trigues: la guia completa, amb notari o per CIRCE.'
+seoTitle: 'Crear una SL a Espanya: passos, documents i cost'
+seoDescription: "Com crear una SL pas a pas: capital mínim, documents que necessites, cost total de notaria i Registre, terminis i si es pot fer en línia pel CIRCE."
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-11-07
+updatedDate: 2026-11-29
 sources:
   - label: 'Ley 18/2022, de creación y crecimiento de empresas - capital social mínim d’1 €'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-15818'
@@ -46,6 +47,30 @@ Aquest 20% obligatori es continua destinant a reserva legal cada any fins que, e
 Si tramites pel CIRCE, a més, un dels socis ha de crear abans la [Cartera Virtual](/ca/blog/cartera-virtual-circe): sense ella i sense saldo no es pot enviar el tràmit.
 
 Amb estatuts tipus i capital fins a 3.100 €, els passos 3 i 5 costen 60 € + IVA de notari i 40 € + IVA de registrador; per sobre d'aquesta xifra, o amb estatuts a mida, el cost puja. Ho desenvolupem amb la comparació completa a [CIRCE o via tradicional: què canvia de veritat](/ca/blog/montar-sl-circe-o-tradicional).
+
+## Quins documents necessites
+
+- **DNI o NIE** de cada soci i de l’administrador. Si algun soci és estranger, mira [constituir una SL sent estranger](/ca/blog/constituir-sl-extranjero).
+- **Tres noms** possibles per a la societat, per ordre de preferència.
+- **L’activitat** a què es dedicarà (l’objecte social) i el **domicili** de la societat.
+- **Quant capital** aporta cada soci i com es reparteixen les participacions.
+- **Qui serà administrador** i si cobrarà pel càrrec. Són punts dels [estatuts](/ca/blog/estatutos-sl) que convé decidir abans de signar.
+- **El justificant de l’ingrés del capital** en un compte a nom de la societat en constitució, o la declaració de responsabilitat si el notari l’admet.
+
+## Quant costa en total
+
+| Concepte | Amb estatuts tipus i capital fins a 3.100 € |
+|---|---|
+| Notaria | 60 € + IVA |
+| Registre Mercantil | 40 € + IVA |
+| La nostra gestió, amb la sol·licitud del nom inclosa | 175 € + IVA |
+| **Total** | **275 € + IVA** (332,75 € amb IVA) |
+
+Amb estatuts a mida o més capital, la notaria i el Registre costen més. El desglossament complet és a [quant costa constituir una SL](/ca/blog/cuanto-cuesta-constituir-sl).
+
+## Es pot crear una SL en línia?
+
+Sí. Pel **CIRCE**, el sistema de tramitació telemàtica, gran part del tràmit es fa per internet: el Document Únic Electrònic (DUE) reuneix les dades i s’envia a la notaria, a Hisenda i al Registre. L’escriptura es continua signant davant notari. Per tramitar pel CIRCE cal la [Cartera Virtual](/ca/blog/cartera-virtual-circe).
 
 ## Quant es triga
 
