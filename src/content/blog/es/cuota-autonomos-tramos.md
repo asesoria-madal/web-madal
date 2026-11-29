@@ -6,7 +6,7 @@ description: 'La cuota depende de lo que ganas, no de lo que facturas. Así se c
 seoTitle: 'Cuota de autónomos por tramos: tabla y cómo calcularla'
 seoDescription: 'Cómo se calcula la cuota de autónomos por ingresos reales: rendimiento neto, deducción por gastos genéricos, tabla de tramos de 2026, cambios de base y regularización.'
 cat: laboral
-date: 2026-12-05
+date: 2026-12-07
 sources:
   - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social, art. 308 - cotización por ingresos reales'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'

@@ -6,7 +6,7 @@ description: 'La quota depèn del que guanyes, no del que factures. Així es cal
 seoTitle: 'Quota d’autònoms per trams: taula i com calcular-la'
 seoDescription: 'Com es calcula la quota d’autònoms per ingressos reals: rendiment net, deducció per despeses genèriques, taula de trams del 2026, canvis de base i regularització.'
 cat: laboral
-date: 2026-12-05
+date: 2026-12-07
 sources:
   - label: 'Reial decret legislatiu 8/2015, Llei general de la Seguretat Social, art. 308 - cotització per ingressos reals'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'

@@ -6,7 +6,7 @@ description: 'These are the three expenses we are asked about most. Neither ever
 seoTitle: 'Phone, internet and meals: are they deductible for freelancers in Spain?'
 seoDescription: 'How much a self-employed person in Spain can deduct for their phone, broadband and meals: mixed-use lines, daily meal limits, card payment and deductible VAT.'
 cat: fiscalidad
-date: 2026-12-09
+date: 2026-12-11
 sources:
   - label: 'Law 35/2006 on Personal Income Tax, art. 30.2.5 - home utilities and meal expenses'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764'
