@@ -6,7 +6,7 @@ description: 'Si eres de la UE es casi igual que para un español; si no, necesi
 seoTitle: 'Autónomo en España siendo extranjero: requisitos y pasos'
 seoDescription: 'Qué necesita un extranjero para darse de alta como autónomo en España: NIE, permiso de trabajo por cuenta propia, alta en Hacienda y Seguridad Social, tarifa plana e impuestos.'
 cat: fiscalidad
-date: 2026-12-11
+date: 2026-12-14
 sources:
   - label: 'Real Decreto 240/2007 - entrada y residencia de ciudadanos de la UE y del EEE'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-4184'

@@ -13,7 +13,7 @@ sources:
 seoTitle: 'Móvil, internet y comidas: ¿son deducibles para autónomos?'
 seoDescription: 'Cuánto puede deducir un autónomo del móvil, la fibra y las comidas: líneas mixtas, límites diarios de manutención, pago con tarjeta e IVA deducible.'
 cat: fiscalidad
-date: 2026-12-09
+date: 2026-12-11
 ---
 
 El móvil, la conexión a internet y las comidas fuera de casa son los gastos por los que más nos preguntan. La respuesta corta: se pueden deducir, pero con condiciones.

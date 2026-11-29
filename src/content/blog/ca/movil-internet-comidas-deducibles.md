@@ -13,7 +13,7 @@ sources:
 seoTitle: 'Mòbil, internet i àpats: són deduïbles per als autònoms?'
 seoDescription: 'Quant pot deduir un autònom del mòbil, la fibra i els àpats: línies mixtes, límits diaris de manutenció, pagament amb targeta i IVA deduïble.'
 cat: fiscalidad
-date: 2026-12-09
+date: 2026-12-11
 ---
 
 El mòbil, la connexió a internet i els àpats fora de casa són les despeses per les quals més ens pregunteu. La resposta curta: es poden deduir, però amb condicions.

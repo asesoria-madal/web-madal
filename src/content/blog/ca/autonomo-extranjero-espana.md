@@ -6,7 +6,7 @@ description: 'Si ets de la UE és gairebé igual que per a un espanyol; si no, n
 seoTitle: 'Autònom a Espanya sent estranger: requisits i passos'
 seoDescription: 'Què necessita un estranger per donar-se d’alta com a autònom a Espanya: NIE, permís de treball per compte propi, alta a Hisenda i a la Seguretat Social, tarifa plana i impostos.'
 cat: fiscalidad
-date: 2026-12-11
+date: 2026-12-14
 sources:
   - label: 'Reial decret 240/2007 - entrada i residència de ciutadans de la UE i de l’EEE'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-4184'

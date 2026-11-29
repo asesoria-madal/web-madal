@@ -6,7 +6,7 @@ description: 'Your contribution depends on what you earn, not what you invoice. 
 seoTitle: 'Spain self-employed contributions by bracket: table and calculation'
 seoDescription: 'How Spain’s self-employed (autónomo) Social Security contribution is calculated on real income: net income, the generic expenses deduction, the 2026 bracket table, base changes and the annual adjustment.'
 cat: laboral
-date: 2026-12-05
+date: 2026-12-07
 sources:
   - label: 'Royal Legislative Decree 8/2015, General Social Security Act, art. 308 - contributions based on real income'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'

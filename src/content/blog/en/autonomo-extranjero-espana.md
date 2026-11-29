@@ -6,7 +6,7 @@ description: 'If you are from the EU it is almost the same as for a Spaniard; if
 seoTitle: 'Self-employed in Spain as a foreigner: requirements and steps'
 seoDescription: 'What a foreigner needs to register as self-employed (autónomo) in Spain: NIE, self-employment work permit, tax and Social Security registration, the flat rate and taxes.'
 cat: fiscalidad
-date: 2026-12-11
+date: 2026-12-14
 sources:
   - label: 'Royal Decree 240/2007 - entry and residence of EU and EEA citizens'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-4184'
