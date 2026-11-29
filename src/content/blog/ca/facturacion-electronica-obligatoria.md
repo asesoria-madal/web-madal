@@ -7,7 +7,7 @@ seoTitle: "Factura electrònica obligatòria i Verifactu: les diferències"
 seoDescription: "Factura electrònica obligatòria: qui hi està obligat, des de quan i en què es diferencia de Verifactu, les dues normes que més es confonen."
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-10-13
+updatedDate: 2026-11-29
 sources:
   - label: 'Ley 18/2022, de creación y crecimiento de empresas ("Crea y Crece")'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-15818'
@@ -19,7 +19,7 @@ sources:
 
 <aside class="aviso">
 
-**Avís: possible ajornament de Verifactu a octubre de 2028.** Hisenda l'ha anunciat, però encara no és al BOE: fins llavors continuen vigents les dates de 2027. [Què se sap](/ca/blog/aplazamiento-verifactu-2028).
+**Actualització (25 de novembre de 2026): Verifactu s’ajorna al 6 d’octubre de 2028.** Ho ha publicat el BOE (Reial decret llei 43/2026), amb la mateixa data per a societats i autònoms. [Què canvia](/ca/blog/aplazamiento-verifactu-2028).
 
 </aside>
 

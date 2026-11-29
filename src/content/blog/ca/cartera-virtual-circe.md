@@ -3,7 +3,8 @@ lang: ca
 slug: cartera-virtual-circe
 title: 'Cartera Virtual del CIRCE: què és i com crear-la per constituir la teva SL'
 description: 'Sense Cartera Virtual no es pot constituir una SL pel CIRCE. Què és, qui la crea, quant s’ha de carregar i com recuperar el que sobra.'
-seoTitle: 'Cartera Virtual del CIRCE: què és i com crear-la'
+seoTitle: 'Cartera Virtual CIRCE (Registre Mercantil): crear-la i carregar-la'
+seoDescription: 'Com crear la Cartera Virtual del Registre Mercantil per al CIRCE, quant carregar (121 €), com es paga i què passa amb el saldo que sobra. Pas a pas.'
 cat: fiscalidad
 date: 2026-11-07
 sources:

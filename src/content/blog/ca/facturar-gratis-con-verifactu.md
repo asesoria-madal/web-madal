@@ -6,7 +6,7 @@ description: 'El que les plataformes de facturació no et diuen: Hisenda ofereix
 seoDescription: "El que les plataformes de facturació no et diuen: Hisenda ofereix una aplicació gratuïta per complir Verifactu. On es queda curta i quan compensa pagar."
 cat: fiscalidad
 date: 2026-08-21
-updatedDate: 2026-09-23
+updatedDate: 2026-11-29
 sources:
   - label: 'Real Decreto 1007/2023 - Reglament que desenvolupa Verifactu'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2023-24840'
@@ -18,7 +18,7 @@ Si busques "facturació Verifactu" et trobaràs una allau d'anuncis de programes
 
 <aside class="aviso">
 
-**Avís: possible ajornament de Verifactu a octubre de 2028.** Hisenda l'ha anunciat, però encara no és al BOE: fins llavors continuen vigents les dates de 2027. [Què se sap](/ca/blog/aplazamiento-verifactu-2028).
+**Actualització (25 de novembre de 2026): Verifactu s’ajorna al 6 d’octubre de 2028.** Ho ha publicat el BOE (Reial decret llei 43/2026), amb la mateixa data per a societats i autònoms. [Què canvia](/ca/blog/aplazamiento-verifactu-2028).
 
 </aside>
 

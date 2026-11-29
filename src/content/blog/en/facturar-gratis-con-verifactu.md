@@ -7,7 +7,7 @@ seoTitle: "You don't need paid software to comply with Verifactu"
 seoDescription: "What invoicing platforms won't tell you: the Spanish Tax Agency offers a free app to comply with Verifactu. Where it falls short and when paying is worth it."
 cat: fiscalidad
 date: 2026-08-21
-updatedDate: 2026-09-23
+updatedDate: 2026-11-29
 sources:
   - label: 'Real Decreto 1007/2023 - Regulation implementing Verifactu'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2023-24840'
@@ -19,7 +19,7 @@ Search for "Verifactu invoicing" and you'll find a flood of ads for paid softwar
 
 <aside class="aviso">
 
-**Notice: possible postponement of Verifactu to October 2028.** The Tax Ministry has announced it, but it is not in the BOE yet: until then the 2027 dates still apply. [What we know](/en/blog/aplazamiento-verifactu-2028).
+**Update (25 November 2026): Verifactu is postponed to 6 October 2028.** It has been published in the BOE (Royal Decree-law 43/2026), with the same date for companies and freelancers. [What changes](/en/blog/aplazamiento-verifactu-2028).
 
 </aside>
 

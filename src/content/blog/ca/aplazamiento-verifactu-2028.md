@@ -1,54 +1,50 @@
 ---
 lang: ca
 slug: aplazamiento-verifactu-2028
-title: 'Verifactu s’ajorna a octubre de 2028: què ha anunciat Hisenda i què continua vigent'
-description: 'Hisenda ha anunciat un tercer ajornament de Verifactu. Encara no és al BOE: quines dates continuen vigents i què fer mentrestant.'
-seoTitle: "Verifactu s'ajorna a octubre de 2028: què continua vigent"
+title: 'Verifactu s’ajorna al 6 d’octubre de 2028: ja és al BOE'
+description: 'El Reial decret llei 43/2026 ajorna Verifactu al 6 d’octubre de 2028, la mateixa data per a societats i autònoms. Què diu la norma i què no canvia.'
+seoTitle: 'Verifactu s’ajorna a octubre de 2028: ja és oficial'
+seoDescription: 'El BOE del 25 de novembre de 2026 ajorna Verifactu al 6 d’octubre de 2028 per a societats i autònoms. Què diu el Reial decret llei 43/2026 i què fer mentrestant.'
 cat: fiscalidad
 date: 2026-10-13
+updatedDate: 2026-11-29
 sources:
-  - label: 'Real Decreto 1007/2023 - Reglamento que desarrolla Verifactu'
+  - label: 'Reial decret llei 43/2026, disposició final primera - nova data de Verifactu (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
+  - label: 'Reial decret 1007/2023 - Reglament que desenvolupa Verifactu'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2023-24840'
-  - label: 'Real Decreto-ley 15/2025 - aplazamiento del calendario a 2027 (norma vigente)'
-    url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2025-24446'
 ---
 
 <aside class="aviso">
 
-**És un anunci, no una norma publicada.** A data d'avui l'ajornament no és al BOE. Mentre no es publiqui, les dates legalment vigents continuen sent les de 2027.
+**Actualitzat el 29 de novembre de 2026.** El que a l’octubre era un anunci d’Hisenda ja és norma: el BOE del 25 de novembre va publicar el Reial decret llei 43/2026.
 
 </aside>
 
-## Què ha anunciat Hisenda
+## Què ha publicat el BOE
 
-El 5 d'octubre de 2026, el Ministeri d'Hisenda va comunicar la seva intenció d'ajornar de nou les obligacions pendents de Verifactu fins a **octubre de 2028**, amb una única data per a societats i autònoms. Seria el tercer ajornament d'aquesta obligació.
+El **Reial decret llei 43/2026**, de 24 de novembre, canvia la disposició final quarta del Reial decret 1007/2023, que és la que fixava quan calia tenir adaptat el programa de facturació.
 
-Perquè sigui efectiu cal modificar el Reial Decret 1007/2023, que és el que fixa els terminis a la seva disposició final quarta. Aquesta modificació encara no s'ha publicat.
+Ja no hi ha una data pròpia per a Verifactu: ara coincideix amb l’**últim termini de la factura electrònica obligatòria** entre empreses i professionals, el del Reial decret 238/2026. Aquest termini acaba el **6 d’octubre de 2028**.
 
-## Quines dates continuen vigents avui
+## Què canvia
 
-Fins que el BOE publiqui el canvi, regeix el que va establir el Reial Decret llei 15/2025, de 2 de desembre:
+- **Una sola data per a tothom:** 6 d’octubre de 2028, per a societats i autònoms. Abans eren l’1 de gener de 2027 (societats) i l’1 de juliol de 2027 (la resta).
+- **El 2027 no és obligatori.** Pots continuar facturant com ara.
+- **Els fabricants de programari** tenen nou mesos, des de l’ordre ministerial que ho desenvolupa, per oferir els programes adaptats.
 
-- **1 de gener de 2027**, per a societats i empreses.
-- **1 de juliol de 2027**, per a autònoms i la resta d'obligats.
+**Un matís:** un reial decret llei és vigent des que es publica, però el Congrés l’ha de convalidar en un termini de 30 dies hàbils. Si no el convalida, decau. Actualitzarem aquest article amb el que passi.
 
-Si l'ajornament s'aprova tal com s'ha anunciat, aquestes dates deixarien d'aplicar-se i passaria a comptar octubre de 2028. Mentrestant, recolzar-se en l'anunci i no en el BOE és arriscat: si es retarda o canvia, les dates de 2027 continuarien dempeus.
+## Què no canvia
 
-## No ho confonguis amb la factura electrònica entre empreses
-
-És un error molt freqüent. Verifactu és una obligació sobre el **programa** amb què factures. La factura electrònica B2B de la Llei Crea i Creix és una altra obligació diferent, sobre el **format** de les factures entre empreses i autònoms.
-
-Aquesta segona sí que té ja calendari publicat, amb l'Ordre HAC/1028/2026: **6 d'octubre de 2027** per a empreses amb més de 8 milions d'euros de facturació i **6 d'octubre de 2028** per a la resta. L'anunci d'Hisenda no la modifica. Ho expliquem a [Facturació electrònica obligatòria: què és i en què es diferencia de Verifactu](/ca/blog/facturacion-electronica-obligatoria).
+- **Els requisits són els mateixos:** empremta encadenada, registres que no es poden esborrar i codi QR a cada factura.
+- **La factura electrònica entre empreses** manté el seu calendari: 6 d’octubre de 2027 per a empreses que facturen més de 8 milions d’euros i 6 d’octubre de 2028 per a la resta. Ho expliquem a [facturació electrònica obligatòria](/ca/blog/facturacion-electronica-obligatoria).
+- **La sanció** per fer servir un programa que no compleix, quan arribi la data, continua sent de 50.000 € per exercici.
 
 ## Què fer mentrestant
 
-- **No et relaxis.** Encara que la data es retardi, el canvi de fons és el mateix: el teu programa de facturació s'haurà d'adaptar.
-- **Comprova ara si el teu és compatible.** És més barat revisar-ho amb marge que a contrarellotge.
-- **Si factures gratis amb l'eina de l'Agència Tributària,** no canvia res per a tu: ho expliquem a [No necessites pagar cap programa per complir amb Verifactu](/ca/blog/facturar-gratis-con-verifactu).
-- **Refia't només del BOE.** Les guies que donen 2028 com a definitiu s'avancen al que s'ha publicat.
+- **Aprofita el marge.** El 2028 arribaran alhora Verifactu i la factura electrònica, així que convé triar un programa que resolgui totes dues coses.
+- **Si factures amb Excel o Word,** hauràs de canviar abans d’aquesta data.
+- **Si factures poc,** l’aplicació gratuïta de l’Agència Tributària ja compleix: [no cal pagar cap programa](/ca/blog/facturar-gratis-con-verifactu).
 
-Tens el resum general de què és Verifactu i a qui afecta a [Verifactu: què és i quan t'afecta](/ca/blog/verifactu-2026).
-
-## Actualitzarem aquest article
-
-Tan bon punt es publiqui la norma al BOE, canviarem aquest text amb les dates definitives. Si vols que revisem com t'afecta, escriu-nos a [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).
+Tens el resum de què és Verifactu i a qui afecta a [Verifactu: què és i des de quan és obligatori](/ca/blog/verifactu-2026). Si vols que revisem com t’afecta, escriu-nos a [contacto@asesoriamadal.es](mailto:contacto@asesoriamadal.es).

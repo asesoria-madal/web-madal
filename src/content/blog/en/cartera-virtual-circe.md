@@ -3,7 +3,8 @@ lang: en
 slug: cartera-virtual-circe
 title: 'CIRCE Virtual Wallet: what it is and how to create it to set up your SL'
 description: 'You cannot set up an SL through CIRCE without the Virtual Wallet. What it is, who creates it, how much to top up and how to recover what is left.'
-seoTitle: 'CIRCE Virtual Wallet: what it is and how to create it'
+seoTitle: 'CIRCE Virtual Wallet (Companies Registry): create and top up'
+seoDescription: 'How to create the Companies Registry Virtual Wallet (Cartera Virtual) for CIRCE in Spain, how much to top up (€121), how to pay and what happens to the balance left over.'
 cat: fiscalidad
 date: 2026-11-07
 sources:

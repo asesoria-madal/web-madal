@@ -7,7 +7,7 @@ seoDescription: "Lo que las plataformas de facturación no te cuentan: Hacienda 
 seoTitle: "Verifactu: no necesitas pagar un programa para cumplir"
 cat: fiscalidad
 date: 2026-08-21
-updatedDate: 2026-09-23
+updatedDate: 2026-11-29
 sources:
   - label: 'Real Decreto 1007/2023 - Reglamento que desarrolla Verifactu'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2023-24840'
@@ -19,7 +19,7 @@ Si buscas "facturación Verifactu" te vas a encontrar una avalancha de anuncios 
 
 <aside class="aviso">
 
-**Aviso: posible aplazamiento de Verifactu a octubre de 2028.** Hacienda lo ha anunciado, pero aún no está en el BOE: hasta entonces siguen vigentes las fechas de 2027. [Qué se sabe](/blog/aplazamiento-verifactu-2028).
+**Actualización (25 de noviembre de 2026): Verifactu se aplaza al 6 de octubre de 2028.** Lo ha publicado el BOE (Real Decreto-ley 43/2026), con la misma fecha para sociedades y autónomos. [Qué cambia](/blog/aplazamiento-verifactu-2028).
 
 </aside>
 

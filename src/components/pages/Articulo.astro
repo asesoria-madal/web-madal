@@ -134,6 +134,17 @@ const faqLd = relatedFaqs.length > 0 ? {
     <Content />
   </div>
 
+  {/* Recuadro de SL dentro del artículo (2026-11-29): el lateral .article-side solo se ve a
+      partir de 1280 px, así que en móvil y portátil casi nadie veía la llamada a /constituir-sl
+      (Umami: 2 clics en 90 días). Este va en el flujo del texto y se ve en todas las pantallas. */}
+  {esSl && (
+    <a class="article-tool" href={localizedPath('/constituir-sl', lang)} data-umami-event="articulo_sl" data-umami-event-articulo={entry.data.slug}>
+      <span class="article-tool-eyebrow">{lead.blogSide.slTitle}</span>
+      <strong>{lead.blogSide.slDesc}</strong>
+      <span>{lead.blogSide.slCta} →</span>
+    </a>
+  )}
+
   {herramienta && (
     <a class="article-tool" href={herramienta.href} data-umami-event="articulo_herramienta" data-umami-event-articulo={entry.data.slug}>
       <span class="article-tool-eyebrow">{HERRAMIENTAS[lang].nav}</span>
