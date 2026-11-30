@@ -1409,6 +1409,17 @@ alter table clientes add column if not exists nss text;
 alter table alta_nuevos_autonomos add column if not exists nss text;
 alter table traspasos_nuevos add column if not exists nss text;
 
+-- 2026-11-30 (Edurne): Sistema RED (autorización 362673, titular Hugo). El traspaso pide el CCC si tiene
+-- trabajadores (`ccc`, 11 o 15 cifras) y `Responden formulario` lo copia a clientes.ccc. Las cuatro casillas
+-- de la Empresa de HubSpot (apoderamiento AEAT y Seguridad Social, NAF y CCC asignados en RED) se copian
+-- a clientes para mostrarlas en la hoja de clientes (solo lectura: se marcan en HubSpot). Ya ejecutado.
+alter table clientes add column if not exists ccc text;
+alter table traspasos_nuevos add column if not exists ccc text;
+alter table clientes add column if not exists apoderamiento_aeat boolean;
+alter table clientes add column if not exists apoderamiento_seg_social boolean;
+alter table clientes add column if not exists naf_asignado_red boolean;
+alter table clientes add column if not exists ccc_asignado_red boolean;
+
 -- 2026-11-20: altas_trabajadores con los datos que pide la API de DiezNom (Cegid
 -- nóminas) para dar de alta al empleado sin pasar por un texto libre. Ejecutar
 -- ANTES de desplegar el formulario nuevo: el endpoint ya inserta estas columnas.

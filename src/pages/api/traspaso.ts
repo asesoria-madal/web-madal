@@ -82,6 +82,10 @@ function primerCampoInvalido(body: unknown): string | null {
   if (b.tieneTrabajadores) {
     if (typeof b.numeroTrabajadores !== 'number' || !Number.isInteger(b.numeroTrabajadores) || b.numeroTrabajadores < 1) return 'numeroTrabajadores';
   } else if (b.numeroTrabajadores !== undefined) return 'numeroTrabajadores';
+  // CCC (Edurne, 2026-11-30): obligatorio con trabajadores; 11 cifras, o 15 con el régimen delante.
+  if (b.tieneTrabajadores) {
+    if (typeof b.ccc !== 'string' || !/^(\d{11}|\d{15})$/.test(b.ccc)) return 'ccc';
+  } else if (b.ccc !== undefined) return 'ccc';
   if (typeof b.operacionesIntracomunitarias !== 'boolean') return 'datos';
 
   // Quién le lleva ahora la contabilidad: otra gestoría, él mismo (o la propia sociedad) o
@@ -202,7 +206,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (b.domicilioSocial) fila.domicilio_social = b.domicilioSocial.trim();
     fila.sii = b.sii;
   }
-  if (b.tieneTrabajadores) fila.numero_trabajadores = b.numeroTrabajadores;
+  if (b.tieneTrabajadores) { fila.numero_trabajadores = b.numeroTrabajadores; fila.ccc = b.ccc; }
   if (b.quienLleva === 'gestoria') {
     fila.contacto_gestoria_anterior = b.contactoGestoriaAnterior.trim();
     // "No lo sé" se guarda como null (con tiene_gestoria = true): los modelos los miráis vosotros.
