@@ -382,9 +382,9 @@
         <label><input type="radio" name="facturacion" value="No lo sé">No lo sé, lo hablamos</label>
       </div>
     </div>
-    <!-- Día de cobro de nuestra cuota (Edurne, 2026-11-30): del 1 al 15. Va a clientes.dia_cobro y a la Empresa de HubSpot. -->
-    <div class="field" data-if="sera_cliente:Sí"><label class="l">¿Qué día del mes quieres que te cobremos la cuota? <span class="req">*</span></label>
-      <select name="dia_cobro" data-req><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
+    <!-- Día de cobro de nuestra cuota (Edurne, 2026-11-30): del 1 al 15. Va a clientes.dia_cobro y a la Empresa de HubSpot. Opcional (Hugo, 2026-11-30): si no elige, la API le pone el día 5. -->
+    <div class="field" data-if="sera_cliente:Sí"><label class="l">¿Qué día del mes quieres que te cobremos la cuota?</label>
+      <select name="dia_cobro"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
       <span class="hint">Entre el 1 y el 15.</span>
     </div>
     <div class="field full" data-if="sera_cliente:Sí"><div class="note" style="margin:0">Al enviar el formulario te llegará también el enlace para domiciliar la cuota de Asesoría Madal.</div></div>
