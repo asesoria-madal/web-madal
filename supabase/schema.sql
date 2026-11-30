@@ -1749,3 +1749,15 @@ create table if not exists borradores_envios (
 create index if not exists borradores_envios_cliente on borradores_envios (cliente_id, anio, trimestre, enviado_at desc);
 alter table borradores_envios enable row level security;
 grant all on borradores_envios to service_role;
+
+-- 2026-11-30 (Edurne): marca lo que sube el equipo desde el portal. Lo pone un trigger (security definer): true si
+-- quien inserta es un administrador del portal (portal_admins). `Descarga de facturas` no baja a Drive lo marcado,
+-- salvo facturas y tickets, que necesitan estar en Drive para el OCR. Ya ejecutado el 2026-11-30 desde n8n.
+alter table facturas_subidas add column if not exists subido_por_equipo boolean not null default false;
+create or replace function marcar_subido_por_equipo() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.subido_por_equipo := coalesce(new.subido_por_equipo, false) or exists (select 1 from portal_admins a where a.auth_user_id = auth.uid());
+  return new;
+end $$;
+drop trigger if exists facturas_subidas_equipo on facturas_subidas;
+create trigger facturas_subidas_equipo before insert on facturas_subidas for each row execute function marcar_subido_por_equipo();
