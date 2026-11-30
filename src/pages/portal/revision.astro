@@ -21,6 +21,8 @@ export const prerender = true;
           <p id="rev-resumen" class="rev-sub"></p>
           <!-- Edurne, 2026-11-30: leer las facturas subidas sin esperar a la lectura de las 5:30 (n8n «Lectura de facturas»). -->
           <button type="button" id="rev-leer" class="rev-btn-sec">Leer facturas nuevas ahora</button>
+          <!-- Edurne, 2026-11-30: mandar ya a Cegid lo que está en cola, sin esperar a la vuelta de cada 5 minutos. -->
+          <button type="button" id="rev-cegid" class="rev-btn-sec">Contabilizar ahora en Cegid</button>
           <p id="rev-leer-msg" class="rev-msg" hidden></p>
         </div>
         <span class="rev-link"><a href="/portal/revision-impuestos" data-astro-reload>Revisión de impuestos</a> · <a href="/portal" data-astro-reload>Volver al área de clientes</a></span>
@@ -592,6 +594,25 @@ export const prerender = true;
     }
   }
 
+  // Manda a Cegid ya las facturas «en cola» (n8n «Contabilizar en Cegid», hasta 10 por vez).
+  const URL_CEGID = 'https://n8n.asesoriamadal.es/webhook/contabilizar-ahora';
+  async function contabilizarAhora() {
+    const boton = $('rev-cegid') as HTMLButtonElement, msg = $('rev-leer-msg');
+    boton.disabled = true; msg.hidden = false; msg.textContent = 'Mandando a Cegid…';
+    try {
+      const { data: { session } } = await supabase!.auth.getSession();
+      const resp = await fetch(URL_CEGID, { headers: { Authorization: `Bearer ${session?.access_token}` } });
+      const r = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(r.error || 'No se ha podido mandar a Cegid.');
+      msg.textContent = r.mensaje || 'Mandando a Cegid las facturas en cola.';
+      // Recarga la lista al cabo de 30 s y de 1 minuto y medio para ver cómo han quedado.
+      setTimeout(() => void cargar(), 30_000);
+      setTimeout(() => { void cargar(); boton.disabled = false; }, 90_000);
+    } catch (e) {
+      msg.textContent = (e as Error).message; boton.disabled = false;
+    }
+  }
+
   async function cargar() {
     const { data, error } = await supabase!.from('facturas_lectura')
       .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, clientes(nombre, tipo_persona, cegid_empresa_codigo))')
@@ -629,6 +650,7 @@ export const prerender = true;
     for (const id of ['i-desde', 'i-hasta', 'i-accion']) $(id).addEventListener('change', guardarIntervalo);
     $('rev-lote').addEventListener('click', () => void contabilizarLote());
     $('rev-leer').addEventListener('click', () => void leerAhora());
+    $('rev-cegid').addEventListener('click', () => void contabilizarAhora());
     await cargar();
   }
   void iniciar();
