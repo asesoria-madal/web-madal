@@ -33,7 +33,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Quién te lleva ahora la contabilidad', programaFacturacion: 'Programa de facturación', contactoGestoriaAnterior: 'Contacto de la gestoría anterior',
     autorizaSolicitarHistorico: 'Autorización para solicitar el histórico', modelos: 'Modelos que presentas',
     detalleRequerimientosAeat: 'Detalle de los requerimientos de la AEAT', plan: 'Plan', privacyAccepted: 'Política de privacidad',
-    ibanImpuestos: 'Cuenta para domiciliar los impuestos (IBAN)',
+    ibanImpuestos: 'Cuenta para domiciliar los impuestos (IBAN)', diaCobro: 'Día de cobro de la cuota',
   },
   ca: {
     identificacionDigital: 'Identificació digital', adminNombre: 'Nom de l’administrador', adminDni: 'DNI / NIE de l’administrador',
@@ -45,7 +45,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Qui et porta ara la comptabilitat', programaFacturacion: 'Programa de facturació', contactoGestoriaAnterior: 'Contacte de la gestoria anterior',
     autorizaSolicitarHistorico: 'Autorització per demanar l’històric', modelos: 'Models que presentes',
     detalleRequerimientosAeat: 'Detall dels requeriments de l’AEAT', plan: 'Pla', privacyAccepted: 'Política de privacitat',
-    ibanImpuestos: 'Compte per domiciliar els impostos (IBAN)',
+    ibanImpuestos: 'Compte per domiciliar els impostos (IBAN)', diaCobro: 'Dia de cobrament de la quota',
   },
   en: {
     identificacionDigital: 'Digital identification', adminNombre: 'Director’s name', adminDni: 'Director’s DNI / NIE',
@@ -57,7 +57,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Who keeps your accounts now', programaFacturacion: 'Invoicing software', contactoGestoriaAnterior: 'Contact details of your previous accountant',
     autorizaSolicitarHistorico: 'Authorisation to request your records', modelos: 'Tax forms you file',
     detalleRequerimientosAeat: 'Details of the Tax Agency (AEAT) requests', plan: 'Plan', privacyAccepted: 'Privacy Policy',
-    ibanImpuestos: 'Account for tax direct debits (IBAN)',
+    ibanImpuestos: 'Account for tax direct debits (IBAN)', diaCobro: 'Fee collection day',
   },
 };
 
@@ -157,6 +157,8 @@ export const TRASPASO = {
     facturacionSi: 'Sí, lo quiero',
     facturacionNo: 'No, gracias',
     facturacionNoSe: 'No lo sé, lo hablamos',
+    diaCobro: '¿Qué día del mes quieres que te cobremos la cuota? *',
+    diaCobroHint: 'Entre el 1 y el 15. Lo domiciliamos en la cuenta del mandato que te enviaremos.',
     mandatoHint: 'Cuando nos envíes este formulario, te mandaremos por correo un mandato para domiciliar las cuotas mensuales.',
     // Recuerda
     recuerda: 'Recuerda',
@@ -275,6 +277,8 @@ export const TRASPASO = {
     facturacionSi: 'Sí, el vull',
     facturacionNo: 'No, gràcies',
     facturacionNoSe: 'No ho sé, ho parlem',
+    diaCobro: 'Quin dia del mes vols que et cobrem la quota? *',
+    diaCobroHint: 'Entre l’1 i el 15. La domiciliem al compte del mandat que t’enviarem.',
     mandatoHint: 'Quan ens enviïs aquest formulari, t’enviarem per correu un mandat per domiciliar les quotes mensuals.',
     recuerda: 'Recorda',
     recuerdaHint: 'Hi ha tràmits que has de fer tu, no nosaltres: si et portava una gestoria, revocar-ne l’apoderament a la Seu Electrònica de l’AEAT (si no ho fas, continua veient les teves notificacions), i apoderar-nos a nosaltres a l’AEAT i a la Seguretat Social (Sistema RED). Descarrega aquestes guies amb els passos exactes per apoderar-nos:',
@@ -392,6 +396,8 @@ export const TRASPASO = {
     facturacionSi: 'Yes, please',
     facturacionNo: 'No, thanks',
     facturacionNoSe: 'I’m not sure, let’s talk about it',
+    diaCobro: 'Which day of the month should we collect your fee? *',
+    diaCobroHint: 'Between the 1st and the 15th. We collect it by direct debit from the account in the mandate we will send you.',
     mandatoHint: 'Once you send us this form, we will email you a direct debit mandate for the monthly fees.',
     recuerda: 'Remember',
     recuerdaHint: 'Some steps have to be done by you, not by us: if an accountancy firm handled your taxes, revoking their power of attorney on the Tax Agency (AEAT) website (if you don’t, they will keep seeing your notifications), and granting us power of attorney with the AEAT and with Social Security (Sistema RED). Download these guides with the exact steps to grant us power of attorney:',

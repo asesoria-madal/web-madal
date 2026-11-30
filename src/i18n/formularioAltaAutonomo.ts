@@ -223,6 +223,8 @@ const FILAS: [string, string, string][] = [
   ['Sí, lo quiero', 'Sí, el vull', 'Yes, please'],
   ['No, gracias', 'No, gràcies', 'No, thanks'],
   ['No lo sé, lo hablamos', 'No ho sé, ho parlem', 'I’m not sure, let’s talk about it'],
+  ['¿Qué día del mes quieres que te cobremos la cuota?', 'Quin dia del mes vols que et cobrem la quota?', 'Which day of the month should we collect your fee?'],
+  ['Entre el 1 y el 15.', 'Entre l’1 i el 15.', 'Between the 1st and the 15th.'],
   ['Al enviar el formulario te llegará también el enlace para domiciliar la cuota de Asesoría Madal.', 'En enviar el formulari també et arribarà l’enllaç per domiciliar la quota d’Asesoría Madal.', 'When you send the form you will also receive the link to set up the direct debit for the Asesoría Madal fee.'],
   ['¿Tienes certificado digital, DNI electrónico o Cl@ve?', 'Tens certificat digital, DNI electrònic o Cl@ve?', 'Do you have a digital certificate, electronic DNI or Cl@ve?'],
   ['Certificado digital', 'Certificat digital', 'Digital certificate'],
