@@ -57,6 +57,11 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
         <p class="field-group-label">{t.administrador}</p>
         <label class="field">{t.adminNombre} <input type="text" id="fAdminNombre" maxlength="150" required /></label>
         <label class="field">{t.adminDni} <input type="text" id="fAdminDni" maxlength="9" required /></label>
+        {/* Nº de la Seguridad Social del administrador (Edurne, 2026-11-30): opcional; cotiza como autónomo societario. */}
+        <label class="field">{t.nssAdmin}
+          <input type="text" id="fNss" maxlength="16" inputmode="numeric" autocomplete="off" />
+          <span class="field-hint">{t.nssHint}</span>
+        </label>
       </fieldset>
     )}
 
@@ -87,6 +92,10 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
       {isAutonomo && (
         <>
           <label class="field">{t.fechaAlta} <input type="date" id="fFechaAlta" required /></label>
+          {/* Nº de la Seguridad Social (Edurne, 2026-11-30): obligatorio en el traspaso de autónomo. */}
+          <label class="field">{t.nssAutonomo} <input type="text" id="fNss" maxlength="16" inputmode="numeric" autocomplete="off" required />
+            <span class="field-hint">{t.nssHint}</span>
+          </label>
           <label class="field">{t.epigrafes} <textarea id="fEpigrafes" maxlength="500" rows="2" required></textarea></label>
         </>
       )}
@@ -375,6 +384,8 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
         idioma: form.dataset.lang,
       };
       if (valor('fDomicilioNotif')) body.domicilioNotificaciones = valor('fDomicilioNotif');
+      // Nº de la Seguridad Social: solo cifras (se quitan espacios, barras y guiones).
+      if (valor('fNss')) body.nss = valor('fNss').replace(/\D/g, '');
 
       if (isAutonomo) {
         body.fechaAltaActividad = valor('fFechaAlta');
