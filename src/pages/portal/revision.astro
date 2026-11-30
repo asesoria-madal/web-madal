@@ -19,6 +19,9 @@ export const prerender = true;
         <div>
           <h1>Revisión de facturas</h1>
           <p id="rev-resumen" class="rev-sub"></p>
+          <!-- Edurne, 2026-11-30: leer las facturas subidas sin esperar a la lectura de las 5:30 (n8n «Lectura de facturas»). -->
+          <button type="button" id="rev-leer" class="rev-btn-sec">Leer facturas nuevas ahora</button>
+          <p id="rev-leer-msg" class="rev-msg" hidden></p>
         </div>
         <span class="rev-link"><a href="/portal/revision-impuestos" data-astro-reload>Revisión de impuestos</a> · <a href="/portal" data-astro-reload>Volver al área de clientes</a></span>
       </div>
@@ -570,6 +573,25 @@ export const prerender = true;
     void abrir(actual);
   }
 
+  // Lanza la lectura (OCR) de las facturas subidas que aún no se han leído, como la de cada noche (hasta 50 por vez).
+  const URL_LECTURA = 'https://n8n.asesoriamadal.es/webhook/lectura-facturas';
+  async function leerAhora() {
+    const boton = $('rev-leer') as HTMLButtonElement, msg = $('rev-leer-msg');
+    boton.disabled = true; msg.hidden = false; msg.textContent = 'Lanzando la lectura…';
+    try {
+      const { data: { session } } = await supabase!.auth.getSession();
+      const resp = await fetch(URL_LECTURA, { headers: { Authorization: `Bearer ${session?.access_token}` } });
+      const r = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(r.error || 'No se ha podido lanzar la lectura.');
+      msg.textContent = r.mensaje || 'Lectura en marcha. Las facturas irán apareciendo en un par de minutos.';
+      // Recarga la lista al cabo de 1 y de 3 minutos para ver las que ya se han leído.
+      setTimeout(() => void cargar(), 60_000);
+      setTimeout(() => { void cargar(); boton.disabled = false; }, 180_000);
+    } catch (e) {
+      msg.textContent = (e as Error).message; boton.disabled = false;
+    }
+  }
+
   async function cargar() {
     const { data, error } = await supabase!.from('facturas_lectura')
       .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, clientes(nombre, tipo_persona, cegid_empresa_codigo))')
@@ -606,6 +628,7 @@ export const prerender = true;
     cargarIntervalo();
     for (const id of ['i-desde', 'i-hasta', 'i-accion']) $(id).addEventListener('change', guardarIntervalo);
     $('rev-lote').addEventListener('click', () => void contabilizarLote());
+    $('rev-leer').addEventListener('click', () => void leerAhora());
     await cargar();
   }
   void iniciar();
