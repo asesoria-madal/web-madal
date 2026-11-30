@@ -106,6 +106,10 @@ function primerCampoInvalido(body: unknown): string | null {
   // Programa de facturación: se pregunta siempre. En los planes de SL Equipo y Expansión va
   // incluido, pero solo se activa si lo pide.
   if (!FACTURACION_VALUES.includes(b.programaFacturacion as string)) return 'programaFacturacion';
+  // Nº de la Seguridad Social (Edurne, 2026-11-30): 12 cifras; obligatorio en autónomo, opcional en SL (del administrador).
+  if (isAutonomo ? (typeof b.nss !== 'string' || !/^\d{12}$/.test(b.nss)) : (b.nss !== undefined && (typeof b.nss !== 'string' || !/^\d{12}$/.test(b.nss)))) return 'nss';
+  // Día de cobro de la cuota, del 1 al 15 (Edurne, 2026-11-30).
+  if (typeof b.diaCobro !== 'number' || !Number.isInteger(b.diaCobro) || b.diaCobro < 1 || b.diaCobro > 15) return 'diaCobro';
   if (b.privacyAccepted !== true) return 'privacyAccepted';
 
   return null;
@@ -175,6 +179,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     tiene_gestoria: b.quienLleva === 'gestoria',
     autoriza_solicitar_historico: b.quienLleva === 'gestoria',
     programa_facturacion: b.programaFacturacion,
+    dia_cobro: b.diaCobro,
+    nss: b.nss ?? null,
     tiene_requerimientos_aeat: b.tieneRequerimientosAeat,
     // "no_sabe" se guarda como null: la ficha se queda sin plan y lo completáis vosotros.
     plan: b.plan === 'no_sabe' ? null : b.plan,

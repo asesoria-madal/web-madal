@@ -99,6 +99,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const retencion = f.clientes === 'Empresas y autónomos' ? 'si' : f.clientes === 'Particulares' ? 'no' : 'no_sabe';
   const cnae = texto(f.act_cnae, 200);
   const seraCliente = f.sera_cliente === 'Sí' ? true : f.sera_cliente === 'No' ? false : null;
+  const nssLimpio = String(f.naf ?? '').replace(/\D/g, '');
+  const nss = f.naf_tiene === 'Sí' && /^\d{12}$/.test(nssLimpio) ? nssLimpio : null;
+  const diaCobroNum = Number(f.dia_cobro);
+  const diaCobro = seraCliente && Number.isInteger(diaCobroNum) && diaCobroNum >= 1 && diaCobroNum <= 15 ? diaCobroNum : null;
+  if (seraCliente && diaCobro === null) return json({ error: 'Datos no válidos', field: 'dia_cobro' }, 400);
 
   const { error } = await supabase.from('alta_nuevos_autonomos').insert({
     privacy_accepted_at: new Date().toISOString(),
@@ -124,6 +129,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     sera_cliente: seraCliente,
     plan: seraCliente && PLANES.includes(f.plan) ? f.plan : null,
     // Programa de facturación (5 € + IVA/mes, opcional en todos los planes de autónomo): 'si' | 'no' | 'no_sabe'.
+    // Día de cobro de la cuota, del 1 al 15 (Edurne, 2026-11-30); solo si va a ser cliente.
+    dia_cobro: diaCobro,
+    // Nº de afiliación a la Seguridad Social, si lo tiene (12 cifras); también queda en respuestas.f.naf.
+    nss: nss,
     programa_facturacion: seraCliente ? ({ 'Sí': 'si', 'No': 'no', 'No lo sé': 'no_sabe' } as Record<string, string>)[f.facturacion] ?? null : null,
     resumen,
     respuestas: b.datos,

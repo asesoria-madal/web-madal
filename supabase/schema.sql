@@ -1394,6 +1394,21 @@ update facturas_lectura set decision = 'no_contabilizar', motivo_no = 'sin_nif',
 -- (manda la de HubSpot si está rellena). No hace falta GRANT: es una columna de una tabla existente.
 alter table clientes add column if not exists dia_cobro smallint check (dia_cobro between 1 and 28);
 
+-- 2026-11-30 (Edurne): los formularios de alta de autónomo y de traspaso preguntan qué día del mes
+-- quiere el cliente que le cobremos la cuota (del 1 al 15). n8n (`Responden formulario`) lo copia a
+-- clientes.dia_cobro si la ficha no lo tiene, y `Sync Empresas HubSpot` lo lleva a la Empresa (`dia_de_cobro`).
+-- Ya ejecutado el 2026-11-30 desde n8n.
+alter table alta_nuevos_autonomos add column if not exists dia_cobro smallint check (dia_cobro between 1 and 15);
+alter table traspasos_nuevos add column if not exists dia_cobro smallint check (dia_cobro between 1 and 15);
+
+-- 2026-11-30 (Edurne): número de la Seguridad Social (NAF, 12 cifras). El traspaso de autónomo lo pide
+-- (obligatorio) y el de SL, el del administrador (opcional); el alta de autónomo ya lo pedía en respuestas.f.naf.
+-- `Responden formulario` lo copia a clientes.nss si está vacío; la hoja de clientes lo muestra y deja editarlo.
+-- Ya ejecutado el 2026-11-30 desde n8n, con el relleno de clientes.nss desde las altas anteriores.
+alter table clientes add column if not exists nss text;
+alter table alta_nuevos_autonomos add column if not exists nss text;
+alter table traspasos_nuevos add column if not exists nss text;
+
 -- 2026-11-20: altas_trabajadores con los datos que pide la API de DiezNom (Cegid
 -- nóminas) para dar de alta al empleado sin pasar por un texto libre. Ejecutar
 -- ANTES de desplegar el formulario nuevo: el endpoint ya inserta estas columnas.
