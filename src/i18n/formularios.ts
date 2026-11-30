@@ -33,7 +33,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Quién te lleva ahora la contabilidad', programaFacturacion: 'Programa de facturación', contactoGestoriaAnterior: 'Contacto de la gestoría anterior',
     autorizaSolicitarHistorico: 'Autorización para solicitar el histórico', modelos: 'Modelos que presentas',
     detalleRequerimientosAeat: 'Detalle de los requerimientos de la AEAT', plan: 'Plan', privacyAccepted: 'Política de privacidad',
-    ibanImpuestos: 'Cuenta para domiciliar los impuestos (IBAN)', diaCobro: 'Día de cobro de la cuota', nss: 'Número de la Seguridad Social',
+    ibanImpuestos: 'Cuenta para domiciliar los impuestos (IBAN)', diaCobro: 'Día de cobro de la cuota', nss: 'Número de la Seguridad Social', ccc: 'Código de cuenta de cotización (CCC)',
   },
   ca: {
     identificacionDigital: 'Identificació digital', adminNombre: 'Nom de l’administrador', adminDni: 'DNI / NIE de l’administrador',
@@ -45,7 +45,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Qui et porta ara la comptabilitat', programaFacturacion: 'Programa de facturació', contactoGestoriaAnterior: 'Contacte de la gestoria anterior',
     autorizaSolicitarHistorico: 'Autorització per demanar l’històric', modelos: 'Models que presentes',
     detalleRequerimientosAeat: 'Detall dels requeriments de l’AEAT', plan: 'Pla', privacyAccepted: 'Política de privacitat',
-    ibanImpuestos: 'Compte per domiciliar els impostos (IBAN)', diaCobro: 'Dia de cobrament de la quota', nss: 'Número de la Seguretat Social',
+    ibanImpuestos: 'Compte per domiciliar els impostos (IBAN)', diaCobro: 'Dia de cobrament de la quota', nss: 'Número de la Seguretat Social', ccc: 'Codi de compte de cotització (CCC)',
   },
   en: {
     identificacionDigital: 'Digital identification', adminNombre: 'Director’s name', adminDni: 'Director’s DNI / NIE',
@@ -57,7 +57,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Who keeps your accounts now', programaFacturacion: 'Invoicing software', contactoGestoriaAnterior: 'Contact details of your previous accountant',
     autorizaSolicitarHistorico: 'Authorisation to request your records', modelos: 'Tax forms you file',
     detalleRequerimientosAeat: 'Details of the Tax Agency (AEAT) requests', plan: 'Plan', privacyAccepted: 'Privacy Policy',
-    ibanImpuestos: 'Account for tax direct debits (IBAN)', diaCobro: 'Fee collection day', nss: 'Social Security number',
+    ibanImpuestos: 'Account for tax direct debits (IBAN)', diaCobro: 'Fee collection day', nss: 'Social Security number', ccc: 'Employer account code (CCC)',
   },
 };
 
@@ -131,6 +131,8 @@ export const TRASPASO = {
     trabajadoresSl: 'La sociedad tiene trabajadores',
     trabajadoresHint: 'Si tienes trabajadores, cuéntanoslo y vemos juntos cómo lo hacemos.',
     cuantos: '¿Cuántos? *',
+    ccc: 'Código de cuenta de cotización (CCC) *',
+    cccHint: 'El de la empresa en la Seguridad Social: 11 cifras (provincia, número y control). Aparece en las nóminas y en los seguros sociales.',
     intracom: 'Tengo operaciones intracomunitarias / estoy en el ROI',
     // Gestoría
     continuidad: 'Tu gestoría actual',
@@ -256,6 +258,8 @@ export const TRASPASO = {
     trabajadoresSl: 'La societat té treballadors',
     trabajadoresHint: 'Si tens treballadors, explica-ho i veiem junts com ho fem.',
     cuantos: 'Quants? *',
+    ccc: 'Codi de compte de cotització (CCC) *',
+    cccHint: 'El de l’empresa a la Seguretat Social: 11 xifres (província, número i control). Surt a les nòmines i a les assegurances socials.',
     intracom: 'Tinc operacions intracomunitàries / soc al ROI',
     continuidad: 'La teva gestoria actual',
     quienLleva: 'Qui et porta ara la comptabilitat i els impostos? *',
@@ -378,6 +382,8 @@ export const TRASPASO = {
     trabajadoresSl: 'The company has employees',
     trabajadoresHint: 'If you have employees, let us know and we will work out together how to handle it.',
     cuantos: 'How many? *',
+    ccc: 'Social Security employer account code (CCC) *',
+    cccHint: 'Your business’s Social Security code: 11 digits (province, number and check digits). It appears on payslips and Social Security filings.',
     intracom: 'I have intra-EU transactions / I am on the ROI (EU VAT register)',
     continuidad: 'Your current accountant',
     quienLleva: 'Who keeps your accounts and files your taxes now? *',

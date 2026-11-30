@@ -143,6 +143,10 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
       <div id="fNumeroTrabajadoresWrap" hidden>
         <p class="field-hint">{t.trabajadoresHint}</p>
         <label class="field">{t.cuantos} <input type="number" id="fNumeroTrabajadores" min="1" step="1" /></label>
+        {/* CCC (Edurne, 2026-11-30): para pasarlo a nuestra autorización RED con el FR.10. */}
+        <label class="field">{t.ccc} <input type="text" id="fCcc" maxlength="20" inputmode="numeric" autocomplete="off" />
+          <span class="field-hint">{t.cccHint}</span>
+        </label>
       </div>
 
       <label class="checkbox-option"><input type="checkbox" id="fIntracomunitarias" /> {t.intracom}</label>
@@ -401,6 +405,7 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
       }
 
       if (body.tieneTrabajadores) body.numeroTrabajadores = valor('fNumeroTrabajadores') === '' ? undefined : Number(valor('fNumeroTrabajadores'));
+      if (body.tieneTrabajadores && valor('fCcc')) body.ccc = valor('fCcc').replace(/\D/g, '');
 
       if (conGestoria) {
         body.contactoGestoriaAnterior = valor('fContactoGestoria');
