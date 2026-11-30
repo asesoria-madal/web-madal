@@ -102,8 +102,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const nssLimpio = String(f.naf ?? '').replace(/\D/g, '');
   const nss = f.naf_tiene === 'Sí' && /^\d{12}$/.test(nssLimpio) ? nssLimpio : null;
   const diaCobroNum = Number(f.dia_cobro);
-  const diaCobro = seraCliente && Number.isInteger(diaCobroNum) && diaCobroNum >= 1 && diaCobroNum <= 15 ? diaCobroNum : null;
-  if (seraCliente && diaCobro === null) return json({ error: 'Datos no válidos', field: 'dia_cobro' }, 400);
+  // Opcional (Hugo, 2026-11-30): si no lo elige o no es válido, se cobra el día 5. Antes era obligatorio y
+  // rechazaba con 400 a quien tenía abierta una versión anterior del formulario (caso Mariana Sposito).
+  const DIA_COBRO_POR_DEFECTO = 5;
+  const diaCobro = !seraCliente ? null : Number.isInteger(diaCobroNum) && diaCobroNum >= 1 && diaCobroNum <= 15 ? diaCobroNum : DIA_COBRO_POR_DEFECTO;
 
   const { error } = await supabase.from('alta_nuevos_autonomos').insert({
     privacy_accepted_at: new Date().toISOString(),
