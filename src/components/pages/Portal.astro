@@ -113,6 +113,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             <p class="app-nav-equipo-titulo">{t.admin.equipo.titulo}</p>
             <a class="app-nav-equipo-link" href="/portal/revision" data-astro-reload>{t.admin.equipo.contabilizar}</a>
             <a class="app-nav-equipo-link" href="/portal/revision-impuestos" data-astro-reload>{t.admin.equipo.impuestos}</a>
+            <a class="app-nav-equipo-link" href="/portal/avisos" data-astro-reload>{t.admin.equipo.avisos}</a>
           </nav>
           <div class="app-sidebar-foot">
             <div id="duda-rapida" class="duda-rapida">
@@ -219,6 +220,10 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               </div>
             </div>
           </form>
+
+          <!-- Avisos (Edurne, 2026-12-02): de calendario, generales del equipo e individuales. Los pinta
+               src/scripts/portalAvisos.ts en el idioma de la página. -->
+          <div id="portal-avisos" class="portal-avisos" role="region" hidden></div>
 
           <!-- Programa de facturación de Cegid (2026-11-21, Edurne): solo para quien lo tiene activado (casilla de la Empresa
                en HubSpot "Programa de facturación activado" → clientes.facturacion_cegid). Las facturas NO se suben a Cegid:
@@ -561,6 +566,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
   import type { Session } from '@supabase/supabase-js';
   import { iniciarLaboral } from '../../scripts/portalLaboral';
+  import { renderAvisos } from '../../scripts/portalAvisos';
 
   // Textos que necesita este script (viajan serializados desde el servidor,
   // ya en el idioma de la página) y locale para formatear fechas/importes.
@@ -1046,6 +1052,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       void renderModelosPresentados(cliente.id);
       prepararInformes(cliente.tipo_persona ?? null);
       renderDudaRapida(Boolean(cliente.contacto_whatsapp), cliente.nombre ?? '', String(cliente.id));
+      void renderAvisos(supabase!, { id: String(cliente.id), tipo_persona: cliente.tipo_persona ?? null }, LOCALE.slice(0, 2) as 'es' | 'ca' | 'en');
       mostrarCegid(Boolean(cliente.facturacion_cegid));
       void iniciarLaboral(supabase, { id: cliente.id, nombre: cliente.nombre, email: cliente.email ?? null }, { lang: LOCALE.slice(0, 2) as 'es' | 'ca' | 'en', soloLectura: !adminBar.hidden });
     }

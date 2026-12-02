@@ -1761,3 +1761,47 @@ begin
 end $$;
 drop trigger if exists facturas_subidas_equipo on facturas_subidas;
 create trigger facturas_subidas_equipo before insert on facturas_subidas for each row execute function marcar_subido_por_equipo();
+
+-- 2026-12-02 (Edurne): avisos del área de clientes. Salen en un recuadro arriba del todo, en el idioma en que el
+-- cliente tenga abierto el portal (si falta el texto en catalán o inglés, sale el castellano).
+--   * Generales (cliente_id NULL): los escribe el equipo desde /portal/avisos. `para` = todos | autonomo | sl
+--     (contra clientes.tipo_persona). El cliente puede cerrarlos (se recuerda en su navegador).
+--   * Individuales (cliente_id con valor): de otro color y sin botón de cerrar, para que no los descarten sin
+--     leerlos. Los escribe el equipo o n8n («Avisos de certificados y apoderamientos», origen 'certificados',
+--     con `clave` para no duplicar y borrar el aviso cuando se renueva y cambia la fecha en la hoja).
+-- Los avisos por calendario (facturas del mes, trimestres, renta, diciembre) NO están aquí: se calculan en el
+-- portal (src/scripts/portalAvisos.ts) y salen solos cada año.
+-- `nivel` (info | recordatorio | urgente) y `para` se validan en la pantalla, sin CHECK (criterio del proyecto).
+-- Ya ejecutado el 2026-12-02 desde n8n.
+create table if not exists avisos_portal (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id text references clientes(id) on delete cascade,
+  para text not null default 'todos',
+  nivel text not null default 'info',
+  titulo_es text not null,
+  titulo_ca text,
+  titulo_en text,
+  texto_es text,
+  texto_ca text,
+  texto_en text,
+  enlace text,
+  desde date not null default current_date,
+  hasta date not null,
+  origen text not null default 'equipo',
+  clave text unique,
+  creado_por text,
+  created_at timestamptz not null default now()
+);
+create index if not exists avisos_portal_fechas on avisos_portal (hasta, desde);
+alter table avisos_portal enable row level security;
+grant all on avisos_portal to service_role;
+grant select, insert, update, delete on avisos_portal to authenticated;
+drop policy if exists "cliente ve sus avisos y los generales" on avisos_portal;
+create policy "cliente ve sus avisos y los generales"
+  on avisos_portal for select to authenticated
+  using (cliente_id is null or cliente_id in (select id from clientes where auth_user_id = auth.uid()));
+drop policy if exists "admin gestiona los avisos" on avisos_portal;
+create policy "admin gestiona los avisos"
+  on avisos_portal for all to authenticated
+  using (auth.uid() in (select auth_user_id from portal_admins))
+  with check (auth.uid() in (select auth_user_id from portal_admins));

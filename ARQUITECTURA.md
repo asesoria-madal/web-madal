@@ -121,6 +121,10 @@ No es una ficha de cliente: es solo el registro de qué avisos ya se mandaron pa
 
 - El apartado "Informes" del portal pide a n8n (`Informes del portal`, `GET /webhook/informes-portal?informe=&desde=&hasta=&cuenta=&cliente=` con la sesión de Supabase) un informe calculado en el momento con los datos de Cegid: sociedades, pérdidas y ganancias, balance, sumas y saldos, mayor y diario; autónomos, resumen y libro de ingresos y gastos. No se guarda nada en Supabase ni en las ejecuciones de n8n. `cliente` solo vale para administradores.
 
+### `avisos_portal` (2026-12-02)
+
+Avisos del recuadro de arriba del área de clientes. `cliente_id` NULL = general (filtrado por `para`: todos | autonomo | sl, contra `clientes.tipo_persona`), el cliente lo puede cerrar; con `cliente_id` = individual, en morado y sin cerrar. Textos `titulo_*`/`texto_*` en es/ca/en (si falta, sale el castellano). Visible entre `desde` y `hasta` (incluidos). RLS: el cliente lee los generales y los suyos; los admins (`portal_admins`) lo gestionan todo desde `/portal/avisos`. n8n («Avisos de certificados y apoderamientos») escribe los de `origen = 'certificados'` con `clave` única y los borra cuando se renueva. Los avisos por calendario (facturas del mes, trimestres, renta, diciembre) no están en la tabla: los calcula `src/scripts/portalAvisos.ts`.
+
 ### `borradores_envios` (2026-11-27)
 
 - Una fila por envío de borradores a un cliente: `token` (64 hex, único), `cliente_id`, `anio`, `trimestre`, `idioma`, `modelos` (jsonb: `[{ modelo, importe, resultado: ingresar|devolver|compensar|cero, aplazable, archivo }]`), `enviado_at`, `enviado_por`, `respuesta` (jsonb: `{ modelos: [{ modelo, opcion: domiciliar|aplazar|conforme|mal, meses, comentario }], comentario }`), `respondido_at`, `procesado_at`.

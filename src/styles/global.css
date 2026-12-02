@@ -1536,6 +1536,25 @@ body.portal-app .portal-box { margin-top: 0; }
 .duda-rapida-link { display: inline-flex; align-items: center; gap: 0.3rem; }
 .duda-rapida-whatsapp { color: #25D366; font-weight: 600; }
 .duda-rapida-escribenos { align-self: flex-start; }
+/* Avisos del área de clientes (2026-12-02). Fondos translúcidos: valen en modo claro y oscuro.
+   Los individuales (.aviso-personal) van en morado y sin botón de cerrar. */
+.portal-avisos { display: flex; flex-direction: column; gap: 0.6rem; margin: 0 0 1.2rem; }
+.portal-avisos[hidden] { display: none; }
+.portal-aviso { --c: #2f6fb0; position: relative; display: flex; gap: 0.6rem; padding: 0.8rem 2.6rem 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-left: 4px solid var(--c); border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 9%, transparent); color: var(--ink); }
+.portal-aviso.aviso-recordatorio { --c: #c27c0e; }
+.portal-aviso.aviso-urgente { --c: #c0392b; }
+.portal-aviso.aviso-personal { --c: #7b4fb8; padding-right: 1rem; }
+.portal-aviso-cuerpo { min-width: 0; }
+.portal-aviso-cuerpo p { margin: 0.25rem 0 0; font-size: 0.93rem; line-height: 1.45; }
+.portal-aviso-titulo { display: block; font-size: 0.98rem; }
+.portal-aviso-etiqueta { display: inline-block; margin-bottom: 0.25rem; padding: 0.05rem 0.5rem; border-radius: 999px;
+  background: var(--c); color: #fff; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.portal-aviso-enlace { display: inline-block; margin-top: 0.35rem; font-weight: 600; font-size: 0.92rem; color: var(--ink); }
+.portal-aviso-cerrar { position: absolute; top: 0.35rem; right: 0.35rem; width: 32px; height: 32px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ink-soft); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.portal-aviso-cerrar:hover { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink); }
 
 /* Menú del área de clientes en el móvil (Edurne, 2026-11-15). Antes todo iba en una fila que
    saltaba de línea donde podía. Ahora es una rejilla: logo e idiomas arriba; el saludo y

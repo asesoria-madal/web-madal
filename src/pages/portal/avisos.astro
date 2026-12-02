@@ -1,0 +1,283 @@
+---
+// Avisos del área de clientes (2026-12-02, Edurne). Solo para administradores del portal (portal_admins).
+// El equipo escribe aquí los avisos generales (para todos, solo autónomos o solo SL) y los individuales (un
+// cliente). Se guardan en la tabla avisos_portal (ver schema.sql) y el portal los pinta con
+// src/scripts/portalAvisos.ts, en el idioma en que el cliente lo tenga abierto (si falta catalán o inglés, sale
+// el castellano). Los avisos por calendario no se gestionan aquí: salen solos (se listan abajo para saberlo).
+// Solo en castellano: es una pantalla interna.
+import Layout from '../../layouts/Layout.astro';
+export const prerender = true;
+---
+
+<Layout noindex lang="es" path="/portal/avisos" active="none" title="Avisos del portal · Asesoría Madal" description="Gestión interna de los avisos del área de clientes." showCtaFinal={false} hideWhatsapp>
+  <div class="av">
+    <div id="av-cargando"><p>Cargando…</p></div>
+    <div id="av-sin-sesion" hidden><p>Entra primero en el <a href="/portal" data-astro-reload>área de clientes</a> con tu cuenta de administrador y vuelve aquí.</p></div>
+    <div id="av-no-admin" hidden><p>Esta pantalla es solo para el equipo de Asesoría Madal.</p></div>
+
+    <div id="av-app" hidden>
+      <div class="av-cabecera">
+        <div>
+          <h1>Avisos del portal</h1>
+          <p class="av-sub">Salen arriba del todo en el área de clientes, en el idioma en que cada cliente la tenga abierta. Si dejas vacío el catalán o el inglés, sale el castellano.</p>
+        </div>
+        <div class="av-links"><a href="/portal" data-astro-reload>Área de clientes</a> · <a href="/portal/revision" data-astro-reload>Revisión de facturas</a></div>
+      </div>
+
+      <form id="av-form" class="av-form" novalidate>
+        <h2 id="av-form-titulo">Nuevo aviso</h2>
+        <div class="av-fila">
+          <label>Para
+            <select id="av-para">
+              <option value="todos">Todos los clientes</option>
+              <option value="autonomo">Solo autónomos</option>
+              <option value="sl">Solo SL</option>
+              <option value="cliente">Un cliente concreto (individual)</option>
+            </select>
+          </label>
+          <label id="av-cliente-wrap" class="ancho" hidden>Cliente<select id="av-cliente"></select></label>
+          <label>Tipo
+            <select id="av-nivel">
+              <option value="info">Información (azul)</option>
+              <option value="recordatorio">Recordatorio (naranja)</option>
+              <option value="urgente">Urgente (rojo)</option>
+            </select>
+          </label>
+          <label>Desde<input id="av-desde" type="date" required></label>
+          <label>Hasta (incluido)<input id="av-hasta" type="date" required></label>
+        </div>
+        <p class="av-nota" id="av-nota-individual" hidden>Los individuales salen en morado, con la etiqueta «Para ti», y el cliente no los puede cerrar.</p>
+
+        <div class="av-idiomas">
+          <fieldset><legend>Castellano (obligatorio)</legend>
+            <label>Título<input id="av-titulo-es" maxlength="120" required></label>
+            <label>Texto<textarea id="av-texto-es" rows="3" maxlength="800"></textarea></label>
+          </fieldset>
+          <fieldset><legend>Catalán</legend>
+            <label>Título<input id="av-titulo-ca" maxlength="120"></label>
+            <label>Texto<textarea id="av-texto-ca" rows="3" maxlength="800"></textarea></label>
+          </fieldset>
+          <fieldset><legend>Inglés</legend>
+            <label>Título<input id="av-titulo-en" maxlength="120"></label>
+            <label>Texto<textarea id="av-texto-en" rows="3" maxlength="800"></textarea></label>
+          </fieldset>
+        </div>
+        <label class="ancho">Enlace (opcional: una página de la web como /blog/… o una dirección https://…)<input id="av-enlace" maxlength="500"></label>
+
+        <div class="av-botones">
+          <button type="submit" id="av-guardar" class="av-btn">Publicar aviso</button>
+          <button type="button" id="av-cancelar" class="av-btn-sec" hidden>Cancelar edición</button>
+        </div>
+        <p id="av-msg" class="av-msg" hidden></p>
+      </form>
+
+      <h2>Avisos escritos</h2>
+      <div id="av-lista" class="av-lista"></div>
+
+      <details class="av-calendario">
+        <summary>Avisos automáticos por calendario (salen solos cada año)</summary>
+        <ul>
+          <li><strong>Del 1 al 5 de cada mes</strong> (al 8 en enero): «Súbenos las facturas de [mes anterior]». Recordatorio.</li>
+          <li><strong>Del 1 al 20 de abril, julio y octubre, y del 1 al 30 de enero</strong>: «Estamos con tus impuestos del [trimestre]». En enero añade los resúmenes anuales.</li>
+          <li><strong>De abril a junio</strong>, solo autónomos: campaña de la renta.</li>
+          <li><strong>Del 1 al 15 de diciembre</strong>: «Antes del 31 de diciembre», con el artículo del blog.</li>
+          <li><strong>Certificados y apoderamientos</strong>: los pone n8n como aviso individual 30 días antes de que caduquen, cuando le toca renovarlo al cliente, y los quita cuando la fecha nueva está en la hoja.</li>
+        </ul>
+        <p class="av-sub">Para cambiarlos, hay que tocar src/scripts/portalAvisos.ts.</p>
+      </details>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .av { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .av h1 { font-family: var(--font-display); font-size: 1.9rem; margin: 0; color: var(--ink); }
+  .av h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 1.6rem 0 0.6rem; color: var(--ink); }
+  .av-form h2 { margin-top: 0; }
+  .av-sub { color: var(--ink-soft); font-size: 0.92rem; margin: 0.3rem 0 0; }
+  .av-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+  .av-links { font-size: 0.92rem; color: var(--ink-soft); }
+  .av-links a { color: var(--accent); }
+  .av label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+  .av input, .av select, .av textarea { font: inherit; font-size: 0.95rem; font-weight: 400; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); min-height: 40px; }
+  .av textarea { resize: vertical; }
+  .av-form { margin: 1.2rem 0 0.6rem; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; gap: 0.8rem; }
+  .av-fila { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; }
+  .av-fila .ancho { flex: 1 1 240px; min-width: 0; }
+  .av-idiomas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.8rem; }
+  .av fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.8rem 0.8rem; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+  .av legend { font-weight: 700; font-size: 0.85rem; color: var(--ink); padding: 0 0.3rem; }
+  .av-nota { margin: 0; font-size: 0.88rem; color: #7b4fb8; }
+  .av-botones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .av-btn, .av-btn-sec { font: inherit; font-weight: 600; font-size: 0.95rem; padding: 0.6rem 1.1rem; border-radius: 10px; min-height: 42px; cursor: pointer; }
+  .av-btn { background: var(--accent); color: #fff; border: 0; }
+  .av-btn-sec { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .av-btn:disabled { opacity: 0.5; cursor: default; }
+  .av-msg { font-size: 0.92rem; margin: 0; }
+  .av-msg.mal { color: #c0392b; }
+  .av-lista { display: flex; flex-direction: column; gap: 0.6rem; }
+  .av-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-left: 4px solid var(--c, #2f6fb0); border-radius: 10px; }
+  .av-item.n-recordatorio { --c: #c27c0e; }
+  .av-item.n-urgente { --c: #c0392b; }
+  .av-item.individual { --c: #7b4fb8; }
+  .av-item.pasado { opacity: 0.6; }
+  .av-item-cuerpo { min-width: 0; flex: 1 1 320px; }
+  .av-item-cuerpo p { margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+  .av-item-acciones { display: flex; gap: 0.4rem; align-items: flex-start; }
+  .av-item-acciones button { font: inherit; font-size: 0.85rem; padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; min-height: 36px; }
+  .av-chip { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.05rem 0.5rem; border-radius: 999px; margin-right: 0.3rem; background: color-mix(in srgb, var(--c, #2f6fb0) 15%, transparent); color: var(--ink); }
+  .av-calendario { margin-top: 1.6rem; font-size: 0.92rem; }
+  .av-calendario summary { cursor: pointer; font-weight: 600; }
+</style>
+
+<script>
+  import { getSupabaseBrowser } from '../../lib/supabaseClient';
+
+  type Fila = { id: string; cliente_id: string | null; para: string; nivel: string; titulo_es: string; titulo_ca: string | null; titulo_en: string | null;
+    texto_es: string | null; texto_ca: string | null; texto_en: string | null; enlace: string | null; desde: string; hasta: string; origen: string; creado_por: string | null };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const val = (id: string) => ($(id) as HTMLInputElement).value.trim();
+  const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const dmy = (iso: string) => iso.split('-').reverse().join('/');
+  const hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  const supabase = getSupabaseBrowser();
+  const NIVEL: Record<string, string> = { info: 'Información', recordatorio: 'Recordatorio', urgente: 'Urgente' };
+  const PARA: Record<string, string> = { todos: 'Todos', autonomo: 'Autónomos', sl: 'SL' };
+  let clientes = new Map<string, string>();
+  let filas: Fila[] = [];
+  let editando: string | null = null;
+  let email = '';
+
+  function mensaje(txt: string, tipo: 'ok' | 'mal' = 'ok') { const m = $('av-msg'); m.hidden = !txt; m.textContent = txt; m.className = 'av-msg' + (tipo === 'mal' ? ' mal' : ''); }
+
+  function cambiarPara() {
+    const individual = ($('av-para') as HTMLSelectElement).value === 'cliente';
+    $('av-cliente-wrap').hidden = !individual;
+    $('av-nota-individual').hidden = !individual;
+  }
+
+  function limpiar() {
+    editando = null;
+    ($('av-form') as HTMLFormElement).reset();
+    ($('av-desde') as HTMLInputElement).value = hoy();
+    $('av-form-titulo').textContent = 'Nuevo aviso';
+    $('av-guardar').textContent = 'Publicar aviso';
+    $('av-cancelar').hidden = true;
+    cambiarPara();
+  }
+
+  function editar(f: Fila) {
+    editando = f.id;
+    ($('av-para') as HTMLSelectElement).value = f.cliente_id ? 'cliente' : f.para;
+    ($('av-cliente') as HTMLSelectElement).value = f.cliente_id || '';
+    ($('av-nivel') as HTMLSelectElement).value = f.nivel;
+    ($('av-desde') as HTMLInputElement).value = f.desde;
+    ($('av-hasta') as HTMLInputElement).value = f.hasta;
+    for (const l of ['es', 'ca', 'en'] as const) {
+      ($(`av-titulo-${l}`) as HTMLInputElement).value = (f as unknown as Record<string, string | null>)[`titulo_${l}`] || '';
+      ($(`av-texto-${l}`) as HTMLTextAreaElement).value = (f as unknown as Record<string, string | null>)[`texto_${l}`] || '';
+    }
+    ($('av-enlace') as HTMLInputElement).value = f.enlace || '';
+    $('av-form-titulo').textContent = 'Editar aviso';
+    $('av-guardar').textContent = 'Guardar cambios';
+    $('av-cancelar').hidden = false;
+    cambiarPara();
+    mensaje('');
+    $('av-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function pintar() {
+    const h = hoy();
+    const cont = $('av-lista');
+    if (!filas.length) { cont.innerHTML = '<p class="av-sub">Todavía no hay avisos escritos.</p>'; return; }
+    cont.innerHTML = '';
+    for (const f of filas) {
+      const estado = f.hasta < h ? 'Terminado' : f.desde > h ? 'Programado' : 'Visible ahora';
+      const para = f.cliente_id ? `Individual: ${esc(clientes.get(f.cliente_id) || f.cliente_id)}` : PARA[f.para] || esc(f.para);
+      const idiomas = ['ca', 'en'].filter((l) => (f as unknown as Record<string, string | null>)[`titulo_${l}`]).map((l) => l.toUpperCase());
+      const el = document.createElement('div');
+      el.className = `av-item n-${esc(f.nivel)}${f.cliente_id ? ' individual' : ''}${f.hasta < h ? ' pasado' : ''}`;
+      el.innerHTML = `<div class="av-item-cuerpo">
+          <span class="av-chip">${estado}</span><span class="av-chip">${esc(NIVEL[f.nivel] || f.nivel)}</span><span class="av-chip">${para}</span>
+          <strong style="display:block;margin-top:0.3rem">${esc(f.titulo_es)}</strong>
+          ${f.texto_es ? `<p>${esc(f.texto_es)}</p>` : ''}
+          <p>Del ${dmy(f.desde)} al ${dmy(f.hasta)} · ES${idiomas.length ? ' + ' + idiomas.join(' + ') : ' (sin traducción: sale en castellano)'}${f.origen !== 'equipo' ? ' · puesto por n8n (' + esc(f.origen) + ')' : f.creado_por ? ' · ' + esc(f.creado_por) : ''}</p>
+        </div>
+        <div class="av-item-acciones"><button type="button" data-a="editar">Editar</button><button type="button" data-a="borrar">Borrar</button></div>`;
+      el.querySelector('[data-a="editar"]')!.addEventListener('click', () => editar(f));
+      el.querySelector('[data-a="borrar"]')!.addEventListener('click', () => void borrar(f));
+      cont.appendChild(el);
+    }
+  }
+
+  async function cargar() {
+    // Vigentes, programados y los terminados del último mes (para poder reutilizarlos).
+    const desde = new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 10);
+    const { data, error } = await supabase!.from('avisos_portal').select('*').gte('hasta', desde).order('desde', { ascending: false });
+    if (error) { mensaje('No se han podido cargar los avisos: ' + error.message, 'mal'); return; }
+    filas = (data || []) as Fila[];
+    pintar();
+  }
+
+  async function borrar(f: Fila) {
+    if (!confirm(`¿Borrar el aviso «${f.titulo_es}»? Deja de verse en el portal y no se puede recuperar.`)) return;
+    const { error } = await supabase!.from('avisos_portal').delete().eq('id', f.id);
+    if (error) { mensaje('No se ha podido borrar: ' + error.message, 'mal'); return; }
+    if (editando === f.id) limpiar();
+    mensaje('Aviso borrado.');
+    void cargar();
+  }
+
+  async function guardar(e: Event) {
+    e.preventDefault();
+    const para = ($('av-para') as HTMLSelectElement).value;
+    const cliente = ($('av-cliente') as HTMLSelectElement).value;
+    const desde = val('av-desde'), hasta = val('av-hasta'), enlace = val('av-enlace');
+    if (!val('av-titulo-es')) return mensaje('Falta el título en castellano.', 'mal');
+    if (para === 'cliente' && !cliente) return mensaje('Elige el cliente.', 'mal');
+    if (!desde || !hasta) return mensaje('Pon las fechas de inicio y fin.', 'mal');
+    if (hasta < desde) return mensaje('La fecha de fin es anterior a la de inicio.', 'mal');
+    if (enlace && !/^(https?:\/\/|\/)/.test(enlace)) return mensaje('El enlace tiene que empezar por / (página de la web) o por https://.', 'mal');
+    const nulo = (s: string) => s || null;
+    const datos = {
+      cliente_id: para === 'cliente' ? cliente : null,
+      para: para === 'cliente' ? 'todos' : para,
+      nivel: ($('av-nivel') as HTMLSelectElement).value,
+      desde, hasta, enlace: nulo(enlace),
+      titulo_es: val('av-titulo-es'), titulo_ca: nulo(val('av-titulo-ca')), titulo_en: nulo(val('av-titulo-en')),
+      texto_es: nulo(val('av-texto-es')), texto_ca: nulo(val('av-texto-ca')), texto_en: nulo(val('av-texto-en')),
+    };
+    const boton = $('av-guardar') as HTMLButtonElement;
+    boton.disabled = true;
+    const { error } = editando
+      ? await supabase!.from('avisos_portal').update(datos).eq('id', editando)
+      : await supabase!.from('avisos_portal').insert({ ...datos, origen: 'equipo', creado_por: email || null });
+    boton.disabled = false;
+    if (error) return mensaje('No se ha podido guardar: ' + error.message, 'mal');
+    const eraEdicion = Boolean(editando);
+    limpiar();
+    mensaje(eraEdicion ? 'Cambios guardados.' : 'Aviso publicado. Ya lo ven los clientes que toque, a partir de la fecha de inicio.');
+    void cargar();
+  }
+
+  async function iniciar() {
+    if (!supabase) { $('av-cargando').hidden = true; $('av-sin-sesion').hidden = false; return; }
+    const { data: { session } } = await supabase.auth.getSession();
+    $('av-cargando').hidden = true;
+    if (!session) { $('av-sin-sesion').hidden = false; return; }
+    const { data: admin } = await supabase.from('portal_admins').select('auth_user_id').maybeSingle();
+    if (!admin) { $('av-no-admin').hidden = false; return; }
+    email = session.user.email || '';
+    $('av-app').hidden = false;
+    const { data } = await supabase.from('clientes').select('id, nombre').order('nombre');
+    clientes = new Map((data || []).map((c) => [String(c.id), String(c.nombre || c.id)]));
+    ($('av-cliente') as HTMLSelectElement).innerHTML = '<option value="">Elige el cliente</option>' +
+      [...clientes].map(([id, n]) => `<option value="${esc(id)}">${esc(n)} (${esc(id)})</option>`).join('');
+    $('av-para').addEventListener('change', cambiarPara);
+    $('av-form').addEventListener('submit', (e) => void guardar(e));
+    $('av-cancelar').addEventListener('click', () => { limpiar(); mensaje(''); });
+    limpiar();
+    void cargar();
+  }
+  void iniciar();
+</script>
