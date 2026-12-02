@@ -541,7 +541,8 @@ export const ui = {
       dudaRapida: {
         label: '¿Tienes una duda rápida?',
         whatsapp: 'WhatsApp',
-        email: 'Email',
+        email: 'Escríbenos',
+        asunto: 'Consulta de {nombre} ({nif})',
       },
       nav: {
         inicio: 'Programa de facturación',
@@ -1265,7 +1266,8 @@ export const ui = {
       dudaRapida: {
         label: 'Tens un dubte ràpid?',
         whatsapp: 'WhatsApp',
-        email: 'Email',
+        email: 'Escriu-nos',
+        asunto: 'Consulta de {nombre} ({nif})',
       },
       nav: {
         inicio: 'Programa de facturació',
@@ -1991,7 +1993,8 @@ export const ui = {
       dudaRapida: {
         label: 'Have a quick question?',
         whatsapp: 'WhatsApp',
-        email: 'Email',
+        email: 'Write to us',
+        asunto: 'Question from {nombre} ({nif})',
       },
       nav: {
         inicio: 'Invoicing software',

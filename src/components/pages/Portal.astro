@@ -127,7 +127,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               >
                 {t.dudaRapida.whatsapp}
               </a>
-              <a class="duda-rapida-link" href={`mailto:${EMAIL}`}>{t.dudaRapida.email}</a>
+              <!-- Edurne, 2026-12-02: en vez de tickets, un correo a contacto@ con el asunto ya puesto (nombre y NIF del
+                   cliente) para saber enseguida de quién es. El href con asunto lo pone renderDudaRapida. -->
+              <a id="duda-rapida-email" class="btn btn-primary duda-rapida-escribenos" href={`mailto:${EMAIL}`} data-email={EMAIL} data-asunto={t.dudaRapida.asunto}>{t.dudaRapida.email}</a>
             </div>
             <span class="app-saludo">{t.greeting} <span id="portal-nombre"></span></span>
             <div class="app-lang" aria-label={t.langLabel}>
@@ -598,6 +600,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   const adminClienteNombre = document.getElementById('portal-admin-cliente-nombre') as HTMLElement;
 
   const dudaRapidaWhatsappEl = document.getElementById('duda-rapida-whatsapp') as HTMLAnchorElement;
+  const dudaRapidaEmailEl = document.getElementById('duda-rapida-email') as HTMLAnchorElement;
 
   const docPresentacionAutonomoEl = document.getElementById('doc-presentacion-autonomo') as HTMLElement;
   const docPresentacionSlEl = document.getElementById('doc-presentacion-sl') as HTMLElement;
@@ -680,8 +683,10 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
   // El email está siempre disponible; el WhatsApp solo si `clientes.contacto_whatsapp`
   // lo marca (no todos los planes lo incluyen - ver nota en schema.sql).
-  function renderDudaRapida(tieneWhatsapp: boolean) {
+  function renderDudaRapida(tieneWhatsapp: boolean, nombre: string, nif: string) {
     dudaRapidaWhatsappEl.hidden = !tieneWhatsapp;
+    const asunto = tpl(dudaRapidaEmailEl.dataset.asunto || '', { nombre: nombre || nif, nif });
+    dudaRapidaEmailEl.href = `mailto:${dudaRapidaEmailEl.dataset.email}?subject=${encodeURIComponent(asunto)}`;
   }
 
   // tipo_persona: 'autonomo' | 'sl' | null (todavía sin marcar por el equipo).
@@ -1040,7 +1045,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       void renderPrevision(cliente.id);
       void renderModelosPresentados(cliente.id);
       prepararInformes(cliente.tipo_persona ?? null);
-      renderDudaRapida(Boolean(cliente.contacto_whatsapp));
+      renderDudaRapida(Boolean(cliente.contacto_whatsapp), cliente.nombre ?? '', String(cliente.id));
       mostrarCegid(Boolean(cliente.facturacion_cegid));
       void iniciarLaboral(supabase, { id: cliente.id, nombre: cliente.nombre, email: cliente.email ?? null }, { lang: LOCALE.slice(0, 2) as 'es' | 'ca' | 'en', soloLectura: !adminBar.hidden });
     }
