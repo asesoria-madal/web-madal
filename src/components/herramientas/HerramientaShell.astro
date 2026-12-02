@@ -8,7 +8,7 @@ import { HERRAMIENTAS } from '../../i18n/herramientas';
 interface Props { lang: Locale; title: string; dek: string; info?: { q: string; a: string }[]; infoTitle?: string; herramienta: string }
 const { lang, title, dek, info = [], infoTitle, herramienta } = Astro.props;
 const h = HERRAMIENTAS[lang];
-const LLAMADA = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+const LLAMADA = 'https://calendly.com/asesoriamadal4';
 const faqLd = info.length ? {
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: info.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),

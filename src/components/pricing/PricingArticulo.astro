@@ -10,7 +10,7 @@ interface Props { entry: CollectionEntry<'pricing'>; }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
-const BOOKING_URL = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+const BOOKING_URL = 'https://calendly.com/asesoriamadal4';
 const url = new URL(`/pricing/blog/${entry.data.slug}`, Astro.site).toString();
 const otros = (await getPricingPosts()).filter((p) => p.id !== entry.id).slice(0, 2);
 

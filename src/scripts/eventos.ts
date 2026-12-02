@@ -22,7 +22,7 @@ document.addEventListener('click', (ev) => {
   if (/^(\/(ca|en))?\/constituir-sl\/?(#.*)?$/.test(href)) {
     // Dentro de /constituir-sl solo hay anclas y cambios de idioma: no es una llegada.
     if (!/\/constituir-sl\/?$/.test(location.pathname)) track('sl_click', { origen: origenDe(a) });
-  } else if (href.includes('meetings-eu1.hubspot.com')) {
+  } else if (href.includes('calendly.com')) {
     track('llamada_click', { origen: origenDe(a) });
   } else if (href.startsWith('mailto:')) {
     track('correo_click', { origen: origenDe(a) });
