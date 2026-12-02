@@ -1036,6 +1036,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       email?: string | null;
       contacto_whatsapp?: boolean;
       facturacion_cegid?: boolean;
+      created_at?: string | null;
+      fecha_alta_actividad?: string | null;
     };
 
     // Pinta el área de un cliente concreto. La usan los dos caminos: el
@@ -1052,7 +1054,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       void renderModelosPresentados(cliente.id);
       prepararInformes(cliente.tipo_persona ?? null);
       renderDudaRapida(Boolean(cliente.contacto_whatsapp), cliente.nombre ?? '', String(cliente.id));
-      void renderAvisos(supabase!, { id: String(cliente.id), tipo_persona: cliente.tipo_persona ?? null }, LOCALE.slice(0, 2) as 'es' | 'ca' | 'en');
+      void renderAvisos(supabase!, { id: String(cliente.id), tipo_persona: cliente.tipo_persona ?? null, inicio: [cliente.created_at, cliente.fecha_alta_actividad].map((f) => (f ? String(f).slice(0, 10) : '')).sort().pop() || '' }, LOCALE.slice(0, 2) as 'es' | 'ca' | 'en');
       mostrarCegid(Boolean(cliente.facturacion_cegid));
       void iniciarLaboral(supabase, { id: cliente.id, nombre: cliente.nombre, email: cliente.email ?? null }, { lang: LOCALE.slice(0, 2) as 'es' | 'ca' | 'en', soloLectura: !adminBar.hidden });
     }
@@ -1312,7 +1314,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
       const { data, error } = await supabase!
         .from('clientes')
-        .select('id, nombre, email, tipo_persona, contacto_whatsapp, facturacion_cegid')
+        .select('id, nombre, email, tipo_persona, contacto_whatsapp, facturacion_cegid, created_at, fecha_alta_actividad')
         .order('nombre', { ascending: true });
 
       adminClientes = (!error && data ? data : []) as ClienteRow[];
@@ -1383,7 +1385,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       // nada y cae en "unlinked". limit(1): a un admin RLS le devuelve todas y aquí no se usan.
       const [{ data: adminRow, error: adminError }, { data: cliente, error: clienteError }] = await Promise.all([
         supabase!.from('portal_admins').select('auth_user_id').maybeSingle(),
-        supabase!.from('clientes').select('id, nombre, tipo_persona, contacto_whatsapp, facturacion_cegid').limit(1).maybeSingle(),
+        supabase!.from('clientes').select('id, nombre, tipo_persona, contacto_whatsapp, facturacion_cegid, created_at, fecha_alta_actividad').limit(1).maybeSingle(),
       ]);
 
       // Justo al entrar con el enlace del correo, Supabase puede rechazar una vez el token recién

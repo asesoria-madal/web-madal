@@ -90,22 +90,29 @@ function hoyMadrid() {
   return { y, m, d, iso };
 }
 
-function avisosDeCalendario(lang: Lang, tipo: string | null): Aviso[] {
+// Primer día del mes siguiente a (año, mes 1-12), como AAAA-MM-DD: un mes cuenta si el cliente empezó antes.
+const finDeMes = (y: number, m: number) => (m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`);
+
+// inicio (AAAA-MM-DD o ''): no se le piden meses anteriores a cuando empezó con nosotros (Edurne, 2026-12-02),
+// igual que en el correo «Facturas del mes». Aquí es la más tardía entre la creación de la ficha y la fecha de
+// alta de actividad (el correo usa las fechas de HubSpot, que el portal no tiene).
+function avisosDeCalendario(lang: Lang, tipo: string | null, inicio: string): Aviso[] {
   const t = T[lang];
   const { y, m, d } = hoyMadrid();
   const out: Aviso[] = [];
   // 1. Facturas del mes anterior: del 1 al 5 (al 8 en enero, por las fiestas). Mismo plazo que el correo «Facturas del mes».
   const limite = m === 1 ? 8 : 5;
-  if (d <= limite) {
+  const yMesAnt = m === 1 ? y - 1 : y, mesAntNum = m === 1 ? 12 : m - 1;
+  if (d <= limite && (!inicio || inicio < finDeMes(yMesAnt, mesAntNum))) {
     const mesAnt = MESES[lang][(m + 10) % 12];
     const yAnt = m === 1 ? y - 1 : y;
     out.push({ id: `cal-facturas-${yAnt}-${m === 1 ? 12 : m - 1}`, nivel: 'recordatorio', personal: false,
       titulo: t.facturasTit(deMes(lang, mesAnt)), texto: t.facturasTxt(deMes(lang, mesAnt), limite) });
   }
   // 2. Impuestos del trimestre: del 1 al 20 de abril, julio y octubre; del 1 al 30 en enero.
-  if ([1, 4, 7, 10].includes(m) && d <= (m === 1 ? 30 : 20)) {
-    const trim = m === 1 ? 4 : (m - 1) / 3;
-    const yTrim = m === 1 ? y - 1 : y;
+  const trim = m === 1 ? 4 : (m - 1) / 3;
+  const yTrim = m === 1 ? y - 1 : y;
+  if ([1, 4, 7, 10].includes(m) && d <= (m === 1 ? 30 : 20) && (!inicio || inicio < finDeMes(yTrim, trim * 3))) {
     out.push({ id: `cal-trimestre-${yTrim}-${trim}`, nivel: 'info', personal: false,
       titulo: t.trimTit(trim, yTrim), texto: t.trimTxt + (m === 1 ? t.trimEnero : '') });
   }
@@ -161,11 +168,11 @@ function pintar(cont: HTMLElement, avisos: Aviso[], lang: Lang) {
 
 // Se llama cada vez que se pinta un cliente (también cuando un admin cambia de cliente en el selector).
 let pintadoPara = 0;
-export async function renderAvisos(supabase: SupabaseClient, cliente: { id: string; tipo_persona: string | null }, lang: Lang) {
+export async function renderAvisos(supabase: SupabaseClient, cliente: { id: string; tipo_persona: string | null; inicio?: string }, lang: Lang) {
   const cont = document.getElementById('portal-avisos');
   if (!cont) return;
   const turno = ++pintadoPara;
-  const calendario = avisosDeCalendario(lang, cliente.tipo_persona);
+  const calendario = avisosDeCalendario(lang, cliente.tipo_persona, cliente.inicio || '');
   pintar(cont, calendario, lang);
   const hoy = hoyMadrid().iso;
   const { data, error } = await supabase.from('avisos_portal')
