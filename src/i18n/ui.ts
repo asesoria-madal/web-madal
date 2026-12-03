@@ -558,6 +558,7 @@ export const ui = {
         selectLabel: 'Cliente:',
         noClientes: 'No hay clientes dados de alta todavía.',
         readonlyNote: 'Solo lectura: no puedes subir facturas ni editar datos desde aquí.',
+        acceso: { si: 'Acceso al área de clientes: sí', siSinCuenta: 'Acceso al área de clientes: sí (todavía no ha entrado)', no: 'Sin acceso al área de clientes', quitar: 'Quitar acceso', devolver: 'Devolver acceso', confirmQuitar: '¿Quitar el acceso al área de clientes a {nombre}? Se borrará su usuario y no podrá entrar ni pedir enlaces de acceso. Su ficha, facturas y documentos se conservan.', confirmDevolver: '¿Devolver el acceso a {nombre}? Podrá entrar pidiendo «¿Has olvidado tu contraseña?» con su correo.', error: 'No se ha podido cambiar el acceso.' },
         // Accesos del panel lateral a las pantallas del equipo (solo en español, 2026-11-27).
         equipo: { titulo: 'Equipo', contabilizar: 'Contabilizar facturas', impuestos: 'Revisión de impuestos', avisos: 'Avisos del portal' },
         // Panel solo para el equipo: queda en español en los tres idiomas.
@@ -1283,6 +1284,7 @@ export const ui = {
         selectLabel: 'Cliente:',
         noClientes: 'No hay clientes dados de alta todavía.',
         readonlyNote: 'Solo lectura: no puedes subir facturas ni editar datos desde aquí.',
+        acceso: { si: 'Accés a l’àrea de clients: sí', siSinCuenta: 'Accés a l’àrea de clients: sí (encara no hi ha entrat)', no: 'Sense accés a l’àrea de clients', quitar: 'Treure l’accés', devolver: 'Tornar l’accés', confirmQuitar: 'Treure l’accés a l’àrea de clients a {nombre}? S’esborrarà el seu usuari i no podrà entrar ni demanar enllaços d’accés. La fitxa, les factures i els documents es conserven.', confirmDevolver: 'Tornar l’accés a {nombre}? Podrà entrar demanant «Has oblidat la contrasenya?» amb el seu correu.', error: 'No s’ha pogut canviar l’accés.' },
         // Accesos del panel lateral a las pantallas del equipo (solo en español, 2026-11-27).
         equipo: { titulo: 'Equipo', contabilizar: 'Contabilizar facturas', impuestos: 'Revisión de impuestos', avisos: 'Avisos del portal' },
         // Panel solo para el equipo: queda en español en los tres idiomas.
@@ -2010,6 +2012,7 @@ export const ui = {
         selectLabel: 'Cliente:',
         noClientes: 'No hay clientes dados de alta todavía.',
         readonlyNote: 'Solo lectura: no puedes subir facturas ni editar datos desde aquí.',
+        acceso: { si: 'Client area access: yes', siSinCuenta: 'Client area access: yes (has not logged in yet)', no: 'No client area access', quitar: 'Remove access', devolver: 'Restore access', confirmQuitar: 'Remove client area access for {nombre}? Their user will be deleted and they will not be able to log in or request access links. Their record, invoices and documents are kept.', confirmDevolver: 'Restore access for {nombre}? They can log in by requesting “Forgot your password?” with their email.', error: 'Could not change the access.' },
         // Accesos del panel lateral a las pantallas del equipo (solo en español, 2026-11-27).
         equipo: { titulo: 'Equipo', contabilizar: 'Contabilizar facturas', impuestos: 'Revisión de impuestos', avisos: 'Avisos del portal' },
         // Panel solo para el equipo: queda en español en los tres idiomas.

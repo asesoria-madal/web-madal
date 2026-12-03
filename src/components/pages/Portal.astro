@@ -152,6 +152,11 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               <select id="portal-admin-cliente-select"></select>
             </label>
             <span class="portal-admin-note">{t.admin.readonlyNote}</span>
+            <!-- Edurne, 2026-12-03: quitar o devolver el acceso al área de clientes del cliente que se está viendo (api/acceso-portal). -->
+            <span class="portal-admin-acceso" id="portal-admin-acceso" hidden>
+              <span id="portal-admin-acceso-txt"></span>
+              <button type="button" class="btn portal-admin-acceso-btn" id="portal-admin-acceso-btn"></button>
+            </span>
             <button type="button" id="portal-alta-toggle" class="btn btn-primary portal-alta-toggle">{t.admin.alta.open}</button>
           </div>
 
@@ -487,6 +492,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     max-width: 60vw;
   }
   .portal-admin-note { color: var(--ink-soft); font-size: 0.8rem; }
+  .portal-admin-acceso { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--ink); }
+  .portal-admin-acceso[hidden] { display: none; }
+  .portal-admin-acceso-btn { padding: 0.3rem 0.7rem; font-size: 0.82rem; }
   .portal-alta-toggle { margin-left: auto; padding: 0.4rem 0.9rem; font-size: 0.85rem; }
   .portal-alta-form {
     display: grid;
@@ -1038,6 +1046,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       facturacion_cegid?: boolean;
       created_at?: string | null;
       fecha_alta_actividad?: string | null;
+      sin_acceso_portal?: boolean | null;
+      auth_user_id?: string | null;
     };
 
     // Pinta el área de un cliente concreto. La usan los dos caminos: el
@@ -1303,6 +1313,40 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     // clientes. La consulta devuelve todas las filas gracias a la política
     // RLS "admin ve todos los clientes"; para un cliente normal esa misma
     // consulta solo devolvería la suya (y no llegamos aquí).
+    // Acceso al área de clientes del cliente que se ve en modo administrador (Edurne, 2026-12-03).
+    const accesoBox = document.getElementById('portal-admin-acceso') as HTMLElement;
+    const accesoTxt = document.getElementById('portal-admin-acceso-txt') as HTMLElement;
+    const accesoBtn = document.getElementById('portal-admin-acceso-btn') as HTMLButtonElement;
+    let accesoDe: ClienteRow | null = null;
+    function pintarAcceso(c: ClienteRow) {
+      accesoDe = c;
+      accesoBox.hidden = false;
+      const sin = !!c.sin_acceso_portal;
+      accesoTxt.textContent = sin ? I18N.admin.acceso.no : c.auth_user_id ? I18N.admin.acceso.si : I18N.admin.acceso.siSinCuenta;
+      accesoBtn.textContent = sin ? I18N.admin.acceso.devolver : I18N.admin.acceso.quitar;
+      accesoBtn.disabled = false;
+    }
+    accesoBtn.addEventListener('click', async () => {
+      const c = accesoDe;
+      if (!c) return;
+      const sinAcceso = !c.sin_acceso_portal;
+      const nombre = c.nombre ?? c.id;
+      if (!confirm(tpl(sinAcceso ? I18N.admin.acceso.confirmQuitar : I18N.admin.acceso.confirmDevolver, { nombre }))) return;
+      accesoBtn.disabled = true;
+      try {
+        const { data: { session } } = await supabase!.auth.getSession();
+        const resp = await fetch('/api/acceso-portal', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` }, body: JSON.stringify({ clienteId: c.id, sinAcceso }) });
+        const r = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(r.error || I18N.admin.acceso.error);
+        c.sin_acceso_portal = sinAcceso;
+        if (r.usuarioBorrado) c.auth_user_id = null;
+        pintarAcceso(c);
+      } catch (e) {
+        alert((e as Error).message);
+        accesoBtn.disabled = false;
+      }
+    });
+
     async function renderAdmin(forzar = false) {
       // Ya montado (p.ej. un TOKEN_REFRESHED posterior de Supabase Auth):
       // no reconstruir el selector ni perder el cliente que se estaba viendo.
@@ -1314,7 +1358,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
       const { data, error } = await supabase!
         .from('clientes')
-        .select('id, nombre, email, tipo_persona, contacto_whatsapp, facturacion_cegid, created_at, fecha_alta_actividad')
+        .select('id, nombre, email, tipo_persona, contacto_whatsapp, facturacion_cegid, created_at, fecha_alta_actividad, sin_acceso_portal, auth_user_id')
         .order('nombre', { ascending: true });
 
       adminClientes = (!error && data ? data : []) as ClienteRow[];
@@ -1339,6 +1383,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         if (c) {
           adminClienteNombre.textContent = c.nombre ?? '';
           aplicarCliente(c);
+          pintarAcceso(c);
         }
       };
 
@@ -1352,6 +1397,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         adminClienteSelect.value = adminClientes[0].id;
         adminClienteNombre.textContent = adminClientes[0].nombre ?? '';
         aplicarCliente(adminClientes[0]);
+        pintarAcceso(adminClientes[0]);
       }
       showOnly(dashEl);
     }
@@ -1385,7 +1431,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       // nada y cae en "unlinked". limit(1): a un admin RLS le devuelve todas y aquí no se usan.
       const [{ data: adminRow, error: adminError }, { data: cliente, error: clienteError }] = await Promise.all([
         supabase!.from('portal_admins').select('auth_user_id').maybeSingle(),
-        supabase!.from('clientes').select('id, nombre, tipo_persona, contacto_whatsapp, facturacion_cegid, created_at, fecha_alta_actividad').limit(1).maybeSingle(),
+        supabase!.from('clientes').select('id, nombre, tipo_persona, contacto_whatsapp, facturacion_cegid, created_at, fecha_alta_actividad, sin_acceso_portal').limit(1).maybeSingle(),
       ]);
 
       // Justo al entrar con el enlace del correo, Supabase puede rechazar una vez el token recién
@@ -1404,6 +1450,12 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       }
 
       if (!cliente) {
+        showOnly(unlinkedEl);
+        return;
+      }
+      // Sin acceso (marcado desde el modo administrador o «solo quiero el alta»): aunque le quede una sesión, no entra.
+      if ((cliente as ClienteRow).sin_acceso_portal) {
+        await supabase!.auth.signOut();
         showOnly(unlinkedEl);
         return;
       }

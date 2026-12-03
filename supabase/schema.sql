@@ -1805,3 +1805,9 @@ create policy "admin gestiona los avisos"
   on avisos_portal for all to authenticated
   using (auth.uid() in (select auth_user_id from portal_admins))
   with check (auth.uid() in (select auth_user_id from portal_admins));
+
+-- 2026-12-03 (Edurne): quitar el acceso al área de clientes. true = n8n «Accesos del portal» no le manda enlaces y el
+-- portal no le deja entrar aunque le quede sesión. Lo cambia el equipo en el portal (modo administrador, botón
+-- «Quitar acceso» / «Devolver acceso», endpoint api/acceso-portal, que además borra su usuario de Auth al quitarlo) y
+-- lo pone n8n «Responden formulario» a quien marca «No, solo quiero el alta». Ya ejecutado el 2026-12-03 desde n8n.
+alter table clientes add column if not exists sin_acceso_portal boolean not null default false;
