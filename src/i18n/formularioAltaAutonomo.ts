@@ -5,6 +5,11 @@
 const FILAS: [string, string, string][] = [
   // Desplegables y marcadores de posición
   ['Soltero/a', 'Solter/a', 'Single'],
+  ['Sexo (como aparece en tu documento de identidad)', 'Sexe (com apareix al teu document d’identitat)', 'Sex (as shown on your ID document)'],
+  ['Hombre', 'Home', 'Male'],
+  ['Mujer', 'Dona', 'Female'],
+  ['Nombre comercial', 'Nom comercial', 'Trade name'],
+  ['Solo si vas a usar un nombre distinto del tuyo (el de tu marca o tu negocio). Si no, déjalo vacío.', 'Només si faràs servir un nom diferent del teu (el de la teva marca o el teu negoci). Si no, deixa-ho buit.', 'Only if you will trade under a name other than your own (your brand or business name). Otherwise, leave it blank.'],
   ['Casado/a', 'Casat/da', 'Married'],
   ['Pareja de hecho', 'Parella de fet', 'Registered partnership'],
   ['Divorciado/a', 'Divorciat/da', 'Divorced'],
