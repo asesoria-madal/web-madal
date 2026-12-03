@@ -184,6 +184,11 @@ function ssFields(o, prefix){
         ${f("¿Está ya dado de alta como autónomo? *", opts(`${prefix}__adm_reta`, ["Sí","No"], o.adm_reta), "full")}
         ${f("¿Tiene nº de afiliación a la Seguridad Social? *", opts(`${prefix}__adm_naf_tiene`, ["Sí","No, que lo pida Asesoría Madal"], o.adm_naf_tiene), "full")}
         ${f("Nº de afiliación a la Seguridad Social *", inp("adm_naf",o), "", "adm_naf_tiene:Sí")}
+        <div class="field full" data-sif="adm_naf_tiene:No, que lo pida Asesoría Madal"><div class="note" style="margin:0">${tr("Para pedir su número de afiliación a la Seguridad Social necesitamos estos datos.")}</div></div>
+        ${f("Nombre y apellidos del padre *", inp("adm_padre",o), "", "adm_naf_tiene:No, que lo pida Asesoría Madal")}
+        ${f("Nombre y apellidos de la madre *", inp("adm_madre",o), "", "adm_naf_tiene:No, que lo pida Asesoría Madal")}
+        ${f("País de nacimiento *", inp("adm_pais_nac",o), "", "adm_naf_tiene:No, que lo pida Asesoría Madal")}
+        ${f("Provincia de nacimiento *", inp("adm_prov_nac",o,"text",'placeholder="'+tr("Si nació fuera de España, región o estado")+'"'), "", "adm_naf_tiene:No, que lo pida Asesoría Madal")}
         ${f("IBAN donde se le domicilian las cuotas de autónomo *", inp("adm_iban",o,"text",'placeholder="ES00 0000 0000 0000 0000 0000"'), "", "adm_reta:Sí")}
         <div class="field full" data-sif="adm_reta:No"><div class="note" style="margin:0">${tr("Tendrá que rellenar y firmar el <strong>mandato de domiciliación</strong> de las cuotas de autónomo. Os lo enviaremos nosotros.")}</div></div>`;
 }
@@ -396,7 +401,7 @@ function buildSummary(){
       line("Aportación del dinero", state.f.cap_momento); L.push("");
       L.push("== 7. ADMINISTRACIÓN ==");
       line("Forma", state.f.adm_tipo);
-      const ss = a => [["Ya es autónomo",a.adm_reta],["Nº afiliación SS",a.adm_naf_tiene==="Sí"?a.adm_naf:(a.adm_naf_tiene?"Lo pide Asesoría Madal":"")],["IBAN cuotas autónomo",a.adm_reta==="Sí"?a.adm_iban:""],["Mandato de domiciliación",a.adm_reta==="No"?"Pendiente de firmar":""]];
+      const ss = a => [["Ya es autónomo",a.adm_reta],["Nº afiliación SS",a.adm_naf_tiene==="Sí"?a.adm_naf:(a.adm_naf_tiene?"Lo pide Asesoría Madal":"")],...(a.adm_naf_tiene==="No, que lo pida Asesoría Madal"?[["Padre",a.adm_padre],["Madre",a.adm_madre],["País de nacimiento",a.adm_pais_nac],["Provincia de nacimiento",a.adm_prov_nac]]:[]),["IBAN cuotas autónomo",a.adm_reta==="Sí"?a.adm_iban:""],["Mandato de domiciliación",a.adm_reta==="No"?"Pendiente de firmar":""]];
       state.socios.forEach((s,i)=>{ if(!s.esAdmin) return; L.push(` Administrador/a (socio): ${socioNombre(s,i)}`); ss(s).forEach(([k,v])=>line(k,v)); });
       state.adminsNuevos.forEach((a,i)=>{
         L.push(` Administrador/a no socio ${i+1}:`);
