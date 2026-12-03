@@ -167,7 +167,6 @@ const FILAS: [string, string, string][] = [
   ['Facturación prevista el primer año', 'Facturació prevista el primer any', 'Expected turnover in the first year'],
   ['Inversión inicial prevista (€)', 'Inversió inicial prevista (€)', 'Planned initial investment (€)'],
   ['Obras, equipos, mobiliario, vehículo…', 'Obres, equips, mobiliari, vehicle…', 'Works, equipment, furniture, vehicle…'],
-  ['¿Te interesa el criterio de caja del IVA (pagar el IVA cuando cobras la factura)?', 'T’interessa el criteri de caixa de l’IVA (pagar l’IVA quan cobres la factura)?', 'Are you interested in the VAT cash accounting scheme (paying VAT when you get paid)?'],
   ['No lo sé, aconsejadme', 'No ho sé, aconselleu-me', 'I don’t know, please advise me'],
   // 5. Seguridad Social
   ['5. Seguridad Social (alta en autónomos)', '5. Seguretat Social (alta d’autònoms)', '5. Social Security (self-employed registration)'],

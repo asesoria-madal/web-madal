@@ -279,7 +279,6 @@ const FILAS: [string, string, string][] = [
   ['Ambos', 'Tots dos', 'Both'],
   ['Inversión inicial prevista (€)', 'Inversió inicial prevista (€)', 'Expected initial investment (€)'],
   ['Obras, maquinaria, mobiliario, vehículos… Afecta a si conviene pedir la devolución mensual del IVA.', 'Obres, maquinària, mobiliari, vehicles… Afecta si convé demanar la devolució mensual de l’IVA.', 'Building work, machinery, furniture, vehicles… It affects whether monthly VAT refunds are worthwhile.'],
-  ['¿Os interesa el criterio de caja del IVA (pagar el IVA cuando cobráis la factura)?', 'Us interessa el criteri de caixa de l’IVA (pagar l’IVA quan cobreu la factura)?', 'Are you interested in VAT cash accounting (paying the VAT when you get paid)?'],
   ['No lo sé, aconsejadme', 'No ho sé, aconselleu-me', 'I don’t know, please advise me'],
   // 9. Notaría
   ['9. Notaría y otros datos', '9. Notaria i altres dades', '9. Notary and other details'],
