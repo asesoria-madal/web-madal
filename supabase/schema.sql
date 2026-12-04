@@ -1811,3 +1811,33 @@ create policy "admin gestiona los avisos"
 -- «Quitar acceso» / «Devolver acceso», endpoint api/acceso-portal, que además borra su usuario de Auth al quitarlo) y
 -- lo pone n8n «Responden formulario» a quien marca «No, solo quiero el alta». Ya ejecutado el 2026-12-03 desde n8n.
 alter table clientes add column if not exists sin_acceso_portal boolean not null default false;
+
+-- ---------------------------------------------------------------------------
+-- 2026-12-04 · Comentario del cliente y años en la página de Facturas (Edurne)
+-- ---------------------------------------------------------------------------
+-- comentario: lo que escribe el cliente al subir un archivo (opcional, máximo 500 caracteres; lo comprueba el
+-- portal, sin CHECK, mismo criterio que el resto). Lo ve el equipo en /portal/revision y el cliente en su lista.
+-- Las políticas de facturas_subidas no cambian: el cliente lo escribe al insertar su fila y no lo puede editar después.
+alter table facturas_subidas add column if not exists comentario text;
+
+-- portal_config: ajustes del portal que cambia el equipo desde el propio portal. De momento uno:
+--   anio_abierto = último año que ven los clientes en Facturas. Cada factura va al año de su fecha (la leída o la
+--   corregida en la revisión); las de años posteriores no se ven hasta que el equipo abre el año (botón «Abrir AAAA»
+--   del modo administrador, a finales de febrero, cuando está cerrado el anterior). Ver Portal.astro (anioDe).
+-- Ya ejecutado el 2026-12-04 desde n8n.
+create table if not exists portal_config (
+  clave text primary key,
+  valor text not null,
+  actualizado_at timestamptz not null default now(),
+  actualizado_por text
+);
+alter table portal_config enable row level security;
+grant all on portal_config to service_role;
+grant select, insert, update on portal_config to authenticated;
+drop policy if exists "todos leen la config del portal" on portal_config;
+create policy "todos leen la config del portal" on portal_config for select to authenticated using (true);
+drop policy if exists "admin cambia la config del portal" on portal_config;
+create policy "admin cambia la config del portal" on portal_config for all to authenticated
+  using (auth.uid() in (select auth_user_id from portal_admins))
+  with check (auth.uid() in (select auth_user_id from portal_admins));
+insert into portal_config (clave, valor) values ('anio_abierto', '2026') on conflict (clave) do nothing;

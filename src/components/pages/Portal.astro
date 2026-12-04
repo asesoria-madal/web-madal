@@ -34,7 +34,7 @@ const EMAIL = CONTACT_EMAIL;
 // (los oculta el script, ver SOLO_SL).
 const CARPETAS_CONTABILIDAD = ['emitidas', 'recibidas', 'simplificadas', 'tickets', 'banco', 'tarjeta'] as const;
 const CARPETAS_DOCUMENTACION = ['escrituras', 'contratos', 'prestamos', 'seguros', 'vehiculos', 'subvenciones', 'notificaciones', 'certificados', 'laboral', 'otros'] as const;
-const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: t.doc.verArchivos, desde: t.doc.desde, hasta: t.doc.hasta };
+const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: t.doc.verArchivos, desde: t.doc.desde, hasta: t.doc.hasta, comentario: t.doc.comentario, comentarioPh: t.doc.comentarioPh };
 
 ---
 
@@ -101,8 +101,10 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <nav class="app-nav">
             <button type="button" class="app-nav-link active" data-panel="prevision">{t.nav.prevision}</button>
             <button type="button" class="app-nav-link" data-panel="informes">{t.nav.informes}</button>
+            <!-- Edurne, 2026-12-04: «Facturas» junta la subida de facturas, tickets y extractos con la lista de lo subido
+                 (antes «Mis documentos» > Contabilidad y «Mis facturas»), por años. «Mis documentos» queda para el resto. -->
+            <button type="button" class="app-nav-link" data-panel="facturas">{t.nav.facturasPag}</button>
             <button type="button" class="app-nav-link" data-panel="documentos">{t.nav.documentos}</button>
-            <button type="button" class="app-nav-link" data-panel="misfacturas">{t.nav.misFacturas}</button>
             <button type="button" class="app-nav-link" data-panel="laboral">{LABORAL[lang].nav}</button>
             <button type="button" class="app-nav-link" data-panel="documentacion">{t.nav.documentacion}</button>
             <button type="button" class="app-nav-link" data-panel="inicio" hidden>{t.nav.inicio}</button>
@@ -303,17 +305,25 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             </div>
           </section>
 
-          <!-- Mis documentos (2026-11-12): cada carpeta es una tarjeta visible con su botón de
-               subir. El código de la carpeta va a facturas_subidas.carpeta y n8n ("Descarga de
-               facturas") decide con él dónde se guarda en Drive. Ver schema.sql. -->
-          <section class="app-panel" data-panel="documentos" hidden>
-            <h2>{t.doc.misTitulo}</h2>
-            <p>{t.doc.misIntro}</p>
-            <p id="docAdminNota" class="portal-msg" hidden>{t.doc.adminNota}</p>
+          <!-- Facturas (Edurne, 2026-12-04): subir (tarjetas CarpetaDocumentos de contabilidad, con comentario opcional) y la
+               lista de lo subido con lo leído y su estado (antes «Mis facturas»), todo por años. Cada archivo va al año de
+               su fecha (anioDe en el script); los años los abre el equipo (portal_config.anio_abierto, botón «Abrir AAAA»
+               del modo administrador). El código de la carpeta va a facturas_subidas.carpeta y n8n ("Descarga de facturas")
+               decide con él dónde se guarda en Drive. Ver schema.sql. -->
+          <section class="app-panel app-panel-ancho" data-panel="facturas" hidden>
+            <h2>{t.facturasPag.title}</h2>
+            <p id="fa-intro" data-con={t.facturasPag.intro.replace('{extractos}', t.facturasPag.extractos)} data-sin={t.facturasPag.intro.replace('{extractos}', '')}>{t.facturasPag.intro.replace('{extractos}', '')}</p>
+            <p class="portal-msg doc-admin-nota" hidden>{t.doc.adminNota}</p>
             <input type="file" id="facturaFile" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden aria-label={t.doc.subir} />
             <input type="file" id="facturaCamera" accept="image/*,.heic,.heif" capture="environment" hidden aria-label={t.facturas.cameraSubmit} />
 
-            <h3 class="doc-grupo">{t.doc.grupoContabilidad}</h3>
+            <div class="fa-anios-barra">
+              <div class="mf-tabs fa-anios" id="fa-anios" role="tablist" aria-label={t.facturasPag.anio}></div>
+              <button type="button" id="fa-abrir" class="btn btn-outline doc-btn" hidden></button>
+            </div>
+            <p id="fa-ocultas" class="mf-nota" hidden></p>
+
+            <h3 class="doc-grupo">{t.facturasPag.subirTitulo}</h3>
             <div class="doc-carpetas">
               {CARPETAS_CONTABILIDAD.map((c) => (
                 <CarpetaDocumentos codigo={c} nombre={t.doc.carpetas[c]} extracto={c === 'banco' || c === 'tarjeta'}
@@ -322,17 +332,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               <CarpetaDocumentos codigo="sinCarpeta" nombre={t.doc.carpetas.sinCarpeta} textos={textosCarpeta} soloLista />
             </div>
 
-            <h3 class="doc-grupo">{t.doc.grupoDocumentacion}</h3>
-            <div class="doc-carpetas">
-              {CARPETAS_DOCUMENTACION.map((c) => <CarpetaDocumentos codigo={c} nombre={t.doc.carpetas[c]} textos={textosCarpeta} />)}
-            </div>
-          </section>
-
-          <!-- Mis facturas (2026-11-17): cada factura o ticket subido con lo que se ha leído de él y
-               su estado (Recibida, En revisión, Contabilizada o No contabilizada con el motivo).
-               Datos: facturas_subidas + facturas_lectura (RLS: el cliente solo ve las suyas). -->
-          <section class="app-panel" data-panel="misfacturas" hidden>
-            <h2>{t.misFacturas.title}</h2>
+            <h3 class="doc-grupo" id="fa-lista-titulo" data-plantilla={t.facturasPag.listaTitulo}>{t.misFacturas.title}</h3>
             <p>{t.misFacturas.intro}</p>
             <div class="mf-tabs" role="tablist">
               <button type="button" class="mf-tab is-active" data-mf-tipo="recibida" role="tab">{t.misFacturas.recibidas}</button>
@@ -357,6 +357,17 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             </div>
             <p id="mf-vacio" class="mf-nota" hidden>{t.misFacturas.vacio}</p>
             <p class="mf-nota">{t.misFacturas.leyenda}</p>
+          </section>
+
+          <!-- Mis documentos (2026-11-12; desde el 2026-12-04 solo la documentación, sin facturas): cada carpeta es una
+               tarjeta con su botón de subir y un comentario opcional. -->
+          <section class="app-panel" data-panel="documentos" hidden>
+            <h2>{t.doc.misTitulo}</h2>
+            <p>{t.doc.misIntro}</p>
+            <p class="portal-msg doc-admin-nota" hidden>{t.doc.adminNota}</p>
+            <div class="doc-carpetas">
+              {CARPETAS_DOCUMENTACION.map((c) => <CarpetaDocumentos codigo={c} nombre={t.doc.carpetas[c]} textos={textosCarpeta} />)}
+            </div>
           </section>
 
           <!-- Laboral (2026-11-21): incidencias mensuales por plantilla Excel, altas y bajas. Lógica en scripts/portalLaboral.ts. -->
@@ -562,6 +573,23 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     max-width: 100%;
   }
   :global(.doc-campo input[data-digitos]) { width: 5.5rem; }
+  :global(.doc-campo textarea) {
+    padding: 0.4rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.88rem;
+    resize: vertical;
+    min-height: 2.6rem;
+  }
+  /* Años de la página Facturas (2026-12-04): pestañas como las de recibidas/emitidas, con su propia clase para que no
+     se mezclen con ellas al activarse. */
+  .fa-anios-barra { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.6rem; }
+  .fa-anios { flex: 1; }
+  :global(.fa-anio) { background: none; border: 0; border-bottom: 3px solid transparent; padding: 0.6rem 0.9rem; min-height: 44px; font: inherit; font-size: 1rem; color: var(--ink-soft); cursor: pointer; }
+  :global(.fa-anio.is-active) { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
   :global(.doc-carpeta-botones) { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   :global(.doc-btn) { padding: 0.45rem 0.95rem; font-size: 0.85rem; }
   :global(.doc-carpeta-msg) { margin: 0; font-size: 0.85rem; }
@@ -627,9 +655,11 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   // --- Mis documentos: carpetas (tarjetas CarpetaDocumentos) ---
   const facturaFile = document.getElementById('facturaFile') as HTMLInputElement;
   const facturaCamera = document.getElementById('facturaCamera') as HTMLInputElement;
-  const docAdminNota = document.getElementById('docAdminNota') as HTMLElement;
+  // Nota «Modo administrador: lo que subas se guarda en la cuenta del cliente», en Facturas y en Mis documentos.
+  const docAdminNotas = Array.from(document.querySelectorAll<HTMLElement>('.doc-admin-nota'));
   const carpetas = Array.from(document.querySelectorAll<HTMLElement>('.doc-carpeta[data-carpeta]'));
   const carpeta = (codigo: string) => carpetas.find((c) => c.dataset.carpeta === codigo)!;
+  const carpetaEl = carpeta; // mismo, para usarlo donde una variable local se llama «carpeta»
 
   const ES_EXTRACTO = (c: string) => c === 'banco' || c === 'tarjeta';
   // Solo facturas y tickets se contabilizan (pasan por Pendientes en Drive).
@@ -639,6 +669,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   let carpetaActual = '';
   // Extractos de banco y tarjeta: solo los 4 últimos dígitos; sin fechas desde el 2026-11-14 (Edurne).
   let extractoActual: { cuenta_digitos: string } | null = null;
+  // Comentario para el equipo escrito en la carpeta pulsada (2026-12-04): va con todos los archivos de esa subida.
+  let comentarioActual = '';
 
   function mensaje(codigo: string, texto: string, tipo: '' | 'is-ok' | 'is-error') {
     const el = carpeta(codigo).querySelector<HTMLElement>('[data-msg]')!;
@@ -652,6 +684,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   const SOLO_SL = ['banco', 'tarjeta', 'escrituras', 'prestamos'];
   function ajustarCarpetas(tipoPersona: string | null) {
     SOLO_SL.forEach((c) => { carpeta(c).hidden = tipoPersona !== 'sl'; });
+    // La entradilla de Facturas solo habla de extractos a las SL.
+    const intro = document.getElementById('fa-intro') as HTMLElement;
+    intro.textContent = (tipoPersona === 'sl' ? intro.dataset.con : intro.dataset.sin) || intro.textContent;
   }
 
   // Cada carpeta: "Subir" abre el selector de archivos y "Hacer foto", la cámara del móvil.
@@ -661,6 +696,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     const preparar = (): boolean => {
       carpetaActual = codigo;
       extractoActual = null;
+      comentarioActual = (el.querySelector<HTMLTextAreaElement>('[data-comentario]')?.value ?? '').trim().slice(0, 500);
       if (ES_EXTRACTO(codigo)) {
         const v = (s: string) => (el.querySelector<HTMLInputElement>(s)?.value ?? '').trim();
         extractoActual = { cuenta_digitos: v('[data-digitos]') };
@@ -725,27 +761,83 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     // usa facturas_subidas.cliente_id. Se rellena al cargar el dashboard.
     let currentClienteId: string | null = null;
 
+    // --- Años en Facturas (Edurne, 2026-12-04) ---
+    // Cada archivo va al año de su fecha: la de la factura (leída o corregida en la revisión). Mientras no se ha leído,
+    // al año en que se subió, sin pasar del último año abierto (para que el cliente vea lo que acaba de subir). Los
+    // extractos, al año del mes anterior a la subida (se suben el mes siguiente). Los años posteriores al abierto no se
+    // ven hasta que el equipo lo abre (portal_config.anio_abierto, botón «Abrir AAAA»): solo se avisa de cuántos hay.
+    // Sin la tabla o sin conexión, se toma el año en curso (la página sigue funcionando).
+    const CARPETAS_FACTURAS = ['emitidas', 'recibidas', 'simplificadas', 'tickets', 'banco', 'tarjeta', 'sinCarpeta'];
+    let todasFilas: Record<string, unknown>[] = [];
+    let anioAbierto = new Date().getFullYear();
+    let anioSel: number | null = null;
+    const esDeFacturas = (r: Record<string, unknown>) => CARPETAS_FACTURAS.includes((r.carpeta as string | null) || 'sinCarpeta');
+    function anioDe(r: Record<string, unknown>): number {
+      const { d } = mfDatos(r);
+      if (/^\d{4}-/.test(String(d.fecha || ''))) return Number(String(d.fecha).slice(0, 4));
+      const subida = new Date(String(r.fecha_subida));
+      if (ES_EXTRACTO(String(r.carpeta))) {
+        if (r.periodo_hasta) return Number(String(r.periodo_hasta).slice(0, 4));
+        return new Date(subida.getFullYear(), subida.getMonth() - 1, 1).getFullYear();
+      }
+      return Math.min(subida.getFullYear(), anioAbierto);
+    }
+
     async function renderFacturaList(clienteId: string) {
-      const { data, error } = await supabase!
-        .from('facturas_subidas')
-        .select('id, referencia, nombre_archivo, storage_path, drive_file_id, fecha_subida, fecha_contabilizado, carpeta, cuenta_digitos, periodo_desde, periodo_hasta, facturas_lectura(estado, datos, datos_revisados, decision, motivo_no, motivo_detalle, contabilizado_at)')
-        .eq('cliente_id', clienteId)
-        .order('fecha_subida', { ascending: false });
-
+      const [{ data, error }, { data: config }] = await Promise.all([
+        supabase!
+          .from('facturas_subidas')
+          .select('id, referencia, nombre_archivo, storage_path, drive_file_id, fecha_subida, fecha_contabilizado, carpeta, cuenta_digitos, periodo_desde, periodo_hasta, comentario, facturas_lectura(estado, datos, datos_revisados, decision, motivo_no, motivo_detalle, contabilizado_at)')
+          .eq('cliente_id', clienteId)
+          .order('fecha_subida', { ascending: false }),
+        supabase!.from('portal_config').select('valor').eq('clave', 'anio_abierto').maybeSingle(),
+      ]);
       if (error) console.error('facturas_subidas select error:', error);
-      const rows = !error && data ? data : [];
-      renderMisFacturas(rows as Record<string, unknown>[]);
+      if (config && /^\d{4}$/.test(String(config.valor))) anioAbierto = Number(config.valor);
+      todasFilas = !error && data ? (data as Record<string, unknown>[]) : [];
+      pintarFacturas();
+    }
 
-      // Agrupa por carpeta; dentro, lo más reciente primero (ya viene ordenado).
-      const porCarpeta = new Map<string, typeof rows>();
-      for (const row of rows) {
+    function pintarFacturas() {
+      const P = I18N.facturasPag;
+      const facturas = todasFilas.filter(esDeFacturas);
+      // Pestañas de años: el abierto y los anteriores que tengan algo.
+      const anios = new Set<number>([anioAbierto]);
+      for (const r of facturas) { const a = anioDe(r); if (a <= anioAbierto) anios.add(a); }
+      if (anioSel === null || !anios.has(anioSel)) anioSel = anioAbierto;
+      const barra = document.getElementById('fa-anios')!;
+      barra.innerHTML = '';
+      for (const a of [...anios].sort()) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'fa-anio' + (a === anioSel ? ' is-active' : ''); b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(a === anioSel)); b.textContent = String(a);
+        b.addEventListener('click', () => { anioSel = a; pintarFacturas(); });
+        barra.appendChild(b);
+      }
+      // Lo de años todavía cerrados: no se ve, solo se cuenta.
+      const ocultas = new Map<number, number>();
+      for (const r of facturas) { const a = anioDe(r); if (a > anioAbierto) ocultas.set(a, (ocultas.get(a) || 0) + 1); }
+      const aviso = document.getElementById('fa-ocultas') as HTMLElement;
+      aviso.hidden = ocultas.size === 0;
+      aviso.textContent = [...ocultas].sort((x, y) => x[0] - y[0]).map(([a, n]) => tpl(P.ocultas, { n, anio: a })).join(' ');
+      // Equipo: abrir el año siguiente (como mucho, el año en curso).
+      const abrir = document.getElementById('fa-abrir') as HTMLButtonElement;
+      abrir.hidden = adminBar.hidden || anioAbierto >= new Date().getFullYear();
+      abrir.textContent = tpl(P.abrir, { anio: anioAbierto + 1 });
+      const titulo = document.getElementById('fa-lista-titulo') as HTMLElement;
+      titulo.textContent = tpl(titulo.dataset.plantilla || '', { anio: anioSel ?? anioAbierto });
+
+      const delAnio = facturas.filter((r) => anioDe(r) === anioSel);
+      renderMisFacturas(delAnio);
+
+      // En cada carpeta: número de archivos y su lista (plegable). Las de Facturas, solo los del año elegido; las de
+      // Mis documentos, todos. Las subidas anteriores a las carpetas van a "sinCarpeta", que solo se ve si tiene algo.
+      const porCarpeta = new Map<string, Record<string, unknown>[]>();
+      for (const row of [...delAnio, ...todasFilas.filter((r) => !esDeFacturas(r))]) {
         const c = (row.carpeta as string | null) || 'sinCarpeta';
         if (!porCarpeta.has(c)) porCarpeta.set(c, []);
         porCarpeta.get(c)!.push(row);
       }
-
-      // En cada carpeta: número de archivos y su lista (plegable). Las subidas anteriores a las
-      // carpetas van a "sinCarpeta", que solo se muestra si tiene algo.
       for (const el of carpetas) {
         const codigo = el.dataset.carpeta!;
         const filas = porCarpeta.get(codigo) ?? [];
@@ -758,6 +850,19 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         if (codigo === 'sinCarpeta') el.hidden = filas.length === 0;
       }
     }
+
+    // Abrir el año siguiente en Facturas para todos los clientes (solo el equipo; RLS: «admin cambia la config del portal»).
+    (document.getElementById('fa-abrir') as HTMLButtonElement).addEventListener('click', async () => {
+      const P = I18N.facturasPag;
+      const nuevo = anioAbierto + 1;
+      if (!confirm(tpl(P.confirmAbrir, { anio: nuevo }))) return;
+      const { data: { session } } = await supabase!.auth.getSession();
+      const { error } = await supabase!.from('portal_config').upsert({ clave: 'anio_abierto', valor: String(nuevo), actualizado_at: new Date().toISOString(), actualizado_por: session?.user.email || null });
+      if (error) { alert(`${P.abrirError} (${error.message})`); return; }
+      anioAbierto = nuevo;
+      anioSel = nuevo;
+      pintarFacturas();
+    });
 
     // Workflow de n8n "Archivo del portal": devuelve el archivo desde Drive si la sesión es suya o de un admin.
     const ARCHIVO_URL = 'https://n8n.asesoriamadal.es/webhook/archivo-portal';
@@ -943,7 +1048,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         if (estado === 'recibida' || estado === 'revision') pend++;
         const tr = document.createElement('tr');
         const td = (texto: string, clase = '') => { const c = document.createElement('td'); c.textContent = texto; if (clase) c.className = clase; tr.appendChild(c); return c; };
-        td(String(r.referencia || '')).classList.add('mf-ref');
+        const cRef = td(String(r.referencia || ''));
+        cRef.classList.add('mf-ref');
+        if (r.comentario) { const s = document.createElement('div'); s.className = 'mf-sub'; s.textContent = `${I18N.misFacturas.comentarioPrefix} ${r.comentario as string}`; cRef.appendChild(s); }
         td(estado === 'recibida' ? String(r.nombre_archivo || '') : (nombre || '·'));
         td(mfFecha(d.fecha));
         const fc = td(mfFecha(d.fecha_contable || d.fecha));
@@ -1016,6 +1123,12 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         }
         meta.textContent = partes.join(' · ');
         li.appendChild(meta);
+        if (row.comentario) {
+          const com = document.createElement('div');
+          com.className = 'factura-meta';
+          com.textContent = `${I18N.misFacturas.comentarioPrefix} ${row.comentario as string}`;
+          li.appendChild(com);
+        }
 
         // Desde el 2026-11-17 los documentos no se pierden: el Storage se sigue vaciando a los 7 días
         // (n8n, "Borrado facturas Storage"), pero si ya no está ahí se descarga de su copia en Drive
@@ -1391,7 +1504,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       navEquipo.hidden = false;
       // El admin puede subir documentos en nombre del cliente seleccionado (2026-11-12): se
       // guardan en su cuenta. Necesita las políticas "admin …" de schema.sql.
-      docAdminNota.hidden = false;
+      docAdminNotas.forEach((n) => { n.hidden = false; });
 
       if (adminClientes.length > 0) {
         adminClienteSelect.value = adminClientes[0].id;
@@ -1462,7 +1575,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
       adminBar.hidden = true;
       navEquipo.hidden = true;
-      docAdminNota.hidden = true;
+      docAdminNotas.forEach((n) => { n.hidden = true; });
       aplicarCliente(cliente as ClienteRow);
       showOnly(dashEl);
     }
@@ -1704,6 +1817,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       // Carpeta y datos del extracto: los del botón pulsado (ya comprobados al pulsarlo).
       const carpeta = carpetaActual;
       const extracto = extractoActual;
+      const comentario = comentarioActual;
       if (!carpeta) return;
       const mostrarError = (texto: string) => {
         mensaje(carpeta, texto, 'is-error');
@@ -1774,6 +1888,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           storage_path: path,
           carpeta,
           ...(extracto ?? {}),
+          ...(comentario ? { comentario } : {}),
         });
         if (insertError) {
           // Antes solo se anotaba en la consola: el archivo quedaba en Storage sin fila y nunca
@@ -1787,6 +1902,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       }
 
       if (fallos === 0) {
+        const caja = carpetaEl(carpeta).querySelector<HTMLTextAreaElement>('[data-comentario]');
+        if (caja) caja.value = '';
         mensaje(carpeta, subidas > 1 ? tpl(I18N.facturas.okMany, { n: subidas }) : I18N.facturas.okOne, 'is-ok');
       } else if (subidas > 0) {
         mensaje(carpeta, `${tpl(I18N.facturas.partial, { ok: subidas, fail: fallos })} (${ultimoError})`, 'is-error');

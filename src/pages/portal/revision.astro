@@ -135,6 +135,12 @@ export const prerender = true;
             </div>
           </div>
           <p id="rev-msg" class="rev-msg" hidden></p>
+          <!-- Edurne, 2026-12-04: eliminar la factura del todo (n8n «Eliminar factura del portal»): fila, archivo del
+               portal y archivo de Drive a la papelera. No la borra de Cegid. -->
+          <div class="rev-eliminar">
+            <button type="button" id="rev-eliminar" class="rev-btn-no">Eliminar factura</button>
+            <span class="rev-sub">La borra del portal y del área del cliente, y manda su archivo de Drive a la papelera.</span>
+          </div>
         </form>
       </section>
     </div>
@@ -198,6 +204,8 @@ export const prerender = true;
   .rev-btn-no { background: transparent; color: #8f2a1f; border: 1px solid #c9a29b; }
   .rev-btn:disabled, .rev-btn-sec:disabled, .rev-btn-no:disabled { opacity: 0.5; cursor: default; }
   .rev-msg { margin-top: 0.8rem; font-size: 0.9rem; }
+  .rev-eliminar { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .rev-eliminar .rev-sub { margin: 0; }
   .rev-msg.ok { color: #1f6b4a; } .rev-msg.mal { color: #9a3412; }
   @media (max-width: 700px) { .rev-grid, .rev-grid.tres, .rev-no { grid-template-columns: minmax(0, 1fr); } .rev-grid .ancho { grid-column: auto; } }
 </style>
@@ -216,7 +224,7 @@ export const prerender = true;
   type Fila = {
     factura_id: number; estado: string; motivos: string[]; datos: Datos; datos_revisados: Datos | null; grupo: string | null; decision: string | null;
     motivo_no: string | null; motivo_detalle: string | null; contabilizado_at: string | null; cegid: Record<string, unknown> | null; error_cegid: string | null; leido_at: string;
-    facturas_subidas: { id: number; referencia: string; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null; cliente_id: string;
+    facturas_subidas: { id: number; referencia: string; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null; cliente_id: string; comentario: string | null;
       clientes: { nombre: string; tipo_persona: string | null; cegid_empresa_codigo: string | null } | null } | null;
   };
 
@@ -227,7 +235,7 @@ export const prerender = true;
   const PALABRAS: [RegExp, string][] = [[/alquiler|arrendamiento|lloguer|coworking|rent/i, '12'], [/luz|electricidad|iberdrola|endesa|naturgy|agua|aig[üu]es|tel[eé]fon|movistar|vodafone|orange|internet|fibra|gas\b/i, '15'], [/gestor|abogad|asesor|notar|consultor|economist|col[·.]?legi|colegio/i, '14'], [/seguro|insurance|mapfre|axa|allianz|mutua/i, '17'], [/reparaci|mantenimiento|repair/i, '13'], [/banco|comisi[oó]n|bank|interest|interés/i, '21'], [/software|suscripci|subscription|hosting|cloud|vps|contabo|anthropic|google|microsoft|adobe|licen/i, '18']];
   // Sociedades: cuenta del plan general contable. Se guarda en la misma columna que el grupo (grupo), con 3 cifras,
   // y n8n la completa con ceros en Cegid (621 -> 62100000). La cuenta tiene que existir en la empresa de Cegid.
-  const CUENTAS_GASTO: Record<string, string> = { '600': 'Compras de mercaderías', '602': 'Compras de otros aprovisionamientos', '607': 'Trabajos realizados por otras empresas', '621': 'Arrendamientos y cánones', '622': 'Reparaciones y conservación', '623': 'Servicios de profesionales independientes', '624': 'Transportes', '625': 'Primas de seguros', '626': 'Servicios bancarios y similares', '627': 'Publicidad, propaganda y relaciones públicas', '628': 'Suministros', '629': 'Otros servicios', '631': 'Otros tributos', '669': 'Otros gastos financieros', '678': 'Gastos excepcionales', '206': 'Aplicaciones informáticas (inmovilizado)', '213': 'Maquinaria (inmovilizado)', '215': 'Otras instalaciones (inmovilizado)', '216': 'Mobiliario (inmovilizado)', '217': 'Equipos para procesos de información (inmovilizado)', '218': 'Elementos de transporte (inmovilizado)', '219': 'Otro inmovilizado material' };
+  const CUENTAS_GASTO: Record<string, string> = { '600': 'Compras de mercaderías', '602': 'Compras de otros aprovisionamientos', '607': 'Trabajos realizados por otras empresas', '621': 'Arrendamientos y cánones', '622': 'Reparaciones y conservación', '623': 'Servicios de profesionales independientes', '624': 'Transportes', '625': 'Primas de seguros', '626': 'Servicios bancarios y similares', '627': 'Publicidad, propaganda y relaciones públicas', '628': 'Suministros', '629': 'Otros servicios', '631': 'Otros tributos', '642': 'Seguridad Social a cargo de la empresa', '669': 'Otros gastos financieros', '678': 'Gastos excepcionales', '206': 'Aplicaciones informáticas (inmovilizado)', '213': 'Maquinaria (inmovilizado)', '215': 'Otras instalaciones (inmovilizado)', '216': 'Mobiliario (inmovilizado)', '217': 'Equipos para procesos de información (inmovilizado)', '218': 'Elementos de transporte (inmovilizado)', '219': 'Otro inmovilizado material' };
   const CUENTAS_INGRESO: Record<string, string> = { '700': 'Ventas de mercaderías', '705': 'Prestaciones de servicios', '752': 'Ingresos por arrendamientos', '759': 'Ingresos por servicios diversos' };
   const PALABRAS_SL: [RegExp, string][] = [[/alquiler|arrendamiento|lloguer|coworking|rent/i, '621'], [/luz|electricidad|iberdrola|endesa|naturgy|agua|aig[üu]es|tel[eé]fon|movistar|vodafone|orange|internet|fibra|gas\b/i, '628'], [/gestor|abogad|asesor|notar|consultor|economist|col[·.]?legi|colegio/i, '623'], [/seguro|insurance|mapfre|axa|allianz|mutua/i, '625'], [/reparaci|mantenimiento|repair/i, '622'], [/banco|comisi[oó]n|bank/i, '626'], [/publicidad|marketing|anuncio/i, '627'], [/software|suscripci|subscription|hosting|cloud|vps|contabo|anthropic|google|microsoft|adobe|licen/i, '629']];
   const MOTIVOS: Record<string, string> = { sin_nif: 'La factura no lleva el NIF del cliente', otro_titular: 'Está a nombre de otra persona o empresa', no_factura: 'No es una factura', no_actividad: 'El gasto no está relacionado con su actividad', duplicada: 'Duplicada', ilegible: 'No se puede leer bien', iva_incorrecto: 'El IVA de la factura no es correcto', otro: 'Otro motivo' };
@@ -243,7 +251,9 @@ export const prerender = true;
   // De partida, los NIF con grupo fijo: nuestras facturas (Asesoría Madal, NIF de Hugo) van al grupo 14 «Servicios
   // profesionales independientes» en autónomos (Edurne, 2026-12-04) y a la cuenta 623, la equivalente, en sociedades.
   // Si alguien elige otro con ese NIF, manda el último usado.
-  const grupoPorNif = new Map<string, string>([['a:23845033J', '14'], ['sl:23845033J', '623']]);
+  // Los recibos de autónomos de la TGSS (NIF «SINNIF», Edurne, 2026-12-04) van al grupo 08 «Seguridad Social a cargo de
+  // la empresa», que incluye la cuota del titular; en sociedades, a la cuenta 642.
+  const grupoPorNif = new Map<string, string>([['a:23845033J', '14'], ['sl:23845033J', '623'], ['a:SINNIF', '08'], ['sl:SINNIF', '642']]);
   const esSociedad = (f: Fila | null) => f?.facturas_subidas?.clientes?.tipo_persona === 'sl';
   const claveNif = (f: Fila | null, nif: string) => (esSociedad(f) ? 'sl:' : 'a:') + nif;
 
@@ -411,6 +421,8 @@ export const prerender = true;
     $('rev-cliente-info').textContent = `${cli?.nombre || ''} (${fs.cliente_id}) · ${cli?.tipo_persona === 'sl' ? 'Sociedad' : 'Autónomo'} · empresa ${cli?.cegid_empresa_codigo || 'sin código'} de Cegid`;
     // Avisos: lo que dijo la lectura, el error de Cegid, la decisión tomada.
     const avisos: string[] = [];
+    // Comentario que escribió el cliente al subirla (2026-12-04).
+    if (fs.comentario) avisos.push(`<div class="rev-aviso info"><strong>Comentario del cliente:</strong> ${esc(fs.comentario)}</div>`);
     const clase = f.estado === 'verde' ? 'verde' : f.estado === 'roja' ? 'roja' : 'naranja';
     avisos.push(`<div class="rev-aviso ${clase}"><strong>Lectura ${f.estado}.</strong> ${(f.motivos || []).length ? (f.motivos || []).map(esc).join(' ') : 'Está todo y cuadra.'}${d.aviso ? ' ' + esc(d.aviso) : ''}${d.vies ? ` NIF ${d.vies.valido ? 'válido' : 'NO válido'} en VIES.` : ''}</div>`);
     if (f.error_cegid) avisos.push(`<div class="rev-aviso roja"><strong>Cegid:</strong> ${esc(f.error_cegid)} Corrige lo que haga falta y vuelve a pulsar «Contabilizar en Cegid».</div>`);
@@ -446,6 +458,7 @@ export const prerender = true;
     comprobarCuadre();
     const bloqueada = !!f.contabilizado_at;
     for (const el of $('rev-form').querySelectorAll('input, select, button')) (el as HTMLInputElement).disabled = bloqueada;
+    ($('rev-eliminar') as HTMLButtonElement).disabled = false; // se puede eliminar aunque esté contabilizada (avisa de Cegid)
     $('rev-msg').hidden = true;
     $('rev-detalle').scrollIntoView({ behavior: 'smooth', block: 'start' });
     void mostrarDocumento(f);
@@ -578,6 +591,38 @@ export const prerender = true;
     void abrir(actual);
   }
 
+  // Elimina la factura del todo (Edurne, 2026-12-04) con el workflow de n8n «Eliminar factura del portal», que
+  // comprueba que la sesión es de un administrador. Si ya estaba contabilizada, avisa de que en Cegid sigue.
+  const URL_ELIMINAR = 'https://n8n.asesoriamadal.es/webhook/eliminar-factura';
+  async function eliminar() {
+    if (!actual) return;
+    const f = actual, ref = f.facturas_subidas?.referencia || '';
+    const cegid = f.contabilizado_at ? `
+
+OJO: ya está contabilizada en Cegid${f.cegid ? ` (registro ${f.cegid.registro})` : ''}. Esto no la borra de Cegid: hazlo allí también.` : '';
+    if (!confirm(`¿Eliminar ${ref} de ${f.facturas_subidas?.clientes?.nombre || 'este cliente'}?
+
+Se borra del portal y del área del cliente, y su archivo de Drive va a la papelera (se puede recuperar desde allí durante 30 días). No se puede deshacer desde aquí.${cegid}`)) return;
+    const boton = $('rev-eliminar') as HTMLButtonElement;
+    boton.disabled = true;
+    try {
+      const { data: { session } } = await supabase!.auth.getSession();
+      const resp = await fetch(`${URL_ELIMINAR}?id=${encodeURIComponent(String(f.factura_id))}`, { headers: { Authorization: `Bearer ${session?.access_token}` } });
+      const r = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(r.error || 'No se ha podido eliminar.');
+      filas = filas.filter((x) => x.factura_id !== f.factura_id);
+      actual = null;
+      $('rev-detalle').hidden = true;
+      if (urlDoc && urlDoc.startsWith('blob:')) URL.revokeObjectURL(urlDoc);
+      urlDoc = null;
+      pintarLista();
+      mensajeLote(`${esc(ref)} eliminada. Drive: ${esc(r.drive || '·')}.`, r.drive !== 'no se ha podido');
+    } catch (e) {
+      mensaje((e as Error).message, false);
+      boton.disabled = false;
+    }
+  }
+
   // Lanza la lectura (OCR) de las facturas subidas que aún no se han leído, como la de cada noche (hasta 50 por vez).
   const URL_LECTURA = 'https://n8n.asesoriamadal.es/webhook/lectura-facturas';
   async function leerAhora() {
@@ -618,7 +663,7 @@ export const prerender = true;
 
   async function cargar() {
     const { data, error } = await supabase!.from('facturas_lectura')
-      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, clientes(nombre, tipo_persona, cegid_empresa_codigo))')
+      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, comentario, clientes(nombre, tipo_persona, cegid_empresa_codigo))')
       .order('leido_at', { ascending: false }).limit(500);
     if (error) { $('rev-resumen').textContent = 'No se han podido cargar las facturas: ' + error.message; return; }
     filas = (data || []) as unknown as Fila[];
@@ -649,6 +694,7 @@ export const prerender = true;
     $('rev-contabilizar').addEventListener('click', () => void guardar('contabilizar'));
     $('rev-no-contabilizar').addEventListener('click', () => void guardar('no_contabilizar'));
     $('rev-guardar').addEventListener('click', () => void guardar(null));
+    $('rev-eliminar').addEventListener('click', () => void eliminar());
     cargarIntervalo();
     for (const id of ['i-desde', 'i-hasta', 'i-accion']) $(id).addEventListener('change', guardarIntervalo);
     $('rev-lote').addEventListener('click', () => void contabilizarLote());

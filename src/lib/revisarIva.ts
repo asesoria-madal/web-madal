@@ -17,6 +17,8 @@ export function revisarIva(d: DatosIva | null | undefined, ctx?: { tipoPersona?:
   const contra = (emitida ? d.receptor : d.emisor) || {};
   const nif = String(contra.nif || '').toUpperCase().replace(/[\s-]/g, '');
   if (!nif) return { bloqueos, avisos };
+  // Recibos de la TGSS (proveedor «TGSS», NIF «SINNIF»; Edurne, 2026-12-04): no llevan IVA ni retención.
+  if (nif === 'SINNIF') return { bloqueos, avisos };
   const intra = UE_.includes(nif.slice(0, 2));
   const espanol = /^([\dXYZ]\d{7}[A-Z]|[A-W]\d{7}[0-9A-J])$/.test(nif);
   const fuera = !intra && !espanol;

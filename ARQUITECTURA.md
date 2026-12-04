@@ -118,6 +118,14 @@ No es una ficha de cliente: es solo el registro de qué avisos ya se mandaron pa
 - **`referencia` (2026-11-17)**: `AM-AAAA-NNNNNN`, única, puesta por un trigger al insertar (el cliente no puede elegirla). Va en el portal, en el nombre del archivo en Drive y, con la contabilización automática, en el concepto de Cegid.
 - RLS: el cliente puede ver sus propias filas y crear una fila propia, siempre con `fecha_contabilizado is null` (no puede marcarse a sí mismo como contabilizada). **Sin políticas de update ni delete** — esas columnas las toca solo la service role.
 - **Carpetas (2026-11-12)**: no solo hay facturas. El cliente sube desde la pestaña Documentación eligiendo `carpeta` (facturas emitidas/recibidas/simplificadas, tickets, extractos de banco —solo SL— o de tarjeta de crédito, y carpetas de documentación: escrituras, contratos, préstamos…). En extractos guarda también `cuenta_digitos`, `periodo_desde` y `periodo_hasta`. `carpeta` null = subida anterior, tratada como factura. n8n (`Descarga de facturas`) decide con ella la carpeta de Drive y el nombre; solo facturas y tickets llevan `drive_carpeta_pendientes_id` y se marcan como contabilizados. Valores y rutas en `schema.sql`.
+- **Páginas del portal (2026-12-04)**: «Facturas» (facturas emitidas, recibidas y simplificadas, tickets y, solo SL, extractos de banco y de tarjeta: subida y lista con lo leído y el estado) y «Mis documentos» (el resto de carpetas). Antes eran «Mis documentos» (todas las carpetas) y «Mis facturas» (la lista).
+- **`comentario` (2026-12-04)**: texto opcional que escribe el cliente al subir (máximo 500 caracteres, lo limita el portal). Lo ve el equipo en `/portal/revision` y el cliente en su lista. No se puede editar después (sigue sin haber política de update).
+- **Años en «Facturas» (2026-12-04)**: cada archivo va al año de la fecha de la factura (la de `facturas_lectura`, corregida o leída). Sin leer todavía, al año de subida sin pasar del año abierto; los extractos, al año del mes anterior a la subida. Solo se ven los años hasta `portal_config.anio_abierto`; de los posteriores, el cliente solo ve cuántos tiene. El equipo abre el año siguiente con el botón «Abrir AAAA» (modo administrador), a finales de febrero.
+- **Eliminar (2026-12-04)**: el botón «Eliminar factura» de `/portal/revision` llama a n8n `Eliminar factura del portal` (`GET /webhook/eliminar-factura?id=…` con la sesión de un admin). Manda el archivo de Drive a la papelera, lo borra de Storage y borra la fila (`facturas_lectura` va en cascada). No toca Cegid.
+
+### `portal_config` (2026-12-04)
+
+Ajustes del portal que cambia el equipo desde el propio portal, como pares `clave` / `valor` (texto). Hoy solo `anio_abierto` (ver «Años en Facturas»). RLS: cualquier usuario con sesión lo lee; solo los admins (`portal_admins`) lo cambian.
 
 ### Informes del portal (2026-11-21, sin tabla)
 
@@ -156,7 +164,8 @@ Avisos del recuadro de arriba del área de clientes. `cliente_id` NULL = general
   - **Columnas:** `decision` (`contabilizar` o `no_contabilizar`), `motivo_no` y `motivo_detalle` (los ve el cliente), `datos_revisados` (correcciones; si es null valen `datos`), `grupo` (grupo de gastos o ingresos de Cegid), `cegid` (empresa, ejercicio, registro) y `error_cegid`.
   - **Escritura:** los admins pueden hacer `update` (política "admin revisa las lecturas").
   - **Contabilización:** n8n (`Contabilizar en Cegid`) mete las de `decision = contabilizar`.
-  - **Lo que ve el cliente:** el portal (pestaña "Mis facturas") lee `facturas_subidas` con `facturas_lectura` embebida.
+  - **Lo que ve el cliente:** el portal (pestaña "Facturas", antes "Mis facturas") lee `facturas_subidas` con `facturas_lectura` embebida.
+- **Recibos de autónomos de la TGSS (2026-12-04)**: el lector los reconoce solo (sin plantilla) y los deja como recibida de «TGSS», NIF `SINNIF`, número `MM/AAAA` del mes de la cuota, fecha el último día de ese mes, sin IVA. La revisión propone el grupo 08 (cuenta 642 en sociedades). Las comprobaciones de IVA no se aplican a `SINNIF`.
 - **`lectura_plantillas`**: expresiones por NIF de proveedor para las facturas que las reglas generales no leen bien. Solo la service role.
 
 ### Storage
