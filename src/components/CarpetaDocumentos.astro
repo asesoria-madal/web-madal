@@ -2,12 +2,12 @@
 // Una carpeta de la pestaña "Mis documentos" del portal: nombre, número de archivos,
 // botones para subir (y hacer foto en el móvil) y la lista de lo subido. El script de
 // Portal.astro la busca por data-carpeta. En extractos (banco y tarjeta) lleva los campos
-// de últimos 4 dígitos y periodo, que se guardan con cada archivo. Desde el 2026-12-04, un comentario opcional
-// para el equipo (facturas_subidas.comentario), que va con los archivos de esa subida.
+// de últimos 4 dígitos y periodo, que se guardan con cada archivo. El comentario del cliente ya no se escribe aquí
+// antes de subir (2026-12-05, Edurne): se pone después, archivo a archivo, desde la lista (comentar_factura en schema.sql).
 interface Props {
   codigo: string;
   nombre: string;
-  textos: { subir: string; foto: string; ver: string; digitos?: string; desde?: string; hasta?: string; nota?: string; comentario?: string; comentarioPh?: string };
+  textos: { subir: string; foto: string; ver: string; digitos?: string; desde?: string; hasta?: string; nota?: string };
   extracto?: boolean;
   soloLista?: boolean; // facturas subidas antes de las carpetas: solo se listan
 }
@@ -24,9 +24,6 @@ const { codigo, nombre, textos, extracto = false, soloLista = false } = Astro.pr
     <div class="doc-extracto">
       <label class="doc-campo">{textos.digitos}<input type="text" data-digitos inputmode="numeric" maxlength="4" autocomplete="off" /></label>
     </div>
-  )}
-  {!soloLista && textos.comentario && (
-    <label class="doc-campo">{textos.comentario}<textarea data-comentario rows="2" maxlength="500" placeholder={textos.comentarioPh}></textarea></label>
   )}
   {!soloLista && (
     <div class="doc-carpeta-botones">

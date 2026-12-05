@@ -34,7 +34,7 @@ const EMAIL = CONTACT_EMAIL;
 // (los oculta el script, ver SOLO_SL).
 const CARPETAS_CONTABILIDAD = ['emitidas', 'recibidas', 'simplificadas', 'tickets', 'banco', 'tarjeta'] as const;
 const CARPETAS_DOCUMENTACION = ['escrituras', 'contratos', 'prestamos', 'seguros', 'vehiculos', 'subvenciones', 'notificaciones', 'certificados', 'laboral', 'otros'] as const;
-const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: t.doc.verArchivos, desde: t.doc.desde, hasta: t.doc.hasta, comentario: t.doc.comentario, comentarioPh: t.doc.comentarioPh };
+const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: t.doc.verArchivos, desde: t.doc.desde, hasta: t.doc.hasta };
 
 ---
 
@@ -305,8 +305,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             </div>
           </section>
 
-          <!-- Facturas (Edurne, 2026-12-04): subir (tarjetas CarpetaDocumentos de contabilidad, con comentario opcional) y la
-               lista de lo subido con lo leído y su estado (antes «Mis facturas»), todo por años. Cada archivo va al año de
+          <!-- Facturas (Edurne, 2026-12-04): subir (tarjetas CarpetaDocumentos de contabilidad) y la lista de lo subido
+               con lo leído y su estado (antes «Mis facturas»), todo por años. Desde el 2026-12-05 las tarjetas de facturas
+               y tickets no repiten su lista de archivos (ya están en la tabla) y el comentario se pone desde la tabla. Cada archivo va al año de
                su fecha (anioDe en el script); los años los abre el equipo (portal_config.anio_abierto, botón «Abrir AAAA»
                del modo administrador). El código de la carpeta va a facturas_subidas.carpeta y n8n ("Descarga de facturas")
                decide con él dónde se guarda en Drive. Ver schema.sql. -->
@@ -347,7 +348,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               <table class="mf-tabla">
                 <thead>
                   <tr>
-                    <th>{t.misFacturas.cols.ref}</th><th id="mf-col-tercero">{t.misFacturas.cols.proveedor}</th><th>{t.misFacturas.cols.fecha}</th><th>{t.misFacturas.cols.fechaCont}</th>
+                    <th id="mf-col-ref" hidden>{t.misFacturas.cols.ref}</th><th id="mf-col-tercero">{t.misFacturas.cols.proveedor}</th><th>{t.misFacturas.cols.fecha}</th><th>{t.misFacturas.cols.fechaCont}</th>
                     <th class="num">{t.misFacturas.cols.base}</th><th class="num">{t.misFacturas.cols.iva}</th><th class="num">{t.misFacturas.cols.ret}</th><th class="num">{t.misFacturas.cols.total}</th>
                     <th>{t.misFacturas.cols.estado}</th><th><span class="sr-only">{t.misFacturas.cols.descargar}</span></th>
                   </tr>
@@ -360,7 +361,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           </section>
 
           <!-- Mis documentos (2026-11-12; desde el 2026-12-04 solo la documentación, sin facturas): cada carpeta es una
-               tarjeta con su botón de subir y un comentario opcional. -->
+               tarjeta con su botón de subir y su lista de archivos, donde se puede comentar cada uno. -->
           <section class="app-panel" data-panel="documentos" hidden>
             <h2>{t.doc.misTitulo}</h2>
             <p>{t.doc.misIntro}</p>
@@ -669,8 +670,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   let carpetaActual = '';
   // Extractos de banco y tarjeta: solo los 4 últimos dígitos; sin fechas desde el 2026-11-14 (Edurne).
   let extractoActual: { cuenta_digitos: string } | null = null;
-  // Comentario para el equipo escrito en la carpeta pulsada (2026-12-04): va con todos los archivos de esa subida.
-  let comentarioActual = '';
 
   function mensaje(codigo: string, texto: string, tipo: '' | 'is-ok' | 'is-error') {
     const el = carpeta(codigo).querySelector<HTMLElement>('[data-msg]')!;
@@ -696,7 +695,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     const preparar = (): boolean => {
       carpetaActual = codigo;
       extractoActual = null;
-      comentarioActual = (el.querySelector<HTMLTextAreaElement>('[data-comentario]')?.value ?? '').trim().slice(0, 500);
       if (ES_EXTRACTO(codigo)) {
         const v = (s: string) => (el.querySelector<HTMLInputElement>(s)?.value ?? '').trim();
         extractoActual = { cuenta_digitos: v('[data-digitos]') };
@@ -830,7 +828,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       const delAnio = facturas.filter((r) => anioDe(r) === anioSel);
       renderMisFacturas(delAnio);
 
-      // En cada carpeta: número de archivos y su lista (plegable). Las de Facturas, solo los del año elegido; las de
+      // En cada carpeta: número de archivos y su lista (plegable, salvo facturas y tickets: ver abajo). Las de Facturas, solo los del año elegido; las de
       // Mis documentos, todos. Las subidas anteriores a las carpetas van a "sinCarpeta", que solo se ve si tiene algo.
       const porCarpeta = new Map<string, Record<string, unknown>[]>();
       for (const row of [...delAnio, ...todasFilas.filter((r) => !esDeFacturas(r))]) {
@@ -846,8 +844,10 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         const ul = lista.querySelector('ul')!;
         ul.innerHTML = '';
         filas.forEach((row) => ul.appendChild(filaArchivo(row, codigo)));
-        lista.hidden = filas.length === 0;
-        if (codigo === 'sinCarpeta') el.hidden = filas.length === 0;
+        // Facturas y tickets (y las subidas antiguas sin carpeta) ya salen en la tabla de abajo: sin lista repetida
+        // en la tarjeta (Edurne, 2026-12-05). Los extractos no están en la tabla, así que conservan la suya.
+        lista.hidden = filas.length === 0 || SE_CONTABILIZA(codigo);
+        if (codigo === 'sinCarpeta') el.hidden = true;
       }
     }
 
@@ -863,6 +863,43 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       anioSel = nuevo;
       pintarFacturas();
     });
+
+    // La referencia AM-AAAA-NNNNNN es para el equipo (Edurne, 2026-12-05): el cliente no la ve en ningún sitio, ni en
+    // la tabla, ni en la lista de archivos, ni en el nombre de lo que descarga (lleva el nombre con el que lo subió).
+    const veReferencia = () => !adminBar.hidden;
+    function nombreDescarga(row: Record<string, unknown>, ext: string): string {
+      const original = String(row.nombre_archivo || '');
+      if (veReferencia() && row.referencia) return `${row.referencia as string}${ext}`;
+      return original || `documento${ext}`;
+    }
+
+    // Comentario del cliente sobre un archivo (2026-12-05, Edurne): se pone o se cambia cuando quiera desde la tabla de
+    // Facturas o la lista de Mis documentos. Lo guarda comentar_factura (schema.sql), que solo toca esa columna.
+    function editorComentario(row: Record<string, unknown>, alCerrar: () => void): HTMLElement {
+      const M = I18N.misFacturas;
+      const caja = document.createElement('div'); caja.className = 'mf-comentar';
+      const ta = document.createElement('textarea'); ta.rows = 2; ta.maxLength = 500; ta.placeholder = M.comentarPh;
+      ta.value = String(row.comentario || ''); ta.setAttribute('aria-label', M.comentar);
+      const err = document.createElement('p'); err.className = 'portal-msg is-error'; err.hidden = true;
+      const botones = document.createElement('div'); botones.className = 'mf-comentar-botones';
+      const g = document.createElement('button'); g.type = 'button'; g.className = 'btn btn-primary doc-btn'; g.textContent = M.comentarGuardar;
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'btn btn-outline doc-btn'; c.textContent = M.comentarCancelar;
+      c.addEventListener('click', alCerrar);
+      g.addEventListener('click', async () => {
+        g.disabled = true; err.hidden = true;
+        const texto = ta.value.trim().slice(0, 500);
+        const { error } = await supabase!.rpc('comentar_factura', { p_id: row.id, p_comentario: texto });
+        g.disabled = false;
+        if (error) { console.error('comentar_factura:', error); err.textContent = M.comentarError; err.hidden = false; return; }
+        row.comentario = texto || null;
+        pintarFacturas();
+      });
+      botones.append(g, c);
+      caja.append(ta, botones, err);
+      setTimeout(() => ta.focus(), 0);
+      return caja;
+    }
+    const ICONO_COMENTAR = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 
     // Workflow de n8n "Archivo del portal": devuelve el archivo desde Drive si la sesión es suya o de un admin.
     const ARCHIVO_URL = 'https://n8n.asesoriamadal.es/webhook/archivo-portal';
@@ -880,7 +917,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${(row.referencia as string) || 'documento'}${ext}`;
+        a.download = nombreDescarga(row, ext);
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -982,7 +1019,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       bBajar.addEventListener('click', () => { const a = document.createElement('a'); a.href = visorUrl; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); });
     }
     const verArchivo = (row: Record<string, unknown>) =>
-      void verDocumento(() => blobDeArchivo(row), `${(row.referencia as string) || (row.nombre_archivo as string) || 'documento'}${row.referencia ? extDe(row.nombre_archivo as string) : ''}`);
+      void verDocumento(() => blobDeArchivo(row), nombreDescarga(row, extDe(row.nombre_archivo as string)));
 
     // Descarga un documento subido: de la web si sigue ahí; si no, de su copia en Drive.
     async function descargarArchivo(row: Record<string, unknown>) {
@@ -1034,6 +1071,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       const tbody = document.getElementById('mf-filas')!;
       (document.getElementById('mf-col-tercero') as HTMLElement).textContent = mfTipo === 'emitida' ? I18N.misFacturas.cols.cliente : I18N.misFacturas.cols.proveedor;
       tbody.innerHTML = '';
+      (document.getElementById('mf-col-ref') as HTMLElement).hidden = !veReferencia();
       let base = 0, iva = 0, ret = 0, pend = 0, n = 0;
       for (const r of mfFilas) {
         const esEmitida = r.carpeta === 'emitidas';
@@ -1048,10 +1086,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         if (estado === 'recibida' || estado === 'revision') pend++;
         const tr = document.createElement('tr');
         const td = (texto: string, clase = '') => { const c = document.createElement('td'); c.textContent = texto; if (clase) c.className = clase; tr.appendChild(c); return c; };
-        const cRef = td(String(r.referencia || ''));
-        cRef.classList.add('mf-ref');
-        if (r.comentario) { const s = document.createElement('div'); s.className = 'mf-sub'; s.textContent = `${I18N.misFacturas.comentarioPrefix} ${r.comentario as string}`; cRef.appendChild(s); }
-        td(estado === 'recibida' ? String(r.nombre_archivo || '') : (nombre || '·'));
+        if (veReferencia()) td(String(r.referencia || ''), 'mf-ref');
+        const cTer = td(estado === 'recibida' ? String(r.nombre_archivo || '') : (nombre || '·'));
+        if (r.comentario) { const s = document.createElement('div'); s.className = 'mf-sub'; s.textContent = `${I18N.misFacturas.comentarioPrefix} ${r.comentario as string}`; cTer.appendChild(s); }
         td(mfFecha(d.fecha));
         const fc = td(mfFecha(d.fecha_contable || d.fecha));
         if (d.nota_fecha) { const s = document.createElement('div'); s.className = 'mf-sub'; s.textContent = tpl(I18N.misFacturas.movida, { mes: String(d.nota_fecha).replace(/[()]/g, '') }); fc.appendChild(s); }
@@ -1063,15 +1100,27 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           m.textContent = [I18N.misFacturas.motivos[String(l.motivo_no)] || '', l.motivo_detalle || ''].filter(Boolean).join(' ');
           est.appendChild(m);
         }
-        const dl = td('');
+        const dl = td('', 'mf-acciones');
+        const etiqueta = String((veReferencia() && r.referencia) || r.nombre_archivo || '');
+        const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'mf-descargar';
+        bc.title = r.comentario ? I18N.misFacturas.comentarEditar : I18N.misFacturas.comentar;
+        bc.setAttribute('aria-label', `${bc.title} ${etiqueta}`); bc.innerHTML = ICONO_COMENTAR;
+        bc.addEventListener('click', () => {
+          if (tr.nextElementSibling?.classList.contains('mf-fila-comentar')) return;
+          const fila = document.createElement('tr'); fila.className = 'mf-fila-comentar';
+          const celda = document.createElement('td'); celda.colSpan = tr.children.length;
+          celda.appendChild(editorComentario(r, () => fila.remove()));
+          fila.appendChild(celda); tr.after(fila);
+        });
+        dl.appendChild(bc);
         if (r.storage_path || r.drive_file_id) {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'mf-descargar'; b.setAttribute('aria-label', `${I18N.misFacturas.cols.descargar} ${r.referencia || ''}`);
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'mf-descargar'; b.setAttribute('aria-label', `${I18N.misFacturas.cols.descargar} ${etiqueta}`);
           b.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>';
           b.addEventListener('click', () => void descargarArchivo(r));
-          const v = document.createElement('button'); v.type = 'button'; v.className = 'mf-descargar'; v.setAttribute('aria-label', `${I18N.facturas.ver} ${r.referencia || ''}`); v.title = I18N.facturas.ver;
+          const v = document.createElement('button'); v.type = 'button'; v.className = 'mf-descargar'; v.setAttribute('aria-label', `${I18N.facturas.ver} ${etiqueta}`); v.title = I18N.facturas.ver;
           v.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
           v.addEventListener('click', () => verArchivo(r));
-          dl.append(v, b);
+          dl.prepend(v, b);
         }
         tbody.appendChild(tr);
       }
@@ -1100,7 +1149,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         const nombre = document.createElement('div');
         nombre.className = 'factura-nombre';
         // Referencia AM-AAAA-NNNNNN (2026-11-17): la misma que va en Cegid y en el nombre del archivo en Drive.
-        if (row.referencia) {
+        // Solo la ve el equipo (2026-12-05).
+        if (row.referencia && veReferencia()) {
           const ref = document.createElement('strong');
           ref.textContent = `${row.referencia as string} · `;
           nombre.appendChild(ref);
@@ -1129,6 +1179,15 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           com.textContent = `${I18N.misFacturas.comentarioPrefix} ${row.comentario as string}`;
           li.appendChild(com);
         }
+        const comentar = document.createElement('button');
+        comentar.type = 'button';
+        comentar.className = 'factura-descargar';
+        comentar.textContent = row.comentario ? I18N.misFacturas.comentarEditar : I18N.misFacturas.comentar;
+        comentar.addEventListener('click', () => {
+          if (li.querySelector('.mf-comentar')) return;
+          const ed = editorComentario(row, () => ed.remove());
+          li.appendChild(ed);
+        });
 
         // Desde el 2026-11-17 los documentos no se pierden: el Storage se sigue vaciando a los 7 días
         // (n8n, "Borrado facturas Storage"), pero si ya no está ahí se descarga de su copia en Drive
@@ -1146,6 +1205,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           ver.addEventListener('click', () => verArchivo(row));
           li.append(ver, descargar);
         }
+        li.appendChild(comentar);
 
         return li;
     }
@@ -1817,7 +1877,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       // Carpeta y datos del extracto: los del botón pulsado (ya comprobados al pulsarlo).
       const carpeta = carpetaActual;
       const extracto = extractoActual;
-      const comentario = comentarioActual;
       if (!carpeta) return;
       const mostrarError = (texto: string) => {
         mensaje(carpeta, texto, 'is-error');
@@ -1888,7 +1947,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           storage_path: path,
           carpeta,
           ...(extracto ?? {}),
-          ...(comentario ? { comentario } : {}),
         });
         if (insertError) {
           // Antes solo se anotaba en la consola: el archivo quedaba en Storage sin fila y nunca
@@ -1902,9 +1960,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       }
 
       if (fallos === 0) {
-        const caja = carpetaEl(carpeta).querySelector<HTMLTextAreaElement>('[data-comentario]');
-        if (caja) caja.value = '';
-        mensaje(carpeta, subidas > 1 ? tpl(I18N.facturas.okMany, { n: subidas }) : I18N.facturas.okOne, 'is-ok');
+        const ok = subidas > 1 ? tpl(I18N.facturas.okMany, { n: subidas }) : I18N.facturas.okOne;
+        // Facturas y tickets ya no se listan en su tarjeta: se avisa de que están en la tabla de abajo.
+        mensaje(carpeta, SE_CONTABILIZA(carpeta) ? `${ok} ${I18N.facturasPag.subidoHint}` : ok, 'is-ok');
       } else if (subidas > 0) {
         mensaje(carpeta, `${tpl(I18N.facturas.partial, { ok: subidas, fail: fallos })} (${ultimoError})`, 'is-error');
       } else {

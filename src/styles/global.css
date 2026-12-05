@@ -1375,6 +1375,13 @@ section#como-trabajamos { background: var(--accent-tint); border-top-color: var(
 .mf-noContabilizada { background: #fdecea; color: #8a1f1f; }
 .mf-descargar { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--accent); cursor: pointer; }
 .mf-nota { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.8rem; }
+/* Comentario del cliente por archivo (2026-12-05): botón en la tabla y caja que se abre debajo de la fila o del archivo. */
+.mf-acciones { white-space: nowrap; }
+.mf-acciones .mf-descargar + .mf-descargar { margin-left: 0.3rem; }
+.mf-fila-comentar td { background: var(--paper); }
+.mf-comentar { flex-basis: 100%; display: flex; flex-direction: column; gap: 0.5rem; max-width: 560px; }
+.mf-comentar textarea { width: 100%; font: inherit; font-size: 0.9rem; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper-raised); color: var(--ink); resize: vertical; }
+.mf-comentar-botones { display: flex; gap: 0.5rem; }
 @media (max-width: 640px) { .mf-totales { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Informes (2026-11-21) */
 .inf-form { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; margin-top: 1rem; }
