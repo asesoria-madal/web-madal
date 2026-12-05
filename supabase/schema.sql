@@ -1841,3 +1841,25 @@ create policy "admin cambia la config del portal" on portal_config for all to au
   using (auth.uid() in (select auth_user_id from portal_admins))
   with check (auth.uid() in (select auth_user_id from portal_admins));
 insert into portal_config (clave, valor) values ('anio_abierto', '2026') on conflict (clave) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- 2026-12-05 · Comentario por factura, desde la lista (Edurne)
+-- ---------------------------------------------------------------------------
+-- El comentario deja de escribirse antes de subir (una caja por carpeta que valía para toda la subida, incómoda) y
+-- pasa a la lista de Facturas: cada fila tiene «Comentar» y el cliente lo pone o lo cambia cuando quiera.
+-- No se abre una política de update sobre facturas_subidas (dejaría tocar fecha_contabilizado, storage_path...):
+-- una función SECURITY DEFINER que cambia SOLO comentario, y solo de una factura del propio cliente o, si quien
+-- llama está en portal_admins, de cualquiera. Vacío = borrar el comentario. Máximo 500 caracteres (lo corta aquí).
+-- EJECUTAR UNA VEZ en el SQL editor de Supabase:
+create or replace function comentar_factura(p_id bigint, p_comentario text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update facturas_subidas
+     set comentario = nullif(left(btrim(coalesce(p_comentario, '')), 500), '')
+   where id = p_id
+     and (cliente_id in (select id from clientes where auth_user_id = auth.uid())
+          or auth.uid() in (select auth_user_id from portal_admins));
+  if not found then raise exception 'factura no encontrada'; end if;
+end $$;
+revoke all on function comentar_factura(bigint, text) from public, anon;
+grant execute on function comentar_factura(bigint, text) to authenticated;

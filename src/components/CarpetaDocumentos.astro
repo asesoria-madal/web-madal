@@ -2,19 +2,20 @@
 // Una carpeta de la pestaña "Mis documentos" del portal: nombre, número de archivos,
 // botones para subir (y hacer foto en el móvil) y la lista de lo subido. El script de
 // Portal.astro la busca por data-carpeta. En extractos (banco y tarjeta) lleva los campos
-// de últimos 4 dígitos y periodo, que se guardan con cada archivo. Desde el 2026-12-04, un comentario opcional
-// para el equipo (facturas_subidas.comentario), que va con los archivos de esa subida.
+// de últimos 4 dígitos y periodo, que se guardan con cada archivo. El comentario del cliente ya no se escribe aquí
+// antes de subir (2026-12-05, Edurne): se pone después, archivo a archivo, desde la lista (comentar_factura en schema.sql).
+// También se pueden soltar archivos encima de la tarjeta (2026-12-05): sube a esta carpeta, como el botón «Subir».
 interface Props {
   codigo: string;
   nombre: string;
-  textos: { subir: string; foto: string; ver: string; digitos?: string; desde?: string; hasta?: string; nota?: string; comentario?: string; comentarioPh?: string };
+  textos: { subir: string; foto: string; ver: string; arrastrar?: string; soltar?: string; digitos?: string; desde?: string; hasta?: string; nota?: string };
   extracto?: boolean;
   soloLista?: boolean; // facturas subidas antes de las carpetas: solo se listan
 }
 const { codigo, nombre, textos, extracto = false, soloLista = false } = Astro.props;
 ---
 
-<div class="doc-carpeta" data-carpeta={codigo} hidden={soloLista}>
+<div class="doc-carpeta" data-carpeta={codigo} data-soltar={textos.soltar} hidden={soloLista}>
   <div class="doc-carpeta-cab">
     <span class="doc-carpeta-nombre">{nombre}</span>
     <span class="doc-carpeta-n" data-n>0</span>
@@ -25,15 +26,13 @@ const { codigo, nombre, textos, extracto = false, soloLista = false } = Astro.pr
       <label class="doc-campo">{textos.digitos}<input type="text" data-digitos inputmode="numeric" maxlength="4" autocomplete="off" /></label>
     </div>
   )}
-  {!soloLista && textos.comentario && (
-    <label class="doc-campo">{textos.comentario}<textarea data-comentario rows="2" maxlength="500" placeholder={textos.comentarioPh}></textarea></label>
-  )}
   {!soloLista && (
     <div class="doc-carpeta-botones">
       <button type="button" class="btn btn-primary doc-btn" data-subir>{textos.subir}</button>
       <button type="button" class="btn btn-outline doc-btn factura-camera-btn" data-foto>{textos.foto}</button>
     </div>
   )}
+  {!soloLista && textos.arrastrar && <p class="doc-carpeta-arrastrar">{textos.arrastrar}</p>}
   <p class="portal-msg doc-carpeta-msg" data-msg hidden></p>
   <details class="doc-carpeta-lista" hidden>
     <summary>{textos.ver}</summary>
