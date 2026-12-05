@@ -21,11 +21,6 @@ const { codigo, nombre, textos, extracto = false, soloLista = false } = Astro.pr
     <span class="doc-carpeta-n" data-n>0</span>
   </div>
   {textos.nota && <p class="doc-carpeta-nota">{textos.nota}</p>}
-  {extracto && (
-    <div class="doc-extracto">
-      <label class="doc-campo">{textos.digitos}<input type="text" data-digitos inputmode="numeric" maxlength="4" autocomplete="off" /></label>
-    </div>
-  )}
   {!soloLista && (
     <div class="doc-carpeta-botones">
       <button type="button" class="btn btn-primary doc-btn" data-subir>{textos.subir}</button>
