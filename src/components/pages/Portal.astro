@@ -34,7 +34,7 @@ const EMAIL = CONTACT_EMAIL;
 // (los oculta el script, ver SOLO_SL).
 const CARPETAS_CONTABILIDAD = ['emitidas', 'recibidas', 'simplificadas', 'tickets', 'banco', 'tarjeta'] as const;
 const CARPETAS_DOCUMENTACION = ['escrituras', 'contratos', 'prestamos', 'seguros', 'vehiculos', 'subvenciones', 'notificaciones', 'certificados', 'laboral', 'otros'] as const;
-const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: t.doc.verArchivos, desde: t.doc.desde, hasta: t.doc.hasta };
+const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: t.doc.verArchivos, arrastrar: t.doc.arrastrar, soltar: t.doc.soltar, desde: t.doc.desde, hasta: t.doc.hasta };
 
 ---
 
@@ -550,6 +550,16 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     background: var(--paper-raised);
   }
   :global(.doc-carpeta[hidden]) { display: none; }
+  :global(.doc-carpeta) { position: relative; }
+  :global(.doc-carpeta.is-soltar) { border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--paper-raised)); }
+  :global(.doc-carpeta.is-soltar::after) {
+    content: attr(data-soltar); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 1rem; text-align: center; font-weight: 600; color: var(--accent); border-radius: 10px;
+    background: color-mix(in srgb, var(--paper-raised) 88%, transparent); pointer-events: none;
+  }
+  :global(.doc-carpeta-arrastrar) { margin: -0.2rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+  /* En móviles no se arrastra: el aviso sobra. */
+  @media (any-pointer: coarse) and (not (any-pointer: fine)) { :global(.doc-carpeta-arrastrar) { display: none; } }
   :global(.doc-carpeta-cab) { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
   :global(.doc-carpeta-nombre) { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
   :global(.doc-carpeta-n) {
@@ -708,7 +718,28 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     };
     el.querySelector('[data-subir]')?.addEventListener('click', () => { if (preparar()) facturaFile.click(); });
     el.querySelector('[data-foto]')?.addEventListener('click', () => { if (preparar()) facturaCamera.click(); });
+    // Arrastrar y soltar (Edurne, 2026-12-05): los archivos soltados encima de la tarjeta suben a esta carpeta, igual
+    // que con «Subir» (mismas comprobaciones: en extractos, los 4 dígitos). Se pasan al mismo <input type=file> y se
+    // dispara su «change», así que el resto del camino (formatos, HEIC, Storage, fila) es el de siempre.
+    if (!el.querySelector('[data-subir]')) return;
+    let dentro = 0; // dragenter/dragleave saltan también al pasar por los hijos de la tarjeta
+    const conArchivos = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+    el.addEventListener('dragenter', (e) => { if (!conArchivos(e)) return; e.preventDefault(); dentro++; el.classList.add('is-soltar'); });
+    el.addEventListener('dragover', (e) => { if (!conArchivos(e)) return; e.preventDefault(); e.dataTransfer!.dropEffect = 'copy'; });
+    el.addEventListener('dragleave', () => { dentro = Math.max(0, dentro - 1); if (!dentro) el.classList.remove('is-soltar'); });
+    el.addEventListener('drop', (e) => {
+      if (!conArchivos(e)) return;
+      e.preventDefault();
+      dentro = 0; el.classList.remove('is-soltar');
+      const archivos = e.dataTransfer!.files;
+      if (!archivos.length || !preparar()) return;
+      facturaFile.files = archivos;
+      facturaFile.dispatchEvent(new Event('change'));
+    });
   });
+  // Un archivo soltado fuera de una tarjeta no debe abrirse en el navegador (se saldría del portal).
+  window.addEventListener('dragover', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault(); });
+  window.addEventListener('drop', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault(); });
 
   function showOnly(el: HTMLElement) {
     for (const section of [unconfiguredEl, loginForm, passwordForm, unlinkedEl, dashEl]) {
