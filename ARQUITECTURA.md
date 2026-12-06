@@ -166,7 +166,7 @@ Avisos del recuadro de arriba del área de clientes. `cliente_id` NULL = general
   - **Contabilización:** n8n (`Contabilizar en Cegid`) mete las de `decision = contabilizar`.
   - **Lo que ve el cliente:** el portal (pestaña "Facturas", antes "Mis facturas") lee `facturas_subidas` con `facturas_lectura` embebida.
 - **Recibos de autónomos de la TGSS (2026-12-04)**: el lector los reconoce solo (sin plantilla) y los deja como recibida de «TGSS», NIF `SINNIF`, número `MM/AAAA` del mes de la cuota, fecha el último día de ese mes, sin IVA. La revisión propone el grupo 08 (cuenta 642 en sociedades). Las comprobaciones de IVA no se aplican a `SINNIF`.
-- **`lectura_plantillas`**: expresiones por NIF de proveedor para las facturas que las reglas generales no leen bien. Solo la service role.
+- **`lectura_plantillas`**: expresiones por NIF de proveedor para las facturas que las reglas generales no leen bien. La lee n8n (service role). Desde el 2026-12-06 los administradores del portal (`portal_admins`) la leen y escriben con RLS, porque `/portal/revision` guarda la plantilla al corregir una factura (casilla «Guardar como plantilla de este proveedor», `src/lib/plantillaLectura.ts`).
 
 ### Storage
 

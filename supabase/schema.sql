@@ -1351,6 +1351,13 @@ create table if not exists lectura_plantillas (
 );
 alter table lectura_plantillas enable row level security;
 grant all on lectura_plantillas to service_role;
+-- 2026-12-06 (Edurne): el equipo guarda plantillas desde /portal/revision («Guardar como plantilla de este proveedor»).
+-- Ejecutado el mismo día.
+grant select, insert, update on lectura_plantillas to authenticated;
+drop policy if exists "admin gestiona plantillas" on lectura_plantillas;
+create policy "admin gestiona plantillas" on lectura_plantillas for all
+  using (auth.uid() in (select auth_user_id from portal_admins))
+  with check (auth.uid() in (select auth_user_id from portal_admins));
 
 -- ---------------------------------------------------------------------------
 -- 2026-11-17 · Revisión y contabilización de facturas por el equipo (Edurne)

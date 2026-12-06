@@ -111,9 +111,11 @@ export const prerender = true;
           </fieldset>
 
           <div id="rev-decision" class="rev-decision">
+            <!-- Edurne, 2026-12-06 (estaba en la maqueta del 17/11): guardar cómo se leen las facturas de este proveedor. -->
+            <label id="l-plantilla" class="rev-check"><input id="f-plantilla" type="checkbox"> <span id="t-plantilla">Guardar como plantilla de este proveedor</span></label>
             <label id="l-dup-ok" class="rev-check" hidden><input id="f-dup-ok" type="checkbox"> No es duplicada: contabilizarla aunque coincida con otra</label>
             <div class="rev-botones">
-              <button type="button" id="rev-contabilizar" class="rev-btn">Contabilizar en Cegid</button>
+              <button type="button" id="rev-contabilizar" class="rev-btn">Contabilizar en Cegid y siguiente</button>
               <button type="button" id="rev-guardar" class="rev-btn-sec">Guardar sin decidir</button>
             </div>
             <div class="rev-no">
@@ -172,6 +174,7 @@ export const prerender = true;
   .punto { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
   .p-verde { background: #2e7d5b; } .p-naranja { background: #d97a00; } .p-roja { background: #c0392b; }
   .rev-pill { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
+  .rev-pill.verde { background: #2e7d5b; color: #fff; } .rev-pill.naranja { background: #d97a00; color: #fff; }
   .rev-detalle { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.2rem; align-items: flex-start; }
   .rev-doc { flex: 1 1 460px; min-width: 0; }
   .rev-doc-barra { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
@@ -213,13 +216,14 @@ export const prerender = true;
 <script>
   import { revisarIva } from '../../lib/revisarIva';
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
+  import { deducirPlantilla } from '../../lib/plantillaLectura';
 
   type Linea = { base: number | null; pct: number | null; cuota: number | null };
   type Datos = {
     tipo?: string; emisor?: { nif?: string | null; nombre?: string | null; intracomunitario?: boolean }; receptor?: { nif?: string | null; nombre?: string | null; intracomunitario?: boolean };
     numero?: string | null; fecha?: string | null; fecha_contable?: string | null; nota_fecha?: string; aviso?: string; lineas?: Linea[];
     base?: number | null; cuota_iva?: number | null; retencion?: { pct: number; cuota: number } | null; total?: number | null; sin_iva?: string; vies?: { valido: boolean; nombre?: string | null };
-    duplicada_ok?: boolean;
+    duplicada_ok?: boolean; plantilla?: string;
   };
   type Fila = {
     factura_id: number; estado: string; motivos: string[]; datos: Datos; datos_revisados: Datos | null; grupo: string | null; decision: string | null;
@@ -247,6 +251,8 @@ export const prerender = true;
   let actual: Fila | null = null;
   let emailAdmin = '';
   let urlDoc: string | null = null;
+  // NIF con plantilla de lectura guardada (lectura_plantillas), para saber si se crea o se actualiza.
+  const conPlantilla = new Set<string>();
   // Último grupo o cuenta usado con cada NIF, por separado para autónomos (a:) y sociedades (sl:), porque no son lo mismo.
   // De partida, los NIF con grupo fijo: nuestras facturas (Asesoría Madal, NIF de Hugo) van al grupo 14 «Servicios
   // profesionales independientes» en autónomos (Edurne, 2026-12-04) y a la cuenta 623, la equivalente, en sociedades.
@@ -374,12 +380,36 @@ export const prerender = true;
   function comprobarCuadre() {
     const d = leerFormulario();
     pintarFiscal(d);
+    pintarEstado();
     const p = $('rev-cuadre');
     if (d.base === null || d.total === null || d.total === undefined) { p.textContent = 'Faltan importes para comprobar el total.'; p.className = 'rev-cuadre mal'; return; }
     const calc = Math.round(((d.base || 0) + (d.sin_iva ? 0 : (d.cuota_iva || 0)) - (d.retencion ? d.retencion.cuota : 0)) * 100) / 100;
     const ok = Math.abs(calc - (d.total as number)) <= 0.02;
     p.textContent = ok ? `Cuadra: base + IVA${d.retencion ? ' − retención' : ''} = ${eur(calc)}.` : `No cuadra: base + IVA${d.retencion ? ' − retención' : ''} da ${eur(calc)} y el total es ${eur(d.total)}.`;
     p.className = 'rev-cuadre ' + (ok ? 'ok' : 'mal');
+  }
+
+  // ¿Está todo para contabilizar? (Edurne, 2026-12-06: «cuando rellenamos los datos y está todo bien, que se ponga
+  // en verde»). Mismo criterio que paraContabilizar, sin el intervalo de fechas ni las duplicadas: grupo o cuenta,
+  // NIF, número, fecha, base y total, que cuadre y sin bloqueos fiscales. Al guardar se graba como estado verde.
+  function todoBien(d: Datos, grupo: string | null): boolean {
+    const t = tercero(d);
+    if (!grupo || !t.nif || !d.numero || !d.fecha || !d.lineas?.length || d.total === null || d.total === undefined) return false;
+    const calc = Math.round(((d.base || 0) + (d.sin_iva ? 0 : (d.cuota_iva || 0)) - (d.retencion ? d.retencion.cuota : 0)) * 100) / 100;
+    if (Math.abs(calc - (d.total as number)) > 0.02) return false;
+    return !fiscal(d).bloqueos.length;
+  }
+  function pintarEstado() {
+    if (!actual) return;
+    const pill = $('rev-estado');
+    const sit = situacion(actual);
+    if (sit.clave !== 'pendientes' && sit.clave !== 'error') { pill.textContent = sit.texto; pill.className = 'rev-pill'; return; }
+    const ok = todoBien(leerFormulario(), ($('f-grupo') as HTMLSelectElement).value || null);
+    pill.textContent = ok ? 'Todo correcto: lista para contabilizar' : (sit.clave === 'error' ? 'Error de Cegid · ' : '') + 'Falta algo o no cuadra';
+    pill.className = 'rev-pill ' + (ok ? 'verde' : 'naranja');
+    // El punto de la lista también cambia mientras se escribe (se graba al guardar).
+    const punto = document.querySelector('#rev-filas tr.sel .punto');
+    if (punto) punto.className = 'punto p-' + (ok ? 'verde' : actual.estado === 'verde' ? 'naranja' : actual.estado);
   }
 
   async function mostrarDocumento(f: Fila) {
@@ -424,7 +454,8 @@ export const prerender = true;
     // Comentario que escribió el cliente al subirla (2026-12-04).
     if (fs.comentario) avisos.push(`<div class="rev-aviso info"><strong>Comentario del cliente:</strong> ${esc(fs.comentario)}</div>`);
     const clase = f.estado === 'verde' ? 'verde' : f.estado === 'roja' ? 'roja' : 'naranja';
-    avisos.push(`<div class="rev-aviso ${clase}"><strong>Lectura ${f.estado}.</strong> ${(f.motivos || []).length ? (f.motivos || []).map(esc).join(' ') : 'Está todo y cuadra.'}${d.aviso ? ' ' + esc(d.aviso) : ''}${d.vies ? ` NIF ${d.vies.valido ? 'válido' : 'NO válido'} en VIES.` : ''}</div>`);
+    const corregida = !!f.datos_revisados && f.estado === 'verde' && (f.motivos || []).length > 0;
+    avisos.push(`<div class="rev-aviso ${clase}"><strong>${corregida ? 'Corregida en la revisión: ya está todo bien.' : 'Lectura ' + f.estado + '.'}</strong> ${(f.motivos || []).length ? (corregida ? 'La lectura decía: ' : '') + (f.motivos || []).map(esc).join(' ') : 'Está todo y cuadra.'}${d.aviso ? ' ' + esc(d.aviso) : ''}${d.vies ? ` NIF ${d.vies.valido ? 'válido' : 'NO válido'} en VIES.` : ''}${d.plantilla ? ' Leída con la plantilla del proveedor.' : ''}</div>`);
     if (f.error_cegid) avisos.push(`<div class="rev-aviso roja"><strong>Cegid:</strong> ${esc(f.error_cegid)} Corrige lo que haga falta y vuelve a pulsar «Contabilizar en Cegid».</div>`);
     if (f.contabilizado_at) avisos.push(`<div class="rev-aviso info">Contabilizada en Cegid el ${fechaEs(f.contabilizado_at)}${f.cegid ? ` (empresa ${f.cegid.empresa}, registro ${f.cegid.registro})` : ''}. Para cambiarla, hazlo en Cegid.</div>`);
     if (f.decision === 'no_contabilizar') avisos.push(`<div class="rev-aviso info">Marcada como no contabilizada: ${esc(MOTIVOS[f.motivo_no || ''] || '')}${f.motivo_detalle ? '. ' + esc(f.motivo_detalle) : ''}. El cliente lo ve en su área. Puedes cambiar la decisión.</div>`);
@@ -434,6 +465,12 @@ export const prerender = true;
     $('rev-avisos').innerHTML = avisos.join('');
     $('l-dup-ok').hidden = !(dups.length || /duplicada/i.test(f.error_cegid || '') || d.duplicada_ok);
     ($('f-dup-ok') as HTMLInputElement).checked = !!d.duplicada_ok;
+    // Plantilla: marcada de entrada si el proveedor aún no tiene y la lectura no salió verde.
+    const nifT = String(tercero(d).nif || '').toUpperCase();
+    $('t-plantilla').textContent = conPlantilla.has(nifT) ? 'Actualizar la plantilla de este proveedor' : 'Guardar como plantilla de este proveedor';
+    // Los recibos de la TGSS (SINNIF) se leen con su regla propia: sin plantilla.
+    $('l-plantilla').hidden = nifT === 'SINNIF';
+    ($('f-plantilla') as HTMLInputElement).checked = !!nifT && nifT !== 'SINNIF' && !conPlantilla.has(nifT) && f.estado !== 'verde' && !f.contabilizado_at;
 
     ($('f-tipo') as HTMLSelectElement).value = d.tipo === 'emitida' ? 'emitida' : 'recibida';
     const t = tercero(d);
@@ -582,13 +619,58 @@ export const prerender = true;
       if (!motivo) return mensaje('Elige el motivo para no contabilizarla.', false);
       Object.assign(cambios, { decision, motivo_no: motivo, motivo_detalle: ($('f-motivo-detalle') as HTMLInputElement).value.trim() || null, error_cegid: null });
     }
+    // Estado: verde si ya está todo bien; si era verde y ya no lo está, naranja (2026-12-06).
+    if (decision !== 'no_contabilizar') {
+      const ok = todoBien(d, grupo);
+      if (ok && actual.estado !== 'verde') cambios.estado = 'verde';
+      else if (!ok && actual.estado === 'verde') cambios.estado = 'naranja';
+    }
     const { error } = await supabase!.from('facturas_lectura').update(cambios).eq('factura_id', actual.factura_id);
     if (error) return mensaje('No se ha podido guardar: ' + error.message, false);
     Object.assign(actual, cambios);
     if (grupo && tercero(d).nif) grupoPorNif.set(claveNif(actual, String(tercero(d).nif)), grupo);
-    mensaje(decision === 'contabilizar' ? 'Mandada a Cegid: entrará en unos minutos. Si Cegid la rechaza, aparecerá aquí con el motivo.' : decision === 'no_contabilizar' ? 'Marcada como no contabilizada. El cliente verá el motivo en su área.' : 'Guardada.', true);
+    const notaPlantilla = decision !== 'no_contabilizar' && ($('f-plantilla') as HTMLInputElement).checked ? await guardarPlantilla(actual, d) : '';
+    const hecho = decision === 'contabilizar' ? 'Mandada a Cegid: entrará en unos minutos. Si Cegid la rechaza, aparecerá aquí con el motivo.' : decision === 'no_contabilizar' ? 'Marcada como no contabilizada. El cliente verá el motivo en su área.' : 'Guardada.';
     pintarLista();
-    void abrir(actual);
+    // Tras contabilizar, a la siguiente naranja pendiente (Edurne, 2026-12-06: «que salte a la siguiente amarilla»).
+    if (decision === 'contabilizar') {
+      const ref = actual.facturas_subidas?.referencia || '';
+      const sig = siguienteNaranja(actual);
+      if (sig) { await abrir(sig); mensaje(`${ref}: ${hecho}${notaPlantilla} Ahora, la siguiente naranja pendiente.`, true); return; }
+      await abrir(actual);
+      mensaje(`${hecho}${notaPlantilla} No quedan naranjas pendientes${($('rev-cliente') as HTMLSelectElement).value ? ' de este cliente' : ''}.`, true);
+      return;
+    }
+    await abrir(actual);
+    mensaje(hecho + notaPlantilla, true);
+  }
+
+  // Siguiente factura naranja pendiente de decidir, en el orden de la lista y después de la actual (vuelve al principio
+  // si hace falta). Respeta el filtro de cliente; el de situación no, para que la encuentre aunque se vea otra cosa.
+  function siguienteNaranja(desde: Fila): Fila | null {
+    const cli = ($('rev-cliente') as HTMLSelectElement).value;
+    const cand = filas.filter((f) => f.factura_id !== desde.factura_id && f.estado === 'naranja' && situacion(f).clave === 'pendientes' && (!cli || f.facturas_subidas?.cliente_id === cli));
+    if (!cand.length) return null;
+    const i = filas.indexOf(desde);
+    return cand.find((f) => filas.indexOf(f) > i) || cand[0];
+  }
+
+  // Guarda la plantilla del proveedor (lectura_plantillas) con lo que se puede deducir del texto leído y los datos
+  // corregidos (src/lib/plantillaLectura.ts). Devuelve una frase para el mensaje.
+  async function guardarPlantilla(f: Fila, d: Datos): Promise<string> {
+    const t = tercero(d);
+    const nif = String(t.nif || '').toUpperCase();
+    if (!nif || nif === 'SINNIF') return nif ? '' : ' No se ha guardado la plantilla: falta el NIF.';
+    const { data, error: e1 } = await supabase!.from('facturas_lectura').select('texto').eq('factura_id', f.factura_id).maybeSingle();
+    if (e1) return ' No se ha podido guardar la plantilla: ' + e1.message;
+    const pl = deducirPlantilla(String(data?.texto || ''), { nombre: t.nombre, numero: d.numero, fecha: d.fecha, total: d.total ?? null });
+    const fila: Record<string, unknown> = { nif, ...pl, notas: `Desde la revisión de ${f.facturas_subidas?.referencia || ''} (${emailAdmin})`, actualizado_at: new Date().toISOString() };
+    const { error } = await supabase!.from('lectura_plantillas').upsert(fila, { onConflict: 'nif' });
+    if (error) return ' No se ha podido guardar la plantilla: ' + error.message;
+    conPlantilla.add(nif);
+    const q = [pl.nombre && 'nombre', pl.numero && 'número', pl.fecha && 'fecha', pl.total && 'total'].filter(Boolean);
+    const no = [!pl.numero && 'número', !pl.fecha && 'fecha', !pl.total && 'total'].filter(Boolean);
+    return ` Plantilla de ${t.nombre || nif} guardada (${q.join(', ')})${no.length ? `; ${no.join(', ')}: no se ha podido deducir del texto, se leen como siempre` : ''}.`;
   }
 
   // Elimina la factura del todo (Edurne, 2026-12-04) con el workflow de n8n «Eliminar factura del portal», que
@@ -667,6 +749,9 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
       .order('leido_at', { ascending: false }).limit(500);
     if (error) { $('rev-resumen').textContent = 'No se han podido cargar las facturas: ' + error.message; return; }
     filas = (data || []) as unknown as Fila[];
+    const { data: pls } = await supabase!.from('lectura_plantillas').select('nif');
+    conPlantilla.clear();
+    for (const p of pls || []) conPlantilla.add(String((p as { nif: string }).nif).toUpperCase());
     for (const f of [...filas].reverse()) { const t = tercero(datosDe(f)); if (f.grupo && t.nif) grupoPorNif.set(claveNif(f, String(t.nif)), f.grupo); }
     const clientes = new Map(filas.map((f) => [f.facturas_subidas?.cliente_id || '', f.facturas_subidas?.clientes?.nombre || '']));
     const sel = $('rev-cliente') as HTMLSelectElement;
@@ -689,6 +774,7 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     for (const id of ['f-total', 'f-ret-cuota', 'f-ret-pct']) $(id).addEventListener('input', comprobarCuadre);
     $('f-sin-iva').addEventListener('change', comprobarCuadre);
     $('f-nif').addEventListener('input', comprobarCuadre);
+    for (const id of ['f-numero', 'f-fecha', 'f-nombre']) $(id).addEventListener('input', pintarEstado);
     for (const id of ['f-tipo', 'f-grupo']) $(id).addEventListener('change', comprobarCuadre);
     $('rev-mas-linea').addEventListener('click', () => { const ls = leerFormulario().lineas || []; if (ls.length < 4) pintarLineas([...ls, { base: null, pct: null, cuota: null }]); });
     $('rev-contabilizar').addEventListener('click', () => void guardar('contabilizar'));
