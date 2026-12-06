@@ -153,7 +153,7 @@ Avisos del recuadro de arriba del área de clientes. `cliente_id` NULL = general
 ### `prevision_fiscal` (2026-11-20)
 
 - Una fila por cliente, año y trimestre (clave primaria compuesta). `modelos` (jsonb): `[{ modelo, importe, resultado: pagar|compensar|devolver|cero, detalle }]`; `resumen` (jsonb: facturas, última fecha, incompleto); `error`; `calculado_at`, `intentado_at`.
-- La escribe n8n (`Previsión fiscal`, cada noche, con la service role) con lo contabilizado en Cegid. El cliente lee la suya y los admins todas (RLS de solo lectura). La lee la pestaña "Previsión fiscal" del portal (trimestre en curso).
+- La escribe n8n (`Previsión fiscal`, cada hora de 6:00 a 22:00 desde el 2026-12-06, antes cada noche; con la service role) con lo contabilizado en Cegid. El cliente lee la suya y los admins todas (RLS de solo lectura). La lee la pestaña "Previsión fiscal" del portal (trimestre en curso).
 
 ### `facturas_lectura` y `lectura_plantillas` (2026-11-17)
 

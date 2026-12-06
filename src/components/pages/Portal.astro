@@ -777,6 +777,10 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     function formatFecha(iso: string) {
       return new Date(iso).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
+    // Hora de Madrid (hh:mm), para la previsión fiscal, que se recalcula cada hora desde el 2026-12-06.
+    function formatHora(iso: string) {
+      return new Date(iso).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+    }
 
     // Id interno de clientes (no el auth.uid() de la sesión) - es lo que
     // usa facturas_subidas.cliente_id. Se rellena al cargar el dashboard.
@@ -1303,7 +1307,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       const modelos = ((data && data.modelos) || []) as { modelo: string; importe: number; resultado: string; detalle: Record<string, number> }[];
       if (!data || !data.calculado_at || !modelos.length) { estado.textContent = P.vacio; return; }
       const resumen = (data.resumen || {}) as { facturas?: number; incompleto?: boolean };
-      estado.textContent = (data.error ? tpl(P.error, { fecha: formatFecha(data.calculado_at) }) : tpl(P.calculado, { fecha: formatFecha(data.calculado_at), n: resumen.facturas ?? 0 }))
+      const cuando = { fecha: formatFecha(data.calculado_at), hora: formatHora(data.calculado_at) };
+      estado.textContent = (data.error ? tpl(P.error, cuando) : tpl(P.calculado, { ...cuando, n: resumen.facturas ?? 0 }))
         + (resumen.incompleto ? ' ' + P.incompleto : '');
       const eur = (n: number) => n.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
       const filas: Record<string, string[]> = {
