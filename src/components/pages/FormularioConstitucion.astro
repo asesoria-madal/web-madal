@@ -6,11 +6,17 @@
 // scripts/formulario-constitucion.js; lo enviado va a /api/constitucion.
 import marcado from './formulario-constitucion.html?raw';
 import { textosConstitucion, traducirMarcado, type FormLang } from '../../i18n/formularioConstitucion';
+import { useTranslations } from '../../i18n/utils';
 
 interface Props { lang?: FormLang; }
 const { lang = 'es' } = Astro.props;
 const privacidad = lang === 'es' ? '/privacidad' : `/${lang}/privacidad`;
-const html = traducirMarcado(marcado, lang).replace('{{PRIVACIDAD}}', privacidad);
+// Planes de SL y sus precios, de ui.ts (los mismos que la web), para la pregunta de si seguirán con nosotros.
+const escAttr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const planes = useTranslations(lang).precios.pymeTiers
+  .map((t) => `<label><input type="radio" name="plan" value="${escAttr(t.key)}">${escAttr(t.name)} · ${escAttr(t.amount)}${escAttr(t.unit)}</label>`)
+  .join(' ');
+const html = traducirMarcado(marcado, lang).replace('{{PRIVACIDAD}}', privacidad).replace('{{PLANES}}', planes);
 const textos = JSON.stringify(textosConstitucion(lang)).replace(/</g, '\\u003c');
 ---
 
