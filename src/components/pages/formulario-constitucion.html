@@ -233,9 +233,12 @@
           <label><input type="checkbox" name="roi_tipo" value="Vender online a particulares de otros países UE">Vender online a particulares de otros países de la UE</label>
         </div>
       </div>
-      <div class="field" data-if="roi:Sí|No lo sé"><label class="l">Países principales</label><input type="text" name="roi_paises"></div>
-      <div class="field" data-if="roi:Sí|No lo sé"><label class="l">Volumen anual aproximado (€)</label><input type="text" name="roi_volumen"></div>
-      <div class="field" data-if="roi:Sí|No lo sé"><label class="l">¿Desde cuándo?</label><input type="date" name="roi_fecha"></div>
+      <div class="field full" data-if="roi:Sí"><label class="l">¿Desde el principio? <span class="req">*</span></label>
+        <div class="opts" data-req-group="roi_inicio">
+          <label><input type="radio" name="roi_inicio" value="Sí">Sí, desde el inicio de la actividad</label>
+          <label><input type="radio" name="roi_inicio" value="No, más adelante">No, más adelante</label>
+        </div>
+      </div>
       <div class="field full"><label class="l">¿Y operaciones con países de fuera de la UE (importar / exportar)?</label>
         <div class="opts">
           <label><input type="radio" name="extra_ue" value="Sí">Sí</label>
@@ -323,10 +326,6 @@
   <div class="grid">
     <div class="field"><label class="l">¿Tenéis notaría de preferencia?</label><input type="text" name="not_pref" placeholder="Nombre o “la que nos recomendéis”"></div>
     <div class="field"><label class="l">Disponibilidad para la firma</label><input type="text" name="not_disp" placeholder="Días y franjas que os van bien"></div>
-    <div class="field"><label class="l">Estatutos</label>
-      <select name="estatutos"><option value="">-</option><option>Estatutos tipo (más rápido y económico)</option><option>Estatutos personalizados</option><option>Aconsejadme</option></select></div>
-    <div class="field"><label class="l">Ejercicio social</label>
-      <select name="ejercicio"><option value="">-</option><option>Año natural (1 enero – 31 diciembre)</option><option>Otro</option></select></div>
     <div class="field full"><label class="l">¿Algún socio tiene certificado digital, DNI electrónico o Cl@ve? <span class="req">*</span></label>
       <div class="opts" data-req-group="cert">
         <label><input type="radio" name="cert" value="Sí">Sí</label>
