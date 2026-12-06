@@ -337,6 +337,22 @@
     <div class="field full" data-if="cert:No|No lo sé"><div class="warn" style="margin:0">Hará falta: un socio tiene que identificarse con certificado digital o Cl@ve para crear la Cartera Virtual del CIRCE. Sin ella no podemos empezar el trámite.</div></div>
     <div class="field full" data-if="cert:Sí" id="cert-field"><label class="l">¿Quién? (marcad todos los que lo tengan) <span class="req">*</span></label><div class="opts" id="cert-quien"></div></div>
 
+    <div class="field full"><label class="l">Cuando la sociedad esté constituida, ¿queréis que llevemos su gestoría? <span class="req">*</span></label>
+      <span class="hint">Contabilidad, impuestos y asesoramiento cada mes.</span>
+      <div class="opts col" data-req-group="sera_cliente">
+        <label><input type="radio" name="sera_cliente" value="Sí">Sí, queremos seguir con Asesoría Madal</label>
+        <label><input type="radio" name="sera_cliente" value="Todavía no lo sé">Todavía no lo sé</label>
+        <label><input type="radio" name="sera_cliente" value="No">No, solo la constitución</label>
+      </div>
+    </div>
+    <div class="field full" data-if="sera_cliente:Sí|Todavía no lo sé"><label class="l">¿Qué plan os interesaría? <span class="req">*</span></label>
+      <div class="opts col" data-req-group="plan">
+        {{PLANES}}
+        <label><input type="radio" name="plan" value="No lo sé">No lo sé, aconsejadme</label>
+      </div>
+      <span class="hint">Precios sin IVA. Podéis ver qué incluye cada plan en asesoriamadal.es y cambiarlo más adelante.</span>
+    </div>
+
     <div class="field full"><label class="l">Observaciones / dudas</label><textarea name="obs"></textarea></div>
   </div>
 </section>
