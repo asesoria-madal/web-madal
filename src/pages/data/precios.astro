@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DataPrecios from '../../components/data/DataPrecios.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/precios"
+  active="none"
+  title="Precios: diagnóstico, despliegue y mantenimiento · Madal Data"
+  description="Diagnóstico de datos por 490 €, despliegue de modelos de previsión desde 4.900 € y estudios de ubicación desde 1.490 €. Precios sin IVA y prueba gratis con tus datos."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Precios', path: '/data/precios' }]}
+>
+  <DataPrecios />
+</Layout>

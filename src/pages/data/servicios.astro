@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DataServicios from '../../components/data/DataServicios.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/servicios"
+  active="none"
+  title="Servicios de previsión y ubicación para empresas · Madal Data"
+  description="Previsión de ventas, demanda por artículo, stock, tesorería y plantilla; estudios de ubicación, mapas de expansión y canibalización entre locales."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Servicios', path: '/data/servicios' }]}
+>
+  <DataServicios />
+</Layout>

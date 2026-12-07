@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DataInicio from '../components/data/DataInicio.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data"
+  active="none"
+  title="Previsión de ventas y estudios de ubicación para pymes · Madal Data"
+  description="Previsiones de ventas, demanda, stock, plantilla y tesorería, y estudios de ubicación para empresas con varios locales. Prueba gratis con tus datos y precios publicados."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }]}
+>
+  <DataInicio />
+</Layout>

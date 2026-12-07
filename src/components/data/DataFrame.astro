@@ -1,0 +1,124 @@
+---
+// Marco común de la línea "Madal Data" (consultoría de ciencia de datos para
+// pymes medianas, 2026-12-07): nav propio, pie propio y tema oscuro frío.
+// Sigue el patrón de Madal Pricing (PricingFrame.astro) y reutiliza sus
+// estilos: el contenedor lleva las clases .madal-pricing y .madal-data, y
+// madal-data.css solo cambia los tokens de color. Solo en español de momento.
+//
+// Decisión del plan de negocio (MADAL-DATA-Plan-de-negocio-v2.docx, apartado 8):
+// no hay venta cruzada con la gestoría, así que la web de la gestoría no
+// enlaza a esta línea (ni pop-up ni enlace en el pie). Aquí sí hay un enlace
+// discreto de vuelta a la gestoría, porque es la misma marca.
+import '../../styles/madal-pricing.css';
+import '../../styles/madal-pricing-piezas.css';
+import '../../styles/madal-data.css';
+import '@fontsource/unbounded/latin-500.css';
+import '@fontsource/unbounded/latin-700.css';
+import '@fontsource/unbounded/latin-900.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+
+interface Props {
+  current: 'landing' | 'servicios' | 'precios';
+}
+const { current } = Astro.props;
+---
+
+<div class="madal-pricing madal-data">
+  <nav class="nav" aria-label="Madal Data">
+    <div class="nav-inner">
+      <a class="brand" href="/data" aria-label="Madal Data, inicio"><span class="dot"></span>MADAL<span style="color:var(--accent2)">·</span>DATA <span class="sub">by Asesoría Madal</span></a>
+      <div class="navlinks">
+        <a href="/data" class={current === 'landing' ? 'active' : ''}>Inicio</a>
+        <a href="/data/servicios" class={current === 'servicios' ? 'active' : ''}>Servicios</a>
+        <a href="/data/precios" class={current === 'precios' ? 'active' : ''}>Precios</a>
+      </div>
+      <a class="line-switch" href="/" title="Ir a la gestoría">← Gestoría</a>
+    </div>
+  </nav>
+
+  <slot />
+
+  <footer>
+    <div class="foot-inner">
+      <span>MADAL DATA - UNA LÍNEA DE ASESORÍA MADAL · <a href="/">IR A LA GESTORÍA</a></span>
+      <span><a href="/data">INICIO</a> · <a href="/data/servicios">SERVICIOS</a> · <a href="/data/precios">PRECIOS</a></span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Mismo patrón que PricingFrame: se reengancha en cada astro:page-load
+  // porque Layout.astro usa <ClientRouter />.
+  function initMadalData() {
+    const root = document.querySelector('.madal-data');
+    if (!root) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // aparición al hacer scroll
+    const revealEls = root.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const ro = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              en.target.classList.add('in');
+              ro.unobserve(en.target);
+            }
+          });
+        },
+        { threshold: 0.15, rootMargin: '0px 0px -60px 0px' },
+      );
+      revealEls.forEach((el) => ro.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('in'));
+    }
+
+    // contadores
+    const counters = root.querySelectorAll('.count');
+    const show = (el: Element) => (el.textContent = el.getAttribute('data-target'));
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      counters.forEach(show);
+    } else {
+      const co = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            co.unobserve(en.target);
+            const el = en.target;
+            const target = parseFloat(el.getAttribute('data-target') || '0') || 0;
+            let start: number | null = null;
+            const step = (ts: number) => {
+              if (start === null) start = ts;
+              const p = Math.min(1, (ts - start) / 900);
+              el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+              if (p < 1) requestAnimationFrame(step);
+              else show(el);
+            };
+            requestAnimationFrame(step);
+          });
+        },
+        { threshold: 0.6 },
+      );
+      counters.forEach((c) => co.observe(c));
+    }
+
+    // filas desplegables (servicios)
+    const pillars = root.querySelectorAll('.pillar');
+    pillars.forEach((p) => {
+      p.addEventListener('click', () => p.classList.toggle('open'));
+      p.addEventListener('keydown', (e) => {
+        const ke = e as KeyboardEvent;
+        if (ke.key === 'Enter' || ke.key === ' ') {
+          ke.preventDefault();
+          p.classList.toggle('open');
+        }
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initMadalData);
+</script>
