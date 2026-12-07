@@ -1,0 +1,59 @@
+/* Línea "Madal Data" (consultoría de ciencia de datos para pymes medianas, 2026-12-07).
+   Reutiliza toda la base visual de Madal Pricing (madal-pricing.css y
+   madal-pricing-piezas.css: el marco lleva las dos clases, .madal-pricing y
+   .madal-data) y aquí solo cambia los tokens: fondo frío (pizarra) en vez del
+   marrón cálido de Pricing, para que se distingan como líneas distintas. Los dos
+   acentos siguen siendo los corporativos (verde azulado y ámbar), no hay
+   colores nuevos de marca. */
+.madal-pricing.madal-data {
+  --bg: #151b1e;
+  --bg-raised: #1c2428;
+  --bg-panel: #1c2428;
+  --bg-panel-2: #233036;
+  --ink: #e9eef0;
+  --ink-soft: #a9b6bb;
+  --ink-dim: #77878d;
+  --line: #2c3a40;
+  --line-bright: #3b4c53;
+  background:
+    radial-gradient(1100px 520px at 10% -12%, rgba(79, 168, 158, 0.18), transparent 60%),
+    radial-gradient(900px 460px at 102% 4%, rgba(224, 152, 63, 0.07), transparent 55%),
+    var(--bg);
+}
+.madal-pricing.madal-data .nav { background: rgba(21, 27, 30, 0.88); }
+
+/* Gráfico del hero: histórico, previsión y su intervalo. */
+.madal-data .fc-chart { width: 100%; height: auto; display: block; }
+.madal-data .fc-grid { stroke: var(--line); stroke-width: 1; }
+.madal-data .fc-band { fill: rgba(79, 168, 158, 0.16); }
+.madal-data .fc-real { fill: none; stroke: var(--ink-soft); stroke-width: 2; }
+.madal-data .fc-pred { fill: none; stroke: var(--accent-strong); stroke-width: 2.2; stroke-dasharray: 6 5; }
+.madal-data .fc-old { fill: none; stroke: var(--accent2); stroke-width: 1.6; opacity: 0.8; }
+.madal-data .fc-now { stroke: var(--ink-dim); stroke-dasharray: 2 3; }
+.madal-data .fc-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 1px; fill: var(--ink-dim); }
+.madal-data .fc-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-dim); letter-spacing: 0.04em; }
+.madal-data .fc-legend span::before { content: ''; display: inline-block; width: 16px; height: 2px; margin-right: 7px; vertical-align: middle; background: currentColor; }
+.madal-data .fc-legend .l-real { color: var(--ink-soft); }
+.madal-data .fc-legend .l-pred { color: var(--accent-strong); }
+.madal-data .fc-legend .l-old { color: var(--accent2); }
+
+/* Tarjetas que no son enlace (los dolores de cada sector). */
+.madal-data .pp-card.static { display: flex; flex-direction: column; gap: 10px; }
+
+/* Precios de proyecto: tabla sencilla y legible en móvil. */
+.madal-data .dt-precios { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+.madal-data .dt-precios th, .madal-data .dt-precios td { padding: 14px 12px; border-bottom: 1px solid var(--line-bright); text-align: left; vertical-align: top; }
+.madal-data .dt-precios th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); font-weight: 500; }
+.madal-data .dt-precios td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.madal-data .dt-precios td.pr { font-family: 'IBM Plex Mono', monospace; color: var(--accent-strong); font-weight: 600; white-space: nowrap; }
+.madal-data .dt-precios td { color: var(--ink-soft); }
+@media (max-width: 720px) {
+  .madal-data .dt-precios thead { display: none; }
+  .madal-data .dt-precios tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--line-bright); }
+  .madal-data .dt-precios td { display: block; border: none; padding: 3px 0; white-space: normal; }
+}
+.madal-data .dt-nota { margin-top: 18px; color: var(--ink-dim); font-size: 0.88rem; max-width: 70ch; }
+
+/* Rejilla de 2 columnas (4 tarjetas quedan en 2x2 en vez de 3+1). */
+.madal-data .pp-grid.dt-grid-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 720px) { .madal-data .pp-grid.dt-grid-2 { grid-template-columns: 1fr; } }

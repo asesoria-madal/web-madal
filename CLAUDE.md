@@ -69,3 +69,7 @@ Decisiones de Hugo, ya en producción:
 ## Documentación de procesos
 
 Si un cambio en la web afecta a un proceso del negocio (formularios, correos, precios, plazos o pasos), actualiza también `../n8n-workflows/procesos/` y publícalo en Drive. Las instrucciones están en `../n8n-workflows/CLAUDE.md`.
+
+## Línea Madal Data — 2026-12-07
+
+Tercera línea de la marca (consultoría de ciencia de datos para pymes medianas: previsión y estudios de ubicación), montada con el mismo patrón que Madal Pricing: páginas `/data`, `/data/servicios` y `/data/precios` (solo español, indexables), componentes en `src/components/data/` y marco propio `DataFrame.astro`. Reutiliza los estilos de Pricing (el contenedor lleva `.madal-pricing.madal-data`) y `src/styles/madal-data.css` solo cambia los tokens a un fondo frío; los acentos siguen siendo los corporativos. Textos y precios salen del plan de negocio `../MADAL-DATA-Plan-de-negocio-v2.docx` (apartados 3 y 4): si cambian allí, cambiarlos en `DataPrecios.astro`. **Sin venta cruzada** (decisión del plan): la web de la gestoría no enlaza a /data (ni pop-up ni enlace en el pie). Sin testimonios ni casos inventados; el gráfico del inicio está rotulado como ejemplo ilustrativo. La llamada usa el mismo enlace de HubSpot Meetings que la gestoría y la «prueba con tus datos» abre un correo a contacto@.

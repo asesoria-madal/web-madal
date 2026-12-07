@@ -1,0 +1,247 @@
+---
+// Inicio de la línea Madal Data (2026-12-07). Ver DataFrame.astro.
+// Textos y precios salen del plan de negocio (MADAL-DATA-Plan-de-negocio-v2.docx).
+// Sin testimonios ni casos de clientes: aún no existen y fabricarlos sería
+// publicidad engañosa (ver web/CLAUDE.md). El gráfico del hero es un ejemplo
+// ilustrativo y lo dice.
+import DataFrame from './DataFrame.astro';
+
+const BOOKING_URL = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+const PRUEBA_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-%20Prueba%20con%20mis%20datos';
+---
+
+<DataFrame current="landing">
+  <header class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="fig">MADAL DATA</div>
+        <h1>Tu equipo de datos,<br /><em>sin tenerlo en nómina.</em></h1>
+        <p class="dek">Previsiones de ventas, demanda, stock, plantilla y tesorería, y estudios de ubicación para empresas con varios locales o mucho catálogo. Te dejamos un modelo funcionando dentro de tu empresa, no un informe que se queda en un cajón.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#prueba" data-umami-event="data_hero_prueba">Pruébalo con tus datos →</a>
+          <a class="btn btn-ghost" href="/data/precios">Ver precios</a>
+        </div>
+        <p class="under mono">PARA EMPRESAS DE 20 A 250 PERSONAS · PRECIOS PUBLICADOS</p>
+      </div>
+
+      <div class="panel">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <svg class="fc-chart" viewBox="0 0 460 280" role="img" aria-label="Ejemplo ilustrativo: a la izquierda, las ventas reales comparadas con la previsión del modelo y con una previsión hecha a ojo; a la derecha, la previsión de las próximas semanas con su margen de error.">
+          <line x1="30" y1="60" x2="430" y2="60" class="fc-grid" />
+          <line x1="30" y1="110" x2="430" y2="110" class="fc-grid" />
+          <line x1="30" y1="160" x2="430" y2="160" class="fc-grid" />
+          <line x1="30" y1="210" x2="430" y2="210" class="fc-grid" />
+          <text x="34" y="30" class="fc-lbl">LO QUE PASÓ</text>
+          <text x="292" y="30" class="fc-lbl">LO QUE VIENE</text>
+          <line x1="280" y1="40" x2="280" y2="236" class="fc-now" />
+          <text x="284" y="232" class="fc-lbl">HOY</text>
+          <polygon class="fc-band" points="280,119 305,95 330,126 355,97 380,73 405,104 430,78 430,138 405,156 380,117 355,133 330,154 305,115 280,131" />
+          <polyline class="fc-old" points="155,160 180,156 205,156 230,152 255,152 280,150" />
+          <polyline class="fc-real" points="30,190 55,170 80,200 105,150 130,175 155,120 180,160 205,140 230,110 255,150 280,125" />
+          <polyline class="fc-pred" points="155,128 180,154 205,144 230,117 255,143 280,130 305,105 330,140 355,115 380,95 405,130 430,108" />
+          <text x="30" y="262" class="fc-lbl">EJEMPLO ILUSTRATIVO, NO SON DATOS DE NINGÚN CLIENTE</text>
+        </svg>
+        <div class="fc-legend">
+          <span class="l-real">Ventas reales</span>
+          <span class="l-pred">Modelo</span>
+          <span class="l-old">Previsión a ojo</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="strip">
+    <div class="wrap">
+      <div class="strip-grid">
+        <div class="strip-cell reveal">
+          <div class="num mono"><span class="count" data-target="0">0</span> €</div>
+          <div class="lbl">la prueba con tus datos</div>
+          <div class="tiny">antes de pagar nada</div>
+        </div>
+        <div class="strip-cell reveal">
+          <div class="num mono"><span class="count" data-target="490">490</span> €</div>
+          <div class="lbl">el diagnóstico de tus datos</div>
+          <div class="tiny">se descuenta si sigues</div>
+        </div>
+        <div class="strip-cell reveal">
+          <div class="num mono"><span class="count" data-target="1">1</span></div>
+          <div class="lbl">responsable fijo, no una factoría</div>
+          <div class="tiny">trato directo con dirección</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problema">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">¿TE SUENA?</div>
+        <h2>Tienes datos de sobra. Lo que falta es usarlos para decidir.</h2>
+        <p>El TPV, el ERP y el banco guardan años de ventas, pedidos y cobros. Casi siempre se acaban decidiendo las mismas cosas con un Excel y con intuición.</p>
+      </div>
+      <div class="pp-grid dt-grid-2 reveal">
+        <div class="panel pp-card static">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="pp-card-meta mono">RESTAURACIÓN Y COMERCIO CON VARIOS LOCALES</span>
+          <h3>Turnos hechos a ojo</h3>
+          <p>Sobra gente el martes por la tarde y falta el sábado a mediodía. Cada hora mal planificada es coste o son ventas perdidas.</p>
+        </div>
+        <div class="panel pp-card static">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="pp-card-meta mono">DISTRIBUCIÓN Y MAYORISTAS</span>
+          <h3>Roturas y almacén lleno a la vez</h3>
+          <p>Te quedas sin lo que más se vende mientras tienes dinero parado en lo que no sale.</p>
+        </div>
+        <div class="panel pp-card static">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="pp-card-meta mono">DIRECCIÓN FINANCIERA</span>
+          <h3>¿Cuánta caja tendremos en marzo?</h3>
+          <p>Cobros, pagos e impuestos se cruzan y la respuesta llega tarde, cuando ya toca hablar con el banco.</p>
+        </div>
+        <div class="panel pp-card static">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="pp-card-meta mono">EXPANSIÓN</span>
+          <h3>El próximo local, por intuición</h3>
+          <p>Un local que no funciona cuesta años de alquiler. Elegirlo sin mirar quién vive y quién compite alrededor es una apuesta.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prueba">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">LA PRUEBA</div>
+        <h2>Antes de pagar nada, mira cuánto habrías acertado</h2>
+        <p>No te pedimos que te fíes. Te enseñamos, con tus propias ventas, qué habría previsto el modelo el año pasado frente a lo que pasó de verdad y frente a cómo lo planificasteis.</p>
+      </div>
+      <div class="process reveal">
+        <div class="proc-step">
+          <div class="n mono">PASO 01</div>
+          <h3>Nos pasas tus ventas</h3>
+          <p>Unos dos años de histórico, exportados de tu TPV o tu ERP. Un Excel vale. Firmamos la confidencialidad antes de verlos.</p>
+          <span class="proc-arrow">→</span>
+        </div>
+        <div class="proc-step">
+          <div class="n mono">PASO 02</div>
+          <h3>Volvemos atrás en el tiempo</h3>
+          <p>Entrenamos el modelo solo con los datos que tenías hace un año y le pedimos que prevea los meses siguientes.</p>
+          <span class="proc-arrow">→</span>
+        </div>
+        <div class="proc-step">
+          <div class="n mono">PASO 03</div>
+          <h3>Comparamos con la realidad</h3>
+          <p>Error del modelo frente a lo que pasó y frente a tu método actual, en unidades o en euros. Nada de porcentajes de laboratorio.</p>
+          <span class="proc-arrow">→</span>
+        </div>
+        <div class="proc-step">
+          <div class="n mono">PASO 04</div>
+          <h3>Decides tú</h3>
+          <p>Si el modelo no mejora lo que ya hacéis, te lo decimos y lo dejamos ahí. Si lo mejora, ya sabes cuánto vale antes de firmar nada.</p>
+        </div>
+      </div>
+      <div class="cta-row reveal">
+        <a class="btn btn-primary" href={PRUEBA_MAILTO} data-umami-event="data_prueba_mail">Quiero la prueba →</a>
+        <a class="btn btn-ghost" href={BOOKING_URL} data-umami-event="data_prueba_llamada">Prefiero hablarlo antes</a>
+      </div>
+      <p class="sim-note reveal" style="margin-top:18px;">La hacemos con pocas empresas a la vez, porque cada prueba lleva trabajo de verdad.</p>
+    </div>
+  </section>
+
+  <section id="ventaja">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">LA DIFERENCIA</div>
+        <h2>No vendemos una herramienta ni un informe. Dejamos un modelo funcionando.</h2>
+        <p>Hay software de previsión con cuota mensual y consultoras que entregan un estudio. Nosotros nos quedamos en medio: un modelo hecho con tus datos, que se actualiza solo y que revisamos contigo.</p>
+      </div>
+      <div class="compare reveal">
+        <div class="compare-col market">
+          <h3>Lo habitual</h3>
+          <ul>
+            <li><span class="v">Genérico</span> software con la misma previsión para todos, que no conoce tus festivos, tus promociones ni tus locales</li>
+            <li><span class="v">Sin precio</span> consultoras que solo te dicen cuánto cuesta después de varias reuniones</li>
+            <li><span class="v">Un PDF</span> un estudio que se entrega y deja de servir en cuanto cambia algo</li>
+            <li><span class="v">Por horas</span> un perfil suelto al que pagas el tiempo, funcione o no el resultado</li>
+          </ul>
+        </div>
+        <div class="compare-col us">
+          <h3>Madal Data</h3>
+          <ul>
+            <li><span class="v">A medida</span> el modelo aprende de tu histórico, tu calendario y tus reglas de negocio</li>
+            <li><span class="v">Publicado</span> todos los precios están en la web, desde el diagnóstico de 490 €</li>
+            <li><span class="v">Vivo</span> conectado a tus sistemas, se reentrena solo y avisa si empieza a fallar</li>
+            <li><span class="v">Medido</span> siempre comparado con tu método actual: prometemos mejorar, no acertar siempre</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="servicios">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">QUÉ HACEMOS</div>
+        <h2>Dos preguntas que toda empresa con varios locales se hace</h2>
+        <p>«¿Cuánto voy a vender y necesitar?» y «¿dónde abro?». Las dos se responden mal con una hoja de cálculo.</p>
+      </div>
+      <div class="pp-grid reveal">
+        <a class="panel pp-card" href="/data/servicios#prevision">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="pp-card-meta mono">PREVISIÓN</span>
+          <h3>Ventas, demanda, stock, plantilla y caja</h3>
+          <p>Cuánto vas a vender por local, artículo o canal, cuánto stock y personal necesitas, y cuánta caja tendrás. Siempre con su margen de error.</p>
+          <span class="pp-card-more mono">VER SERVICIOS →</span>
+        </a>
+        <a class="panel pp-card" href="/data/servicios#ubicacion">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="pp-card-meta mono">UBICACIÓN</span>
+          <h3>Dónde abrir el siguiente local</h3>
+          <p>Puntuamos locales candidatos o una ciudad entera con población, renta, competencia y accesibilidad, y estimamos cuánto venderías allí.</p>
+          <span class="pp-card-more mono">VER SERVICIOS →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="datos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">TUS DATOS</div>
+        <h2>Tus datos y tu modelo son tuyos</h2>
+        <p>Una empresa no debería firmar con quien la quiere atar. Por eso lo dejamos por escrito.</p>
+      </div>
+      <div class="connect reveal">
+        <div class="connect-row">
+          <div class="who"><span class="tag">Propiedad</span>Datos y modelo</div>
+          <div class="arrow">→</div>
+          <div class="what">Son del cliente. Si un día dejas de trabajar con nosotros, el modelo se queda instalado en tu empresa.</div>
+        </div>
+        <div class="connect-row">
+          <div class="who"><span class="tag">Protección de datos</span>RGPD</div>
+          <div class="arrow">→</div>
+          <div class="what">Contrato de encargado del tratamiento, datos personales reducidos al mínimo o seudonimizados, y alojamiento en la Unión Europea.</div>
+        </div>
+        <div class="connect-row">
+          <div class="who"><span class="tag">Punto de partida</span>Lo que ya tienes</div>
+          <div class="arrow">→</div>
+          <div class="what">Trabajamos con exportaciones de tu TPV, tu ERP o tu banco. No hace falta cambiar de programa ni comprar nada.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-final" id="cta">
+    <div class="wrap">
+      <div class="panel cta-panel reveal">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <div>
+          <div class="fig" style="margin-bottom:12px;">SIGUIENTE PASO</div>
+          <h2>Tus ventas ya tienen la primera respuesta.</h2>
+          <p>Reserva una llamada y te decimos qué se puede prever con los datos que ya tienes, y si merece la pena hacerlo.</p>
+        </div>
+        <a class="btn btn-primary" href={BOOKING_URL} style="padding:14px 26px; font-size:14px;" data-umami-event="data_cta_llamada">Reservar llamada →</a>
+      </div>
+    </div>
+  </section>
+</DataFrame>

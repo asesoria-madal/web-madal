@@ -1,0 +1,169 @@
+---
+// Precios de Madal Data (2026-12-07). Ver DataFrame.astro.
+// Salen del apartado 4 del plan de negocio (MADAL-DATA-Plan-de-negocio-v2.docx):
+// si cambian allí, cambiarlos aquí. Todos sin IVA.
+import DataFrame from './DataFrame.astro';
+
+const BOOKING_URL = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+const PRUEBA_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-%20Prueba%20con%20mis%20datos';
+---
+
+<DataFrame current="precios">
+  <header class="hero page-hero" id="top">
+    <div class="wrap">
+      <div class="fig">PRECIOS</div>
+      <h1>Precio cerrado por proyecto, <em>a la vista</em></h1>
+      <p class="dek">No cobramos por horas. Pagas un proyecto con un resultado concreto y, después, una cuota pequeña para que el modelo siga funcionando. Antes de todo eso, la prueba con tus datos es gratis.</p>
+      <p class="under mono">PRECIOS SIN IVA · 50 % AL FIRMAR Y 50 % A LA ENTREGA</p>
+    </div>
+  </header>
+
+  <section id="proyectos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">PREVISIÓN</div>
+        <h2>Del diagnóstico al modelo funcionando</h2>
+        <p>El diagnóstico va primero y se descuenta del despliegue si lo contratas. Así nunca pagas un proyecto grande sin saber antes si tus datos dan para él.</p>
+      </div>
+      <div class="plans reveal">
+        <div class="plan panel">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="tag mono">01 · Punto de partida</span>
+          <h3>Diagnóstico de datos</h3>
+          <p class="scope mono">PAGO ÚNICO</p>
+          <p class="plan-outcome"><strong>Resultado:</strong> sabes qué datos tienes, cuánto valen y qué se puede prever con ellos, con una propuesta de precio cerrado.</p>
+          <ul>
+            <li>Inventario y calidad de tus datos</li>
+            <li>Una primera previsión de referencia</li>
+            <li>Propuesta de despliegue con precio cerrado</li>
+            <li>Se descuenta del despliegue si lo contratas</li>
+          </ul>
+          <div class="price"><strong>490 €</strong>pago único</div>
+          <a class="btn btn-ghost" href={BOOKING_URL} data-umami-event="data_precios_diagnostico">Empezar aquí</a>
+        </div>
+
+        <div class="plan panel featured">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="tag mono">02 · Un modelo</span>
+          <h3>Despliegue Esencial</h3>
+          <p class="scope mono">PROYECTO</p>
+          <p class="plan-outcome"><strong>Resultado:</strong> un modelo (por ejemplo, de ventas o de demanda) funcionando dentro de tu empresa y actualizándose solo.</p>
+          <ul>
+            <li>1 modelo conectado a tus sistemas</li>
+            <li>Panel de control para seguirlo</li>
+            <li>Formación a tu equipo</li>
+            <li>1 mes de ajuste después de la entrega</li>
+            <li>3 meses de mantenimiento Básico incluidos</li>
+          </ul>
+          <div class="price"><strong>4.900 €</strong>pago único</div>
+          <a class="btn btn-primary" href={BOOKING_URL} data-umami-event="data_precios_esencial">Reservar llamada</a>
+        </div>
+
+        <div class="plan panel premium">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="tag mono">03 · Hasta tres modelos</span>
+          <h3>Despliegue Completo</h3>
+          <p class="scope mono">PROYECTO</p>
+          <p class="plan-outcome"><strong>Resultado:</strong> hasta tres modelos sobre la misma base, por ejemplo ventas, stock y plantilla, o ventas y tesorería.</p>
+          <ul>
+            <li>Hasta 3 modelos conectados entre sí</li>
+            <li>Panel de control común</li>
+            <li>Formación y 1 mes de ajuste</li>
+            <li>3 meses de mantenimiento Básico incluidos</li>
+          </ul>
+          <div class="price"><strong>8.900 €</strong>pago único</div>
+          <a class="btn btn-primary" href={BOOKING_URL} data-umami-event="data_precios_completo">Reservar llamada</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="otros-proyectos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">UBICACIÓN Y AMPLIACIONES</div>
+        <h2>Proyectos sueltos</h2>
+        <p>Los estudios de ubicación no necesitan acceso a tus sistemas: se hacen con datos públicos y los datos de tus locales.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <table class="dt-precios">
+          <thead><tr><th>Proyecto</th><th>Qué incluye</th><th>Precio</th></tr></thead>
+          <tbody>
+            <tr><td>Estudio de ubicación</td><td>Hasta 3 locales candidatos puntuados, con informe y mapa.</td><td class="pr">1.490 €</td></tr>
+            <tr><td>Mapa de expansión</td><td>Una ciudad o provincia entera, las 10 mejores zonas y la previsión de ventas en cada una.</td><td class="pr">3.900 €</td></tr>
+            <tr><td>Modelo adicional</td><td>Un modelo nuevo para quien ya tiene un despliegue, sobre la base de datos que ya existe.</td><td class="pr">2.900 €</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="mantenimiento">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">MANTENIMIENTO</div>
+        <h2>Que el modelo siga acertando</h2>
+        <p>Los datos cambian y un modelo que nadie vigila se va estropeando. El Básico va incluido con el despliegue: los 3 primeros meses son gratis y después sigue salvo que lo des de baja. Sin permanencia, con un mes de aviso.</p>
+      </div>
+      <div class="plans reveal">
+        <div class="plan panel featured">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="tag mono">Por defecto</span>
+          <h3>Básico</h3>
+          <p class="scope mono">MENSUAL · SIN PERMANENCIA</p>
+          <ul>
+            <li>Alojamos y ejecutamos el modelo</li>
+            <li>Reentreno automático</li>
+            <li>Aviso si el error se dispara, y lo arreglamos sin coste extra</li>
+            <li>1 h al mes para dudas y cambios pequeños, respuesta en 48 h</li>
+            <li>Una revisión de rendimiento al año</li>
+            <li>Horas extra a 85 €/h</li>
+          </ul>
+          <div class="price"><strong>59 €/mes</strong>3 primeros meses incluidos</div>
+        </div>
+        <div class="plan panel">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="tag mono">Cada 3 meses</span>
+          <h3>Trimestral</h3>
+          <p class="scope mono">MENSUAL · SIN PERMANENCIA</p>
+          <ul>
+            <li>Todo lo del Básico</li>
+            <li>Revisión cada 3 meses: rendimiento y reajuste del modelo</li>
+            <li>Reunión de 45 minutos con dirección</li>
+            <li>10 % de descuento en proyectos nuevos</li>
+          </ul>
+          <div class="price"><strong>190 €/mes</strong></div>
+        </div>
+        <div class="plan panel">
+          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+          <span class="tag mono">Cada mes</span>
+          <h3>Mensual</h3>
+          <p class="scope mono">MENSUAL · SIN PERMANENCIA</p>
+          <ul>
+            <li>Revisión y reajuste cada mes</li>
+            <li>Hasta 3 h al mes de soporte</li>
+            <li>Respuesta en 24 h</li>
+            <li>15 % de descuento en proyectos nuevos</li>
+          </ul>
+          <div class="price"><strong>390 €/mes</strong></div>
+        </div>
+      </div>
+      <p class="dt-nota reveal">¿Y sin cuota? Puedes darte de baja: el modelo es tuyo y se queda instalado en tu empresa, pero nadie lo vigila. Si después necesitas ayuda, se cobra a 120 €/h con un mínimo de 3 horas y cuando tengamos hueco. Si el modelo lleva tiempo sin mantenerse, antes hay que ponerlo al día (490 €). Por eso el Básico, a 708 € al año, suele salir más barato que una sola llamada sin cuota.</p>
+    </div>
+  </section>
+
+  <section id="fundador">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">PRECIO FUNDADOR</div>
+        <h2>Un 25 % menos para las tres primeras empresas</h2>
+        <p>Estamos empezando. Las tres primeras empresas que contraten un despliegue tienen un 25 % de descuento a cambio de dejarnos contar el resultado como caso de éxito, con los datos que nos autoricéis a publicar.</p>
+      </div>
+      <div class="cta-row reveal">
+        <a class="btn btn-primary" href={PRUEBA_MAILTO} data-umami-event="data_precios_prueba">Empezar con la prueba gratis →</a>
+        <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>
+      </div>
+    </div>
+  </section>
+</DataFrame>
