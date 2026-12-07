@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS, LLAMADA, CORREO } from '../../lib/llamadas';
 // Calculadora de precio de UN servicio (pago único), línea Madal Pricing.
 // Rehecha el 2026-11-27 con el mismo modelo que la de tarifa por hora (decisión de Hugo):
 //   - horas de trabajo directo y horas de gestión de ESTE encargo (reuniones, presupuesto,
@@ -14,7 +15,7 @@
 // Todo en el navegador.
 import PricingFrame from './PricingFrame.astro';
 
-const BOOKING_URL = 'https://calendly.com/asesoriamadal4';
+const BOOKING_URL = LLAMADAS_ACTIVAS ? LLAMADA : CORREO;
 
 const ENCARGO = [
   { n: 'materiales', l: 'Materiales' },
@@ -146,7 +147,7 @@ const ENCARGO = [
       </div>
       <p>Si el trabajo le ahorra o le da mucho dinero al cliente, puedes cobrar más. Lo que no conviene es bajar el precio sin saber qué pierdes. La tabla te lo dice: un descuento pequeño se come el beneficio, y uno grande ya se come tu sueldo. Si quieres revisar tus servicios con tus números reales, la primera llamada es gratuita.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href={BOOKING_URL}>Reservar llamada gratuita →</a>
+        <a class="btn btn-primary" href={BOOKING_URL}>{LLAMADAS_ACTIVAS ? 'Reservar llamada gratuita →' : 'Escríbenos →'}</a>
         <a class="btn btn-ghost" href="/pricing/blog/precio-por-hora-o-por-proyecto">Precio por hora o por proyecto</a>
       </div>
     </div>

@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS, LLAMADA, PAUSA } from '../../lib/llamadas';
 // Portada (rediseño B1, 2026-11-13). Orden: cabecera oscura con titular, botones y precios de
 // entrada → logos de confianza → servicios → cambio de gestoría → cómo empezamos →
 // precios detallados → preguntas frecuentes → formulario de contacto.
@@ -16,7 +17,6 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const h = INICIO[lang];
 
-const LLAMADA = 'https://calendly.com/asesoriamadal4';
 // Bloque de herramientas (2026-11-14), después de los precios.
 const hr = HERRAMIENTAS[lang];
 const herramientas = (['factura', 'cuota', 'impuestos'] as const).map((clave, i) => ({
@@ -58,7 +58,7 @@ const vozLd = {
         <h1>{h.title}</h1>
         <p class="inicio-dek">{h.dek}</p>
         <div class="inicio-ctas">
-          <a class="btn inicio-btn-mint" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="home_hero">{h.ctaLlamada}</a>
+          {LLAMADAS_ACTIVAS && <a class="btn inicio-btn-mint" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="home_hero">{h.ctaLlamada}</a>}
           <a class="btn inicio-btn-ghost" href="#precios">{h.ctaPrecios}</a>
           <a class="btn inicio-btn-ghost" href="#contacto">{h.ctaEscribe}</a>
         </div>
@@ -223,8 +223,8 @@ const vozLd = {
       <div>
         <p class="inicio-eyebrow inicio-eyebrow-menta">{h.contacto.eyebrow}</p>
         <h2 class="inicio-h2 inicio-h2-claro">{h.contacto.title}</h2>
-        <p class="inicio-contacto-desc">{h.contacto.desc}</p>
-        <a class="btn inicio-btn-mint" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="home_contacto">{h.contacto.ctaLlamada}</a>
+        <p class="inicio-contacto-desc">{LLAMADAS_ACTIVAS ? h.contacto.desc : PAUSA[lang].inicioContacto}</p>
+        {LLAMADAS_ACTIVAS && <a class="btn inicio-btn-mint" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="home_contacto">{h.contacto.ctaLlamada}</a>}
       </div>
       <div class="inicio-contacto-form">
         <LeadForm lang={lang} origen="home_contacto" />

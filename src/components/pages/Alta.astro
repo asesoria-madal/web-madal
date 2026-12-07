@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS } from '../../lib/llamadas';
 import { useTranslations, localizedPath } from '../../i18n/utils';
 import type { Locale } from '../../i18n/ui';
 import ContactSwitch from '../ContactSwitch.astro';
@@ -46,9 +47,9 @@ const pasosLd = {
       <div class="copy">
         <h2>{p.timeline}</h2>
       </div>
-      <div class="alta-box-cta">
+      {LLAMADAS_ACTIVAS && <div class="alta-box-cta">
         <a href="https://calendly.com/asesoriamadal4" target="_blank" rel="noopener" class="btn btn-outline">{t.hero.ctaCall}</a>
-      </div>
+      </div>}
       <div>
         <p class="price"><span data-countup>{p.price}</span><br /><small>{p.priceNote}</small></p>
         <div style="margin-top:0.8rem;">

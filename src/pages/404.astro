@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS } from '../lib/llamadas';
 import Layout from '../layouts/Layout.astro';
 
 // Prerenderizada: Vercel la sirve como 404.html estática, sin invocar la
@@ -26,7 +27,7 @@ export const prerender = true;
     <div class="actions" style="display:flex;flex-wrap:wrap;gap:0.9rem;margin-top:1.5rem;">
       <a href="/" class="btn btn-primary btn-stamp">Ir al inicio</a>
       <a href="/blog" class="btn btn-outline btn-stamp">Ver el blog</a>
-      <a href="https://calendly.com/asesoriamadal4" target="_blank" rel="noopener" class="btn btn-outline btn-stamp">Reservar una llamada</a>
+      {LLAMADAS_ACTIVAS && <a href="https://calendly.com/asesoriamadal4" target="_blank" rel="noopener" class="btn btn-outline btn-stamp">Reservar una llamada</a>}
     </div>
     <p class="quote-number">Código: 404 · No encontrado en nuestros libros</p>
   </div>

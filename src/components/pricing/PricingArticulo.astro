@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS, LLAMADA, CORREO } from '../../lib/llamadas';
 // Artículo del blog de Madal Pricing (/pricing/blog/[slug]). Mismo marco oscuro
 // que la landing; cierre con la calculadora y la llamada gratuita, y 2 artículos más.
 import type { CollectionEntry } from 'astro:content';
@@ -10,7 +11,7 @@ interface Props { entry: CollectionEntry<'pricing'>; }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
-const BOOKING_URL = 'https://calendly.com/asesoriamadal4';
+const BOOKING_URL = LLAMADAS_ACTIVAS ? LLAMADA : CORREO;
 const url = new URL(`/pricing/blog/${entry.data.slug}`, Astro.site).toString();
 const otros = (await getPricingPosts()).filter((p) => p.id !== entry.id).slice(0, 2);
 
@@ -60,12 +61,12 @@ const articleLd = {
         <div>
           <div class="fig" style="margin-bottom:12px;">SIGUIENTE PASO</div>
           <h2>Ponle cifras a tu tarifa.</h2>
-          <p>Calcula tu tarifa por hora o el precio de un servicio en dos minutos. Si prefieres revisarlo con tu balance real, la primera llamada es gratis.</p>
+          <p>Calcula tu tarifa por hora o el precio de un servicio en dos minutos. {LLAMADAS_ACTIVAS ? 'Si prefieres revisarlo con tu balance real, la primera llamada es gratis.' : 'Si prefieres revisarlo con tu balance real, escríbenos.'}</p>
         </div>
         <div class="pp-cta-btns">
           <a class="btn btn-primary" href="/pricing/calculadoras/tarifa-por-hora">Tarifa por hora →</a>
           <a class="btn btn-ghost" href="/pricing/calculadoras/precio-servicio">Precio de un servicio</a>
-          <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>
+          <a class="btn btn-ghost" href={BOOKING_URL}>{LLAMADAS_ACTIVAS ? 'Reservar llamada' : 'Escríbenos'}</a>
         </div>
       </div>
 

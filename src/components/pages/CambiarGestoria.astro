@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS, LLAMADA, PAUSA } from '../../lib/llamadas';
 // Página "Cambiar de gestoría" (2026-11-13). Los botones llevan al formulario de traspaso que toca
 // (autónomo o SL) en el idioma de la página. Textos en src/i18n/cambio.ts.
 import { localizedPath } from '../../i18n/utils';
@@ -8,7 +9,6 @@ import { CAMBIO } from '../../i18n/cambio';
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const c = CAMBIO[lang];
-const LLAMADA = 'https://calendly.com/asesoriamadal4';
 const formAutonomo = localizedPath('/formulario-traspaso-autonomo', lang);
 const formSl = localizedPath('/formulario-traspaso-sl', lang);
 // Pasos marcados como HowTo (auditoría SEO, 2026-11-14): los mismos que se ven en la página.
@@ -30,7 +30,7 @@ const pasosLd = {
     <div class="cambio-ctas">
       <a class="btn cambio-btn-mint" href={formAutonomo}>{c.ctaAutonomo}</a>
       <a class="btn cambio-btn-mint" href={formSl}>{c.ctaSl}</a>
-      <a class="btn cambio-btn-ghost" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="cambiar_gestoria">{c.ctaLlamada}</a>
+      {LLAMADAS_ACTIVAS && <a class="btn cambio-btn-ghost" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="cambiar_gestoria">{c.ctaLlamada}</a>}
     </div>
   </div>
 </section>
@@ -81,12 +81,12 @@ const pasosLd = {
   <div class="cambio-final">
     <div>
       <h2 class="cambio-h2 cambio-h2-claro">{c.finalTitle}</h2>
-      <p>{c.finalDesc}</p>
+      <p>{LLAMADAS_ACTIVAS ? c.finalDesc : PAUSA[lang].cambioFinal}</p>
     </div>
     <div class="cambio-ctas">
       <a class="btn cambio-btn-mint" href={formAutonomo}>{c.ctaAutonomo}</a>
       <a class="btn cambio-btn-mint" href={formSl}>{c.ctaSl}</a>
-      <a class="btn cambio-btn-ghost" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="cambiar_gestoria_final">{c.ctaLlamada}</a>
+      {LLAMADAS_ACTIVAS && <a class="btn cambio-btn-ghost" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="cambiar_gestoria_final">{c.ctaLlamada}</a>}
     </div>
   </div>
 </section>

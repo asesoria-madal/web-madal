@@ -1,8 +1,9 @@
 ---
+import { LLAMADAS_ACTIVAS, LLAMADA, CORREO } from '../../lib/llamadas';
 // Parte de la línea Madal Pricing (2026-11-21). Ver PricingFrame.astro.
 import PricingFrame from './PricingFrame.astro';
 
-const BOOKING_URL = 'https://calendly.com/asesoriamadal4';
+const BOOKING_URL = LLAMADAS_ACTIVAS ? LLAMADA : CORREO;
 const MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Pricing';
 ---
 
@@ -129,9 +130,9 @@ const MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Pricing';
         <div>
           <div class="fig" style="margin-bottom:12px;">SIGUIENTE PASO</div>
           <h2>Tu balance ya tiene la primera respuesta.</h2>
-          <p>Reserva una llamada y te decimos, con tus propios números, si estás cobrando lo que deberías.</p>
+          <p>{LLAMADAS_ACTIVAS ? 'Reserva una llamada' : 'Escríbenos'} y te decimos, con tus propios números, si estás cobrando lo que deberías.</p>
         </div>
-        <a class="btn btn-primary" href={BOOKING_URL} style="padding:14px 26px; font-size:14px;">Reservar diagnóstico →</a>
+        <a class="btn btn-primary" href={BOOKING_URL} style="padding:14px 26px; font-size:14px;">{LLAMADAS_ACTIVAS ? 'Reservar diagnóstico →' : 'Escríbenos →'}</a>
       </div>
     </div>
   </section>

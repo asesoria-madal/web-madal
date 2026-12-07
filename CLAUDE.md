@@ -66,6 +66,10 @@ Decisiones de Hugo, ya en producción:
 - **Textos legales** (aviso legal, privacidad, cookies) editados para quitar el simulador: el aviso legal quedó con 5 secciones. Conviene una revisión con criterio jurídico.
 - Planes de prueba (alta y facturación) y la memoria de Claude viven fuera de este repo; si faltan, pedirlos a Hugo.
 
+## Reserva de llamadas en pausa (del 2026-12-07 al 18/12/2026)
+
+Interruptor `LLAMADAS_ACTIVAS` en `src/lib/llamadas.ts` (Edurne: «vamos de culo»). Con false no sale ningún enlace a Calendly salvo el de `/constituir-sl`: se ocultan los botones (home, alta, cambiar de gestoría, herramientas, contacto, servicios, pie, modal de contacto, 404), las frases que ofrecen la llamada se cambian por las de `PAUSA` y los botones de Madal Pricing pasan a «Escríbenos» (mailto). Los 4 artículos de `src/content/pricing/` se editaron a mano (enlace a mailto): al reactivar, restaurarlos desde el commit de la rama `edurne/pausa-llamadas`. Las páginas son estáticas: el cambio necesita publicar la web.
+
 ## Documentación de procesos
 
 Si un cambio en la web afecta a un proceso del negocio (formularios, correos, precios, plazos o pasos), actualiza también `../n8n-workflows/procesos/` y publícalo en Drive. Las instrucciones están en `../n8n-workflows/CLAUDE.md`.

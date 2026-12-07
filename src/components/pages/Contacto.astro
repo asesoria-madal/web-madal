@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS, PAUSA } from '../../lib/llamadas';
 import { LEADS } from '../../i18n/leads';
 import type { Locale } from '../../i18n/ui';
 import { localizedPath } from '../../i18n/utils';
@@ -18,9 +19,9 @@ const c = LEADS[lang].contacto;
   <div class="page view-block lead-layout">
     <div class="lead-card"><LeadForm lang={lang} origen="pagina_contacto" /></div>
     <aside class="lead-aside">
-      <p>{c.aside}</p>
+      <p>{LLAMADAS_ACTIVAS ? c.aside : PAUSA[lang].leadsAside}</p>
       <p><a href="mailto:contacto@asesoriamadal.es">contacto@asesoriamadal.es</a></p>
-      <p><a href="https://calendly.com/asesoriamadal4" target="_blank" rel="noopener">{c.llamada}</a></p>
+      {LLAMADAS_ACTIVAS && <p><a href="https://calendly.com/asesoriamadal4" target="_blank" rel="noopener">{c.llamada}</a></p>}
       <p class="lead-aside-sl"><strong>{c.slPrompt}</strong><br /><a href={localizedPath('/constituir-sl', lang)}>{c.slLink}</a></p>
       <p class="field-hint">{c.ambito}</p>
     </aside>

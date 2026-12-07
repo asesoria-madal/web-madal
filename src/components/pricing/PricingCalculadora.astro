@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS, LLAMADA, CORREO } from '../../lib/llamadas';
 // Calculadora de tarifa por hora para autónomos, línea Madal Pricing.
 // Rehecha el 2026-11-27 (decisión de Hugo): el autónomo construye su precio por piezas en vez de
 // meter un único "gastos" y un neto deseado.
@@ -19,7 +20,7 @@
 // Todo se calcula en el navegador; no se envía nada.
 import PricingFrame from './PricingFrame.astro';
 
-const BOOKING_URL = 'https://calendly.com/asesoriamadal4';
+const BOOKING_URL = LLAMADAS_ACTIVAS ? LLAMADA : CORREO;
 
 const FIJOS = [
   { n: 'cuota', l: 'Cuota de autónomos', v: 300, h: 'Pon la tuya. <a href="/herramientas/cuota-autonomos">¿No la sabes?</a>' },
@@ -165,7 +166,7 @@ const FIJOS = [
       <p>Por debajo del mínimo trabajas a pérdida. Por encima, el precio depende de lo que vale tu trabajo para el cliente. Con esta tarifa ya puedes ponerle precio a un encargo concreto.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="/pricing/calculadoras/precio-servicio">Ponle precio a un servicio →</a>
-        <a class="btn btn-ghost" href={BOOKING_URL}>Revisarlo con mi balance (llamada gratis)</a>
+        <a class="btn btn-ghost" href={BOOKING_URL}>{LLAMADAS_ACTIVAS ? 'Revisarlo con mi balance (llamada gratis)' : 'Escríbenos'}</a>
       </div>
     </div>
   </section>

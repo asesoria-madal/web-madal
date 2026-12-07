@@ -50,4 +50,4 @@ Tu precio queda por encima del suelo, dentro del rango y ajustado por lo que apo
 
 Presupuestas más rápido, dices el precio sin disculparte y recuperas el tiempo que se iba en dudar, que es el que necesitas para el trabajo por el que te contratan.
 
-Si quieres ver qué margen te deja cada servicio antes de fijar precios, mira [la diferencia entre margen bruto y margen neto](/blog/margen-bruto-vs-margen-neto). Y si prefieres revisar tus números con alguien, la primera llamada es gratuita: [reserva aquí](https://calendly.com/asesoriamadal4).
+Si quieres ver qué margen te deja cada servicio antes de fijar precios, mira [la diferencia entre margen bruto y margen neto](/blog/margen-bruto-vs-margen-neto). Y si prefieres revisar tus números con alguien, [escríbenos](mailto:contacto@asesoriamadal.es).

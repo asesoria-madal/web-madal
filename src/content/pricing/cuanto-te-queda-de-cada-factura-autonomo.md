@@ -46,4 +46,4 @@ Como el IVA no es tuyo y el IRPF sale de tu beneficio, conviene apartar ese dine
 
 ## Mira lo que te queda por hora
 
-Cuando te preguntes si cobras lo suficiente, no mires lo que entra. Mira lo que te queda por cada hora que trabajas. Si esa cifra no te convence, el precio es una de las primeras cosas que puedes mover. Y si quieres que lo revisemos con tu balance real, la [primera llamada es gratuita](https://calendly.com/asesoriamadal4).
+Cuando te preguntes si cobras lo suficiente, no mires lo que entra. Mira lo que te queda por cada hora que trabajas. Si esa cifra no te convence, el precio es una de las primeras cosas que puedes mover. Y si quieres que lo revisemos con tu balance real, [escríbenos](mailto:contacto@asesoriamadal.es).

@@ -1,4 +1,5 @@
 ---
+import { LLAMADAS_ACTIVAS, LLAMADA } from '../../lib/llamadas';
 // Marco común de las herramientas (2026-11-14): cabecera oscura, la calculadora (slot), aviso de
 // cálculo orientativo, llamada a contactar y preguntas frecuentes (también como datos estructurados).
 import { localizedPath } from '../../i18n/utils';
@@ -8,7 +9,6 @@ import { HERRAMIENTAS } from '../../i18n/herramientas';
 interface Props { lang: Locale; title: string; dek: string; info?: { q: string; a: string }[]; infoTitle?: string; herramienta: string }
 const { lang, title, dek, info = [], infoTitle, herramienta } = Astro.props;
 const h = HERRAMIENTAS[lang];
-const LLAMADA = 'https://calendly.com/asesoriamadal4';
 const faqLd = info.length ? {
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: info.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
@@ -36,7 +36,7 @@ const faqLd = info.length ? {
     </div>
     <div class="hr-cta-botones">
       <a class="btn hr-btn-mint" href={localizedPath('/contacto', lang)} data-umami-event="herramienta_cta" data-umami-event-herramienta={herramienta}>{h.comun.ctaBtn}</a>
-      <a class="btn hr-btn-ghost" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen={`herramienta_${herramienta}`}>{h.comun.ctaLlamada}</a>
+      {LLAMADAS_ACTIVAS && <a class="btn hr-btn-ghost" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen={`herramienta_${herramienta}`}>{h.comun.ctaLlamada}</a>}
     </div>
   </div>
 </section>
