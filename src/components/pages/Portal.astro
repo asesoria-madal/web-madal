@@ -22,6 +22,8 @@ import { guiaAreaClientes, guiaApoderamientoAeat, guiaApoderamientoSs, guiaExpor
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const t = useTranslations(lang).portal;
+// Planes del alta: los de la web (precios), distintos para autónomo y SL (Edurne, 2026-12-09).
+const preciosPlanes = useTranslations(lang).precios;
 
 const localeTag: Record<Locale, string> = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB' };
 const locale = localeTag[lang];
@@ -189,11 +191,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               <label>{t.admin.alta.plan}
                 <select id="alta-plan">
                   <option value="">{t.admin.alta.planSinDefinir}</option>
-                  <option value="debut">Debut</option>
-                  <option value="esencial">Esencial</option>
-                  <option value="crece">Crece</option>
-                  <option value="total">Total</option>
-                  <option value="sl">SL</option>
+                  {preciosPlanes.autonomoTiers.map((p) => <option value={p.key} data-tipo="autonomo">{p.name} ({p.amount})</option>)}
+                  {preciosPlanes.pymeTiers.map((p) => <option value={p.key} data-tipo="sl" hidden disabled>{p.name} ({p.amount})</option>)}
                 </select>
               </label>
               <label>{t.admin.alta.tipo}
@@ -1695,6 +1694,15 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
     function syncAltaTipo() {
       altaTramitamosWrap.hidden = altaTipo.value !== 'autonomo';
+      // Solo los planes del tipo elegido; si el plan marcado no es de ese tipo, se vacía.
+      const altaPlan = document.getElementById('alta-plan') as HTMLSelectElement;
+      for (const o of Array.from(altaPlan.options)) {
+        if (!o.dataset.tipo) continue;
+        const fuera = o.dataset.tipo !== altaTipo.value;
+        o.hidden = fuera;
+        o.disabled = fuera;
+      }
+      if (altaPlan.selectedOptions[0]?.disabled) altaPlan.value = '';
     }
     altaTipo.addEventListener('change', syncAltaTipo);
     syncAltaTipo();

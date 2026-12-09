@@ -21,8 +21,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NIF_PATTERN = /^[0-9A-Za-z][0-9]{7}[A-Za-z0-9]$/;
 // Teléfono: forma laxa (dígitos, espacios, +, paréntesis y guiones), sin validar prefijo.
 const TELEFONO_PATTERN = /^[+0-9 ()-]{6,20}$/;
-// Mismos valores que el desplegable de HubSpot (ver n8n-workflows/hubspot/setup-hubspot.mjs).
-const PLANES = ['debut', 'esencial', 'crece', 'total', 'sl'] as const;
+// Planes de autónomo (debut, esencial, crece, total) y de SL (esencial, equipo, expansion), los de
+// la web. 'sl' queda por compatibilidad con fichas antiguas (SL sin plan concreto).
+const PLANES = ['debut', 'esencial', 'crece', 'total', 'equipo', 'expansion', 'sl'] as const;
 // Idioma del cliente: decide el idioma de los correos automáticos de n8n.
 const IDIOMAS = ['es', 'ca', 'en'] as const;
 
