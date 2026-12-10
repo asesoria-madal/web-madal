@@ -1,7 +1,7 @@
 // Reserva de llamadas (Calendly) en pausa: Edurne, 2026-12-07, «hasta el 18 de diciembre desactiva lo de reservar
 // llamadas [...] vamos de culo». Con LLAMADAS_ACTIVAS = false la web no enseña ningún botón ni enlace de reserva de
-// llamada y las frases que la ofrecen se cambian por las de PAUSA. Se mantiene el botón «llamada de constitución»
-// de /constituir-sl: Edurne quiere seguir ofreciendo la llamada a quien quiere constituir una SL.
+// llamada y las frases que la ofrecen se cambian por las de PAUSA. Desde el 2026-12-10 (Hugo) también se oculta
+// el botón «llamada de constitución» de /constituir-sl, que hasta entonces se había dejado activo.
 // Para reactivar (a partir del 18/12/2026): poner true, y restaurar el enlace a Calendly de los 4 artículos de
 // src/content/pricing/ (el texto original está en el commit de la rama edurne/pausa-llamadas). Volver a poner
 // también la línea «Reservar una llamada» (Calendly) en public/llms.txt y public/agents.md (quitadas el 2026-12-10). Las páginas son
