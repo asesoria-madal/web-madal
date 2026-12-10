@@ -3,7 +3,9 @@
 // Catálogo del apartado 3 del plan de negocio (MADAL-DATA-Plan-de-negocio-v2.docx).
 import DataFrame from './DataFrame.astro';
 
-const BOOKING_URL = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+import { LLAMADAS_ACTIVAS } from '../../lib/llamadas';
+// Reserva de llamadas en pausa (ver src/lib/llamadas.ts): sin llamadas, los botones llevan al correo.
+const BOOKING_URL = LLAMADAS_ACTIVAS ? 'https://meetings-eu1.hubspot.com/asesoria-madal' : 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data';
 
 const prevision = [
   { t: 'Ventas', d: 'Previsión por línea, local o canal a 1, 3 y 12 meses, con su intervalo de confianza.', x: 'Para hacer el presupuesto y fijar objetivos comerciales con un número defendible.', e: 'presupuesto' },
@@ -148,9 +150,9 @@ const otros = [
         <div>
           <div class="fig" style="margin-bottom:12px;">SIGUIENTE PASO</div>
           <h2>¿Qué te gustaría saber antes que nadie?</h2>
-          <p>Cuéntanoslo en una llamada y te decimos si se puede prever con los datos que ya tienes.</p>
+          <p>Cuéntanoslo {LLAMADAS_ACTIVAS ? 'en una llamada' : 'por correo'} y te decimos si se puede prever con los datos que ya tienes.</p>
         </div>
-        <a class="btn btn-primary" href={BOOKING_URL} style="padding:14px 26px; font-size:14px;" data-umami-event="data_servicios_llamada">Reservar llamada →</a>
+        <a class="btn btn-primary" href={BOOKING_URL} style="padding:14px 26px; font-size:14px;" data-umami-event="data_servicios_llamada">{LLAMADAS_ACTIVAS ? 'Reservar llamada →' : 'Escríbenos →'}</a>
       </div>
     </div>
   </section>

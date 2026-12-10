@@ -4,7 +4,9 @@
 // si cambian allí, cambiarlos aquí. Todos sin IVA.
 import DataFrame from './DataFrame.astro';
 
-const BOOKING_URL = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+import { LLAMADAS_ACTIVAS } from '../../lib/llamadas';
+// Reserva de llamadas en pausa (ver src/lib/llamadas.ts): sin llamadas, los botones llevan al correo.
+const BOOKING_URL = LLAMADAS_ACTIVAS ? 'https://meetings-eu1.hubspot.com/asesoria-madal' : 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data';
 const PRUEBA_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-%20Prueba%20con%20mis%20datos';
 ---
 
@@ -56,7 +58,7 @@ const PRUEBA_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-
             <li>3 meses de mantenimiento Básico incluidos</li>
           </ul>
           <div class="price"><strong>4.900 €</strong>pago único</div>
-          <a class="btn btn-primary" href={BOOKING_URL} data-umami-event="data_precios_esencial">Reservar llamada</a>
+          <a class="btn btn-primary" href={BOOKING_URL} data-umami-event="data_precios_esencial">{LLAMADAS_ACTIVAS ? 'Reservar llamada' : 'Escríbenos'}</a>
         </div>
 
         <div class="plan panel premium">
@@ -72,7 +74,7 @@ const PRUEBA_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-
             <li>3 meses de mantenimiento Básico incluidos</li>
           </ul>
           <div class="price"><strong>8.900 €</strong>pago único</div>
-          <a class="btn btn-primary" href={BOOKING_URL} data-umami-event="data_precios_completo">Reservar llamada</a>
+          <a class="btn btn-primary" href={BOOKING_URL} data-umami-event="data_precios_completo">{LLAMADAS_ACTIVAS ? 'Reservar llamada' : 'Escríbenos'}</a>
         </div>
       </div>
     </div>
@@ -162,7 +164,7 @@ const PRUEBA_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-
       </div>
       <div class="cta-row reveal">
         <a class="btn btn-primary" href={PRUEBA_MAILTO} data-umami-event="data_precios_prueba">Empezar con la prueba gratis →</a>
-        <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>
+        <a class="btn btn-ghost" href={BOOKING_URL}>{LLAMADAS_ACTIVAS ? 'Reservar llamada' : 'Escríbenos'}</a>
       </div>
     </div>
   </section>
