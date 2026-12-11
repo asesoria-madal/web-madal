@@ -1870,3 +1870,10 @@ begin
 end $$;
 revoke all on function comentar_factura(bigint, text) from public, anon;
 grant execute on function comentar_factura(bigint, text) to authenticated;
+
+-- 2026-12-11 (Edurne): inicio de nuestro servicio. YA EJECUTADO en Supabase el 2026-12-11.
+-- Desde cuándo llevamos los impuestos del cliente. Una presentación cuyo periodo terminó antes NO es nuestra
+-- (p. ej. con 2027-01-01 no hacemos el 4T 2026, el 202 de 2026, los anuales de 2026, el cierre ni la renta de 2026).
+-- Vacía = todas. La leen «Impuestos trimestrales» (Planificar), «Cierres de sociedades» y «Rentas»; se edita en la hoja de clientes
+-- (columna «Inicio de nuestro servicio»). Distinta de created_at (cuándo se creó la ficha) y de fecha_alta_actividad (alta en Hacienda).
+alter table clientes add column if not exists inicio_servicio date;
