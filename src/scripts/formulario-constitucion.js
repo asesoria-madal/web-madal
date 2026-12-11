@@ -195,12 +195,12 @@ function ssFields(o, prefix){
 }
 let admSig = "";
 function renderAdmSS(){
-  const list = state.socios.map((s,i)=>({s,i})).filter(x=>x.s.esAdmin);
-  const sig = list.map(x=>x.i+":"+socioNombre(x.s,x.i)).join("|");
+  const list = state.socios.map((s,i)=>({s,i})).filter(x=>cotizaAutonomo(x.s));
+  const sig = list.map(x=>x.i+":"+socioNombre(x.s,x.i)+(x.s.esAdmin?"A":"T")).join("|");
   if(sig === admSig) return; admSig = sig;
   $("#adm-ss").innerHTML = list.map(({s,i}) => `
     <div class="sub" data-dyn="socio" data-i="${i}">
-      <h3><span>${esc(socioNombre(s,i))} · ${tr("administrador/a")}</span></h3>
+      <h3><span>${esc(socioNombre(s,i))} · ${s.esAdmin ? tr("administrador/a") : tr("socio/a que trabaja en la sociedad")}</span></h3>
       <div class="grid">${ssFields(s, `ss${i}`)}</div>
     </div>`).join("");
   applySif($("#adm-ss"));
@@ -276,6 +276,16 @@ function checkAdmin(){
     + (pjAdmin ? `<div class="warn" style="margin-top:8px">${tr("Si una sociedad es administradora, no se pueden usar estatutos tipo (el trámite es algo más lento y caro) y tendrá que designar a una persona física que la represente.")}</div>` : "");
   return !msg && t && n;
 }
+// Mismo cálculo que src/lib/iban.ts (este script no usa módulos): formato y módulo 97.
+function ibanValido(v){
+  const s = String(v||"").replace(/\s+/g,"").toUpperCase();
+  if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s) || (s.startsWith("ES") && s.length !== 24)) return false;
+  let m = 0;
+  for(const ch of s.slice(4) + s.slice(0,4)){ const v2 = /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch; for(const d of v2) m = (m*10 + Number(d)) % 97; }
+  return m === 1;
+}
+// Quien cotiza como autónomo en la sociedad: administradores y socios que trabajan en ella (Edurne, 2026-12-11).
+const cotizaAutonomo = s => s.esAdmin || s.trabaja === "Sí";
 const vacio = v => Array.isArray(v) ? v.length===0 : !String(v ?? "").trim();
 const visibleEl = el => !el.closest(".hidden");
 const labelOf = fl => ($("label.l", fl)?.textContent || "").replace("*","").trim();
@@ -291,7 +301,7 @@ function faltan(){
       if(!visibleEl(fl) || !$("label.l", fl)?.textContent.includes("*")) return;
       const inpEl = $("[data-k]", fl); if(!inpEl) return;
       const k = inpEl.dataset.k, v = o[k];
-      const bad = vacio(v) || (["dinero","bienes_valor"].includes(k) && !(num(v)>0));
+      const bad = vacio(v) || (["dinero","bienes_valor"].includes(k) && !(num(v)>0)) || (k==="adm_iban" && !ibanValido(v));
       if(bad) add(fl, `${who}: ${labelOf(fl)}`);
     });
   });
@@ -405,7 +415,7 @@ function buildSummary(){
       L.push("== 7. ADMINISTRACIÓN ==");
       line("Forma", state.f.adm_tipo);
       const ss = a => [["Ya es autónomo",a.adm_reta],["Nº afiliación SS",a.adm_naf_tiene==="Sí"?a.adm_naf:(a.adm_naf_tiene?"Lo pide Asesoría Madal":"")],...(a.adm_naf_tiene==="No, que lo pida Asesoría Madal"?[["Padre",a.adm_padre],["Madre",a.adm_madre],["País de nacimiento",a.adm_pais_nac],["Provincia de nacimiento",a.adm_prov_nac]]:[]),["IBAN cuotas autónomo",a.adm_reta?a.adm_iban:""],["Mandato de domiciliación",a.adm_reta==="No"?"Pendiente de firmar":""]];
-      state.socios.forEach((s,i)=>{ if(!s.esAdmin) return; L.push(` Administrador/a (socio): ${socioNombre(s,i)}`); ss(s).forEach(([k,v])=>line(k,v)); });
+      state.socios.forEach((s,i)=>{ if(!cotizaAutonomo(s)) return; L.push(` ${s.esAdmin ? "Administrador/a (socio)" : "Socio/a que trabaja en la sociedad"}: ${socioNombre(s,i)}`); ss(s).forEach(([k,v])=>line(k,v)); });
       state.adminsNuevos.forEach((a,i)=>{
         L.push(` Administrador/a no socio ${i+1}:`);
         [["Nombre",[a.nombre,a.apellidos].filter(Boolean).join(" ")],["DNI/NIE",a.dni],["Nacionalidad",a.nacionalidad],["Fecha nacimiento",a.fnac],["Estado civil",a.civil],["Domicilio",a.domicilio],["Email",a.email],["Teléfono",a.tel],...ss(a)].forEach(([k,v])=>line(k,v));

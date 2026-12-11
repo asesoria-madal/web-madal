@@ -74,6 +74,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!['Sí', 'No'].includes(f.iban_imp_misma) || !ibanValido(ibanImpuestos)) return json({ error: 'Datos no válidos', field: 'iban_impuestos' }, 400);
   if (!FECHA_PATTERN.test(inicio)) return json({ error: 'Datos no válidos', field: 'act_inicio' }, 400);
   if (!actividad) return json({ error: 'Datos no válidos', field: 'act_desc' }, 400);
+  if (!['Sí', 'No'].includes(f.sera_cliente)) return json({ error: 'Datos no válidos', field: 'sera_cliente' }, 400); // obligatorio desde el 2026-12-11
   if (!f.rgpd) return json({ error: 'Datos no válidos', field: 'rgpd' }, 400);
   if (!resumen) return json({ error: 'Datos no válidos', field: 'resumen' }, 400);
 
