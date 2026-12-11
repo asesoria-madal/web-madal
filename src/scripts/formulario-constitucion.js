@@ -347,6 +347,8 @@ function refresh(){
   renderAdmSocios();
   renderAdmSS();
   applyIf();
+  // Aviso de CIRCE: solo aparece cuando empiezan a escribir la notaría, para no cargar de texto.
+  $("#not-pref-nota").classList.toggle("hidden", !(state.f.not_pref || "").trim());
   const st = sectionStatus(); renderCertQuien(); marcar();
   const keys = Object.keys(NOMBRES);
   const done = keys.filter(k=>st[k]).length;
