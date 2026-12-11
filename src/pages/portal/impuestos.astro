@@ -1,0 +1,251 @@
+---
+// Panel de impuestos (2026-12-11, Edurne). Solo para administradores del portal (portal_admins).
+// Lee la base de Notion «Impuestos» (una fila por cliente, columnas por modelo) a través del workflow de n8n
+// «Panel de impuestos» (webhook panel-impuestos, con la sesión de Supabase). Solo lee: lo que se cambia, se cambia en Notion.
+// Indicadores elegidos (de la campaña elegida, por defecto la más reciente):
+//   - clientes por estado (Pendiente → Se puede preparar → Contabilidad revisada → Preparado → Borradores enviados, y NA);
+//   - modelos presentados sobre los que hay que presentar;
+//   - pendientes de respuesta del cliente (Borrador enviado) y aceptados sin presentar;
+//   - importes: a ingresar (de ellos, domiciliado) y a devolver o compensar;
+//   - facturas confirmadas por el cliente;
+//   - plazos: modelos vencidos sin presentar y los que vencen en 7 días o menos.
+// Solo en castellano: es una pantalla interna.
+import Layout from '../../layouts/Layout.astro';
+export const prerender = true;
+---
+
+<Layout noindex lang="es" path="/portal/impuestos" active="none" title="Panel de impuestos · Asesoría Madal" description="Estado de los impuestos de los clientes (interno)." showCtaFinal={false} hideWhatsapp>
+  <div class="pi">
+    <div id="pi-cargando"><p>Cargando…</p></div>
+    <div id="pi-sin-sesion" hidden><p>Entra primero en el <a href="/portal" data-astro-reload>área de clientes</a> con tu cuenta de administrador y vuelve aquí.</p></div>
+    <div id="pi-no-admin" hidden><p>Esta pantalla es solo para el equipo de Asesoría Madal.</p></div>
+    <div id="pi-error" hidden><p class="pi-mal" id="pi-error-texto"></p></div>
+
+    <div id="pi-app" hidden>
+      <div class="pi-cabecera">
+        <div>
+          <h1>Panel de impuestos</h1>
+          <p class="pi-sub" id="pi-sub"></p>
+        </div>
+        <div class="pi-controles">
+          <label>Campaña<select id="pi-campana"></select></label>
+          <button type="button" id="pi-recargar" class="pi-btn-sec">Actualizar</button>
+          <a class="pi-btn-sec" href="https://www.notion.so/432d087edfc981bdbe14ca1cff2f5c7c" target="_blank" rel="noopener">Abrir en Notion</a>
+        </div>
+      </div>
+
+      <section class="pi-kpis" id="pi-kpis" aria-label="Indicadores"></section>
+
+      <section class="pi-bloque">
+        <h2>Clientes por estado</h2>
+        <div class="pi-barra" id="pi-barra-estados" role="img"></div>
+        <ul class="pi-leyenda" id="pi-leyenda-estados"></ul>
+      </section>
+
+      <section class="pi-bloque">
+        <h2>Por modelo</h2>
+        <div class="pi-scroll"><table class="pi-tabla" id="pi-tabla-modelos"></table></div>
+      </section>
+
+      <section class="pi-bloque" id="pi-plazos-bloque">
+        <h2>Plazos</h2>
+        <div id="pi-plazos"></div>
+      </section>
+
+      <section class="pi-bloque">
+        <div class="pi-titulo-fila">
+          <h2>Clientes</h2>
+          <div class="pi-controles">
+            <label>Modelo<select id="pi-f-modelo"><option value="">Todos</option></select></label>
+            <label>Estado<select id="pi-f-estado"><option value="">Todos</option></select></label>
+          </div>
+        </div>
+        <div class="pi-scroll"><table class="pi-tabla pi-clientes" id="pi-tabla-clientes"></table></div>
+        <p class="pi-sub">Importes en euros: en negativo, a devolver o a compensar. Pulsa el nombre para abrir su fila en Notion.</p>
+      </section>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .pi { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .pi h1 { font-family: var(--font-display); font-size: 1.9rem; margin: 0; color: var(--ink); }
+  .pi h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 0 0 0.6rem; color: var(--ink); }
+  .pi-sub { color: var(--ink-soft); font-size: 0.9rem; margin: 0.3rem 0 0; }
+  .pi-mal { color: #c0392b; }
+  .pi-cabecera, .pi-titulo-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+  .pi-controles { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
+  .pi label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+  .pi select { font: inherit; font-size: 0.92rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); min-height: 38px; }
+  .pi-btn-sec { font: inherit; font-weight: 600; font-size: 0.9rem; padding: 0.45rem 0.9rem; border-radius: 10px; min-height: 38px; cursor: pointer; background: transparent; color: var(--accent); border: 1px solid var(--accent); text-decoration: none; display: inline-flex; align-items: center; }
+  .pi-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem; margin: 1.4rem 0; }
+  .pi-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; background: var(--paper); }
+  .pi-kpi-valor { font-family: var(--font-display); font-size: 1.8rem; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pi-kpi-nombre { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-top: 0.2rem; }
+  .pi-kpi-detalle { font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.15rem; }
+  .pi-kpi.alerta { border-color: #c0392b; }
+  .pi-kpi.alerta .pi-kpi-valor { color: #c0392b; }
+  .pi-progreso { height: 6px; border-radius: 999px; background: var(--line); margin-top: 0.5rem; overflow: hidden; }
+  .pi-progreso span { display: block; height: 100%; background: var(--accent); }
+  .pi-bloque { margin-top: 1.8rem; }
+  .pi-barra { display: flex; height: 26px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+  .pi-barra span { display: block; height: 100%; min-width: 2px; }
+  .pi-leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; padding: 0; margin: 0.6rem 0 0; font-size: 0.86rem; color: var(--ink); }
+  .pi-leyenda i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -1px; }
+  .pi-scroll { overflow-x: auto; }
+  .pi-tabla { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+  .pi-tabla th, .pi-tabla td { border-bottom: 1px solid var(--line); padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; white-space: nowrap; }
+  .pi-tabla th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-soft); }
+  .pi-tabla td.num, .pi-tabla th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pi-clientes td.notas { white-space: normal; min-width: 180px; max-width: 320px; color: var(--ink-soft); }
+  .pi-clientes a { color: var(--accent); font-weight: 600; }
+  .pi-chip { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 0.08rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--c, #888) 18%, transparent); color: var(--ink); border: 1px solid color-mix(in srgb, var(--c, #888) 45%, transparent); }
+  .pi-celda { display: flex; flex-direction: column; gap: 0.1rem; }
+  .pi-celda small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .pi-etq { display: inline-block; font-size: 0.72rem; padding: 0.05rem 0.4rem; border-radius: 6px; background: var(--line); margin: 0 0.2rem 0.2rem 0; }
+  .pi-plazo { margin: 0.2rem 0; font-size: 0.9rem; }
+  .pi-plazo strong { font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  import { getSupabaseBrowser } from '../../lib/supabaseClient';
+
+  type Modelo = { estado: string; importe: number | null; pago: string; notas: string };
+  type Cliente = { nombre: string; nif: string; tipo: string; plan: string; campana: string; periodo: string; estado: string; limite: string; confirmadas: string;
+    borradores: string; facturas: number | null; etiquetas: string[]; notas: string; url: string; modelos: Record<string, Modelo> };
+
+  const URL_PANEL = 'https://n8n.asesoriamadal.es/webhook/panel-impuestos';
+  const MODS = ['303', '130', '131', '111', '115', '123', '349', '202'];
+  // Mismos estados y orden que la base de Notion
+  const ESTADOS = ['Pendiente', 'Se puede preparar', 'Contabilidad revisada', 'Preparado', 'Borradores enviados', 'NA'];
+  const ESTADOS_MODELO = ['Pendiente', 'Borrador enviado', 'Aceptado', 'Presentado', 'NA'];
+  const COLOR: Record<string, string> = {
+    'Pendiente': '#b0a89c', 'Se puede preparar': '#c27c0e', 'Contabilidad revisada': '#2f6fb0', 'Preparado': '#7b4fb8', 'Borradores enviados': '#1f5c58', 'NA': '#d8d2c8',
+    'Borrador enviado': '#2f6fb0', 'Aceptado': '#7b4fb8', 'Presentado': '#2e8540',
+  };
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const dmy = (iso: string) => (iso ? iso.slice(0, 10).split('-').reverse().join('-') : '');
+  const eur = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  const dias = (iso: string) => Math.round((Date.parse(iso.slice(0, 10)) - Date.parse(hoy())) / 86400000);
+  const chip = (t: string) => `<span class="pi-chip" style="--c:${COLOR[t] || '#888'}">${esc(t || 'Sin estado')}</span>`;
+  // «enero 2027» → 202701, para ordenar campañas
+  const orden = (c: string) => { const m = c.match(/^(\S+) (\d{4})$/); return m ? Number(m[2]) * 100 + MESES.indexOf(m[1]) : 0; };
+
+  const supabase = getSupabaseBrowser();
+  let todos: Cliente[] = [];
+
+  // Modelos que cuentan: los que tiene que presentar (con estado y no NA), de clientes que no están en NA
+  const modelosDe = (c: Cliente) => (c.estado === 'NA' ? [] : Object.entries(c.modelos).filter(([, m]) => m.estado && m.estado !== 'NA'));
+
+  function kpi(valor: string, nombre: string, detalle = '', alerta = false, progreso: number | null = null) {
+    return `<div class="pi-kpi${alerta ? ' alerta' : ''}"><div class="pi-kpi-valor">${valor}</div><div class="pi-kpi-nombre">${esc(nombre)}</div>`
+      + (detalle ? `<div class="pi-kpi-detalle">${esc(detalle)}</div>` : '')
+      + (progreso !== null ? `<div class="pi-progreso"><span style="width:${Math.round(progreso * 100)}%"></span></div>` : '') + '</div>';
+  }
+
+  function pintar() {
+    const campana = ($('pi-campana') as HTMLSelectElement).value;
+    const cs = todos.filter((c) => c.campana === campana);
+    const enCampana = cs.filter((c) => c.estado !== 'NA');
+    const mods = cs.flatMap((c) => modelosDe(c).map(([m, d]) => ({ c, m, d })));
+    const presentados = mods.filter((x) => x.d.estado === 'Presentado').length;
+    const esperando = mods.filter((x) => x.d.estado === 'Borrador enviado');
+    const aceptados = mods.filter((x) => x.d.estado === 'Aceptado');
+    const conImporte = mods.filter((x) => typeof x.d.importe === 'number');
+    const aIngresar = conImporte.filter((x) => (x.d.importe as number) > 0);
+    const totalIngresar = aIngresar.reduce((s, x) => s + (x.d.importe as number), 0);
+    const domiciliado = aIngresar.filter((x) => x.d.pago === 'Domiciliado').reduce((s, x) => s + (x.d.importe as number), 0);
+    const totalDevolver = conImporte.filter((x) => (x.d.importe as number) < 0).reduce((s, x) => s - (x.d.importe as number), 0);
+    const confirmadas = enCampana.filter((c) => c.confirmadas).length;
+    const abiertos = mods.filter((x) => x.d.estado !== 'Presentado' && x.c.limite);
+    const vencidos = abiertos.filter((x) => dias(x.c.limite) < 0);
+    const pronto = abiertos.filter((x) => dias(x.c.limite) >= 0 && dias(x.c.limite) <= 7);
+
+    $('pi-sub').textContent = `Campaña de ${campana || '—'}: ${enCampana.length} clientes y ${mods.length} modelos que presentar. Datos de Notion a las ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.`;
+    $('pi-kpis').innerHTML = [
+      kpi(`${presentados}/${mods.length}`, 'Modelos presentados', mods.length ? Math.round((presentados / mods.length) * 100) + ' % de la campaña' : 'Sin modelos en esta campaña', false, mods.length ? presentados / mods.length : 0),
+      kpi(String(vencidos.length), 'Vencidos sin presentar', vencidos.length ? 'Revisa la sección Plazos' : 'Nada vencido', vencidos.length > 0),
+      kpi(String(pronto.length), 'Vencen en 7 días o menos', 'Sin presentar todavía', false),
+      kpi(`${confirmadas}/${enCampana.length}`, 'Facturas confirmadas', 'Clientes que han pulsado «Ya están todas»', false, enCampana.length ? confirmadas / enCampana.length : 0),
+      kpi(String(esperando.length), 'Esperando respuesta', 'Borradores enviados sin contestar'),
+      kpi(String(aceptados.length), 'Aceptados sin presentar', 'Listos para presentar'),
+      kpi(eur(totalIngresar), 'A ingresar', domiciliado ? eur(domiciliado) + ' domiciliado' : 'Nada domiciliado'),
+      kpi(eur(totalDevolver), 'A devolver o compensar', ''),
+    ].join('');
+
+    // Clientes por estado
+    const porEstado = ESTADOS.map((e) => ({ e, n: cs.filter((c) => (c.estado || 'Pendiente') === e).length }));
+    const total = cs.length || 1;
+    $('pi-barra-estados').innerHTML = porEstado.filter((x) => x.n).map((x) => `<span style="width:${(x.n / total) * 100}%;background:${COLOR[x.e]}" title="${esc(x.e)}: ${x.n}"></span>`).join('');
+    $('pi-barra-estados').setAttribute('aria-label', porEstado.map((x) => `${x.e}: ${x.n}`).join(', '));
+    $('pi-leyenda-estados').innerHTML = porEstado.map((x) => `<li><i style="background:${COLOR[x.e]}"></i>${esc(x.e)}: <strong>${x.n}</strong></li>`).join('');
+
+    // Por modelo
+    const usados = MODS.filter((m) => mods.some((x) => x.m === m));
+    $('pi-tabla-modelos').innerHTML = '<thead><tr><th>Modelo</th>' + ESTADOS_MODELO.filter((e) => e !== 'NA').map((e) => `<th class="num">${esc(e)}</th>`).join('') + '<th class="num">Total</th><th class="num">A ingresar</th><th class="num">A devolver o compensar</th></tr></thead><tbody>'
+      + (usados.length ? usados.map((m) => {
+        const xs = mods.filter((x) => x.m === m);
+        const ing = xs.reduce((s, x) => s + Math.max(0, x.d.importe || 0), 0), dev = xs.reduce((s, x) => s + Math.max(0, -(x.d.importe || 0)), 0);
+        return `<tr><td><strong>${m}</strong></td>` + ESTADOS_MODELO.filter((e) => e !== 'NA').map((e) => `<td class="num">${xs.filter((x) => x.d.estado === e).length || ''}</td>`).join('')
+          + `<td class="num">${xs.length}</td><td class="num">${ing ? eur(ing) : ''}</td><td class="num">${dev ? eur(dev) : ''}</td></tr>`;
+      }).join('') : '<tr><td colspan="9">Sin modelos en esta campaña.</td></tr>') + '</tbody>';
+
+    // Plazos
+    const linea = (x: { c: Cliente; m: string; d: Modelo }) => `<p class="pi-plazo"><strong>${dmy(x.c.limite)}</strong> · ${esc(x.c.nombre)} · ${x.m} ${chip(x.d.estado)}</p>`;
+    const proximos = [...new Set(abiertos.filter((x) => dias(x.c.limite) >= 0).map((x) => x.c.limite.slice(0, 10)))].sort().slice(0, 3);
+    $('pi-plazos').innerHTML = (vencidos.length ? '<p class="pi-mal"><strong>Vencidos sin presentar</strong></p>' + vencidos.map(linea).join('') : '')
+      + (pronto.length ? '<p><strong>Vencen en 7 días o menos</strong></p>' + pronto.map(linea).join('') : '')
+      + (!vencidos.length && !pronto.length ? `<p class="pi-sub">Nada vencido ni a punto de vencer.${proximos.length ? ' Próximos vencimientos: ' + proximos.map(dmy).join(', ') + '.' : ''}</p>` : '');
+
+    pintarClientes(cs);
+  }
+
+  function pintarClientes(cs: Cliente[]) {
+    const fm = ($('pi-f-modelo') as HTMLSelectElement).value, fe = ($('pi-f-estado') as HTMLSelectElement).value;
+    const lista = cs.filter((c) => (!fm || (c.modelos[fm] && c.modelos[fm].estado)) && (!fe || (c.estado || 'Pendiente') === fe));
+    const cols = fm ? [fm] : MODS.filter((m) => cs.some((c) => c.modelos[m]));
+    const celda = (d?: Modelo) => (!d ? '' : `<div class="pi-celda">${chip(d.estado)}${typeof d.importe === 'number' ? `<small>${eur(d.importe)}</small>` : ''}${d.pago ? `<small>${esc(d.pago)}</small>` : ''}</div>`);
+    $('pi-tabla-clientes').innerHTML = '<thead><tr><th>Cliente</th><th>Estado</th><th>Límite</th><th>Facturas</th>' + cols.map((m) => `<th>${m}</th>`).join('') + '<th>Etiquetas</th><th>Notas</th></tr></thead><tbody>'
+      + (lista.length ? lista.map((c) => {
+        const notasModelo = cols.map((m) => (c.modelos[m] && c.modelos[m].notas ? `${m}: ${c.modelos[m].notas}` : '')).filter(Boolean);
+        return `<tr><td><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.nombre)}</a><br><small class="pi-sub">${esc(c.nif)} · ${esc(c.tipo || '')}${c.plan ? ' · ' + esc(c.plan) : ''}</small></td>`
+          + `<td>${chip(c.estado || 'Pendiente')}${c.borradores ? `<br><small class="pi-sub">enviados ${dmy(c.borradores)}</small>` : ''}</td>`
+          + `<td>${dmy(c.limite)}</td><td>${c.confirmadas ? 'Confirmadas ' + dmy(c.confirmadas) : 'Sin confirmar'}${typeof c.facturas === 'number' ? `<br><small class="pi-sub">${c.facturas} subidas</small>` : ''}</td>`
+          + cols.map((m) => `<td>${celda(c.modelos[m])}</td>`).join('')
+          + `<td>${c.etiquetas.map((e) => `<span class="pi-etq">${esc(e)}</span>`).join('')}</td><td class="notas">${esc([c.notas, ...notasModelo].filter(Boolean).join(' | '))}</td></tr>`;
+      }).join('') : `<tr><td colspan="${6 + cols.length}">Ningún cliente con ese filtro.</td></tr>`) + '</tbody>';
+  }
+
+  async function cargar() {
+    const { data: { session } } = await supabase!.auth.getSession();
+    const r = await fetch(URL_PANEL, { headers: { Authorization: `Bearer ${session?.access_token}` } });
+    if (!r.ok) throw new Error(r.status === 403 ? 'Tu sesión no es de administrador o ha caducado: vuelve a entrar en el área de clientes.' : 'n8n ha respondido ' + r.status + '.');
+    todos = ((await r.json()).clientes || []) as Cliente[];
+    const campanas = [...new Set(todos.map((c) => c.campana).filter(Boolean))].sort((a, b) => orden(b) - orden(a));
+    const sel = $('pi-campana') as HTMLSelectElement; const antes = sel.value;
+    sel.innerHTML = campanas.length ? campanas.map((c) => `<option>${esc(c)}</option>`).join('') : '<option value="">Sin campañas todavía</option>';
+    if (campanas.includes(antes)) sel.value = antes;
+    pintar();
+  }
+
+  async function iniciar() {
+    if (!supabase) { $('pi-cargando').hidden = true; $('pi-sin-sesion').hidden = false; return; }
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { $('pi-cargando').hidden = true; $('pi-sin-sesion').hidden = false; return; }
+    const { data: admin } = await supabase.from('portal_admins').select('auth_user_id').maybeSingle();
+    if (!admin) { $('pi-cargando').hidden = true; $('pi-no-admin').hidden = false; return; }
+    ($('pi-f-modelo') as HTMLSelectElement).innerHTML += MODS.map((m) => `<option>${m}</option>`).join('');
+    ($('pi-f-estado') as HTMLSelectElement).innerHTML += ESTADOS.map((e) => `<option>${esc(e)}</option>`).join('');
+    $('pi-campana').addEventListener('change', pintar);
+    $('pi-f-modelo').addEventListener('change', pintar);
+    $('pi-f-estado').addEventListener('change', pintar);
+    $('pi-recargar').addEventListener('click', () => { cargar().catch(mostrarError); });
+    try { await cargar(); $('pi-cargando').hidden = true; $('pi-app').hidden = false; } catch (e) { mostrarError(e); }
+  }
+  function mostrarError(e: unknown) { $('pi-cargando').hidden = true; $('pi-error').hidden = false; $('pi-error-texto').textContent = 'No se ha podido cargar el panel: ' + (e instanceof Error ? e.message : String(e)); }
+  void iniciar();
+</script>
