@@ -108,6 +108,16 @@ export const prerender = true;
             </div>
             <p id="rev-cuadre" class="rev-cuadre"></p>
             <div id="rev-fiscal" aria-live="polite"></div>
+            <!-- Edurne, 2026-12-11 (modelo 216): cada proveedor extranjero de un cliente se clasifica una sola vez (tabla
+                 proveedores_extranjeros). Sin clasificar no se puede contabilizar. -->
+            <div id="rev-216" class="rev-216" hidden>
+              <p><strong>Proveedor extranjero:</strong> <span id="t-216"></span></p>
+              <div class="rev-216-fila">
+                <label>¿Qué se le paga?<select id="f-216-tipo"></select></label>
+                <label class="rev-check"><input id="f-216-retiene" type="checkbox"> Hay que retener (modelo 216)</label>
+                <button type="button" id="rev-216-guardar" class="rev-btn-sec">Guardar clasificación</button>
+              </div>
+            </div>
           </fieldset>
 
           <div id="rev-decision" class="rev-decision">
@@ -144,6 +154,21 @@ export const prerender = true;
             <span class="rev-sub">La borra del portal y del área del cliente, y manda su archivo de Drive a la papelera.</span>
           </div>
         </form>
+        <!-- Edurne, 2026-12-11: avisos fiscales al cliente. Borrador en su idioma (src/lib/avisoCliente.ts), editable; lo envía
+             n8n «Aviso fiscal al cliente» con la factura adjunta y copia oculta a contacto@, y queda en avisos_fiscales. -->
+        <section id="rev-correo" class="rev-correo" hidden>
+          <h3>Correo al cliente</h3>
+          <p id="rev-correo-info" class="rev-sub"></p>
+          <label>Aviso<select id="f-correo-tipo"></select></label>
+          <label>Asunto<input id="f-correo-asunto" maxlength="200"></label>
+          <label>Texto<textarea id="f-correo-cuerpo" rows="14"></textarea></label>
+          <div class="rev-botones">
+            <button type="button" id="rev-correo-enviar" class="rev-btn">Enviar correo al cliente</button>
+            <button type="button" id="rev-correo-reset" class="rev-btn-sec">Volver al texto propuesto</button>
+          </div>
+          <p id="rev-correo-msg" class="rev-msg" hidden></p>
+          <div id="rev-correo-enviados" class="rev-sub"></div>
+        </section>
       </section>
     </div>
   </div>
@@ -194,6 +219,14 @@ export const prerender = true;
   .rev-cuadre.ok { color: #1f6b4a; } .rev-cuadre.mal { color: #9a3412; }
   #rev-fiscal ul { margin: 0.5rem 0 0; padding-left: 1.1rem; font-size: 0.88rem; }
   #rev-fiscal li { margin: 0.25rem 0; }
+  .rev-216 { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid #e0b050; border-radius: 8px; background: #fff8e6; font-size: 0.9rem; }
+  .rev-216 p { margin: 0 0 0.5rem; }
+  .rev-216-fila { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+  .rev-correo { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--line, #d8c9b0); border-radius: 10px; display: grid; gap: 0.6rem; }
+  .rev-correo h3 { margin: 0; }
+  .rev-correo label { display: grid; gap: 0.25rem; font-size: 0.9rem; }
+  .rev-correo textarea { font: inherit; width: 100%; box-sizing: border-box; }
+  .rev-correo input { width: 100%; box-sizing: border-box; }
   #rev-fiscal .bloqueo { color: #9a3412; font-weight: 600; }
   #rev-fiscal .aviso { color: #8a5a00; }
   .rev-aviso { padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.88rem; margin-top: 0.6rem; }
@@ -217,6 +250,7 @@ export const prerender = true;
   import { revisarIva } from '../../lib/revisarIva';
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
   import { deducirPlantilla } from '../../lib/plantillaLectura';
+  import { avisosCliente, TIPOS_EXTRANJERO, type AvisoCliente } from '../../lib/avisoCliente';
 
   type Linea = { base: number | null; pct: number | null; cuota: number | null };
   type Datos = {
@@ -229,7 +263,7 @@ export const prerender = true;
     factura_id: number; estado: string; motivos: string[]; datos: Datos; datos_revisados: Datos | null; grupo: string | null; decision: string | null;
     motivo_no: string | null; motivo_detalle: string | null; contabilizado_at: string | null; cegid: Record<string, unknown> | null; error_cegid: string | null; leido_at: string;
     facturas_subidas: { id: number; referencia: string; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null; cliente_id: string; comentario: string | null;
-      clientes: { nombre: string; tipo_persona: string | null; cegid_empresa_codigo: string | null } | null } | null;
+      clientes: { nombre: string; tipo_persona: string | null; cegid_empresa_codigo: string | null; idioma: string | null; modelos: string[] | null; email: string | null } | null } | null;
   };
 
   // Grupos de Cegid para empresas de autónomo (claves leídas de la API el 2026-11-16).
@@ -253,6 +287,13 @@ export const prerender = true;
   let urlDoc: string | null = null;
   // NIF con plantilla de lectura guardada (lectura_plantillas), para saber si se crea o se actualiza.
   const conPlantilla = new Set<string>();
+  // Proveedores extranjeros ya clasificados (cliente|NIF) y avisos fiscales enviados por factura (2026-12-11).
+  type Extranjero = { cliente_id: string; nif: string; tipo: string; retiene: boolean; decidido_at: string; decidido_por: string | null };
+  const extranjeros = new Map<string, Extranjero>();
+  type Enviado = { factura_id: number; tipo: string; asunto: string; enviado_a: string | null; enviado_at: string | null; enviado_por: string | null };
+  let enviados: Enviado[] = [];
+  let propuestos: AvisoCliente[] = [];
+  const esExtranjero = (nif: string) => !!nif && nif !== 'SINNIF' && !/^([\dXYZ]\d{7}[A-Z]|[A-W]\d{7}[0-9A-J])$/.test(nif);
   // Último grupo o cuenta usado con cada NIF, por separado para autónomos (a:) y sociedades (sl:), porque no son lo mismo.
   // De partida, los NIF con grupo fijo: nuestras facturas (Asesoría Madal, NIF de Hugo) van al grupo 14 «Servicios
   // profesionales independientes» en autónomos (Edurne, 2026-12-04) y a la cuenta 623, la equivalente, en sociedades.
@@ -373,8 +414,119 @@ export const prerender = true;
   }
   function pintarFiscal(d: Datos) {
     const r = fiscal(d);
-    const items = [...r.bloqueos.map((t) => `<li class="bloqueo">${esc(t)}</li>`), ...r.avisos.map((t) => `<li class="aviso">${esc(t)}</li>`)];
+    const internos = avisosInternos(d);
+    const items = [...r.bloqueos.map((t) => `<li class="bloqueo">${esc(t)}</li>`), ...r.avisos.map((t) => `<li class="aviso">${esc(t)}</li>`), ...internos.map((t) => `<li class="aviso">${esc(t)}</li>`)];
     $('rev-fiscal').innerHTML = items.length ? '<ul>' + items.join('') + '</ul>' : '';
+    pintar216(d);
+    pintarCorreo(d);
+  }
+
+  // Modelos que la factura pide y el cliente no tiene en la ficha (clientes.modelos). Solo avisa: la ficha se cambia a mano.
+  function avisosInternos(d: Datos): string[] {
+    if (!actual || d.tipo === 'emitida') return [];
+    const out: string[] = [];
+    const mods = (actual.facturas_subidas?.clientes?.modelos || []).map(String);
+    const g = ($('f-grupo') as HTMLSelectElement).value;
+    const alquiler = /^621/.test(g) || g === '12';
+    if (alquiler && d.retencion && d.retencion.cuota && !mods.includes('115')) out.push('Alquiler con retención y el cliente no tiene el 115 en la ficha: añadid el 115 (y el 180 sale solo).');
+    const nif = String(tercero(d).nif || '').toUpperCase();
+    const cl = extranjeros.get(`${actual.facturas_subidas?.cliente_id}|${nif}`);
+    if (cl && cl.retiene && !mods.includes('216')) out.push('Proveedor extranjero clasificado con retención (216) y el cliente no tiene el 216 en la ficha: añadid el 216 (y el 296 sale solo). La retención tiene que ir en la factura o calcularse sobre el pago.');
+    return out;
+  }
+
+  function pintar216(d: Datos) {
+    const caja = $('rev-216');
+    const nif = String(tercero(d).nif || '').toUpperCase().replace(/[\s-]/g, '');
+    if (!actual || d.tipo === 'emitida' || !esExtranjero(nif)) { caja.hidden = true; return; }
+    caja.hidden = false;
+    const cl = extranjeros.get(`${actual.facturas_subidas?.cliente_id}|${nif}`);
+    $('t-216').textContent = cl
+      ? `${tercero(d).nombre || nif} (${nif}) ya está clasificado: ${TIPOS_EXTRANJERO[cl.tipo]?.texto || cl.tipo}, ${cl.retiene ? 'con' : 'sin'} retención (216). Lo decidió ${cl.decidido_por || 'el equipo'} el ${fechaEs(cl.decidido_at)}. Se puede cambiar.`
+      : `${tercero(d).nombre || nif} (${nif}) es la primera vez que aparece en este cliente: clasifícalo antes de contabilizar. Aunque no haya retención, el pago va en el resumen anual 296 si el cliente lo presenta.`;
+    const sel = $('f-216-tipo') as HTMLSelectElement;
+    const caja216 = $('f-216-retiene') as HTMLInputElement;
+    if (sel.dataset.nif !== nif) { delete caja216.dataset.tocado; caja216.checked = false; }
+    const actualTipo = sel.dataset.nif === nif ? sel.value : (cl?.tipo || '');
+    sel.innerHTML = '<option value="">Elige…</option>' + Object.entries(TIPOS_EXTRANJERO).map(([k, v]) => `<option value="${k}">${esc(v.texto)}</option>`).join('');
+    sel.value = actualTipo; sel.dataset.nif = nif;
+    if (cl && !($('f-216-retiene') as HTMLInputElement).dataset.tocado) ($('f-216-retiene') as HTMLInputElement).checked = cl.retiene;
+  }
+
+  async function guardar216() {
+    if (!actual) return;
+    const d = leerFormulario();
+    const nif = String(tercero(d).nif || '').toUpperCase().replace(/[\s-]/g, '');
+    const tipo = ($('f-216-tipo') as HTMLSelectElement).value;
+    if (!tipo) return mensaje('Elige qué se le paga al proveedor extranjero.', false);
+    const fila = { cliente_id: actual.facturas_subidas!.cliente_id, nif, nombre: tercero(d).nombre || null, tipo, retiene: ($('f-216-retiene') as HTMLInputElement).checked, decidido_at: new Date().toISOString(), decidido_por: emailAdmin };
+    const { error } = await supabase!.from('proveedores_extranjeros').upsert(fila, { onConflict: 'cliente_id,nif' });
+    if (error) return mensaje('No se ha podido guardar la clasificación: ' + error.message, false);
+    extranjeros.set(`${fila.cliente_id}|${nif}`, fila as Extranjero);
+    delete ($('f-216-retiene') as HTMLInputElement).dataset.tocado;
+    pintarFiscal(d);
+    mensaje('Clasificación guardada: no se volverá a pedir para este proveedor y este cliente.', true);
+  }
+
+  // Correo al cliente: borradores de src/lib/avisoCliente.ts. Si el equipo ha cambiado el texto, no se pisa al recalcular.
+  function pintarCorreo(d: Datos) {
+    const caja = $('rev-correo');
+    if (!actual) { caja.hidden = true; return; }
+    const cli = actual.facturas_subidas?.clientes;
+    const nif = String(tercero(d).nif || '').toUpperCase().replace(/[\s-]/g, '');
+    propuestos = avisosCliente(d as never, { idioma: cli?.idioma, nombreCliente: (cli?.nombre || '').split(' ')[0], tipoPersona: cli?.tipo_persona, grupo: ($('f-grupo') as HTMLSelectElement).value,
+      modelos: cli?.modelos || [], proveedor: tercero(d).nombre || null, numero: d.numero || null, fecha: d.fecha || null, total: d.total ?? null,
+      clasificado: extranjeros.has(`${actual.facturas_subidas?.cliente_id}|${nif}`) });
+    const yaEnviados = enviados.filter((e) => e.factura_id === actual!.factura_id);
+    $('rev-correo-enviados').innerHTML = yaEnviados.length ? '<strong>Ya enviados de esta factura:</strong> ' + yaEnviados.map((e) => `${esc(e.asunto)} (a ${esc(e.enviado_a || '')}, el ${fechaEs(e.enviado_at)}${e.enviado_por ? ' por ' + esc(e.enviado_por) : ''})`).join('; ') : '';
+    if (!propuestos.length && !yaEnviados.length) { caja.hidden = true; return; }
+    caja.hidden = false;
+    $('rev-correo-info').textContent = propuestos.length
+      ? `Revisa el texto y cámbialo si hace falta. Se envía a ${cli?.email || '(la ficha no tiene correo)'} en ${({ ca: 'catalán', en: 'inglés' } as Record<string, string>)[cli?.idioma || ''] || 'castellano'}, con la factura adjunta y copia oculta a contacto@.`
+      : 'No hay más avisos que enviar para esta factura.';
+    const sel = $('f-correo-tipo') as HTMLSelectElement;
+    const antes = sel.value;
+    sel.innerHTML = propuestos.map((a) => `<option value="${a.tipo}">${esc(a.titulo)}${yaEnviados.some((e) => e.tipo === a.tipo) ? ' (ya enviado)' : ''}</option>`).join('');
+    for (const el of ['f-correo-tipo', 'f-correo-asunto', 'f-correo-cuerpo', 'rev-correo-enviar', 'rev-correo-reset']) ($(el) as HTMLInputElement).disabled = !propuestos.length;
+    if (!propuestos.length) { ($('f-correo-asunto') as HTMLInputElement).value = ''; ($('f-correo-cuerpo') as HTMLTextAreaElement).value = ''; return; }
+    const sigue = propuestos.some((a) => a.tipo === antes);
+    if (sigue) sel.value = antes;
+    const otraFactura = $('f-correo-cuerpo').dataset.factura !== String(actual.factura_id);
+    $('f-correo-cuerpo').dataset.factura = String(actual.factura_id);
+    if (!sigue || otraFactura || !$('f-correo-cuerpo').dataset.editado) rellenarCorreo();
+  }
+  function rellenarCorreo() {
+    const a = propuestos.find((x) => x.tipo === ($('f-correo-tipo') as HTMLSelectElement).value) || propuestos[0];
+    if (!a) return;
+    ($('f-correo-asunto') as HTMLInputElement).value = a.asunto;
+    ($('f-correo-cuerpo') as HTMLTextAreaElement).value = a.cuerpo;
+    delete $('f-correo-cuerpo').dataset.editado;
+  }
+  const URL_AVISO = 'https://n8n.asesoriamadal.es/webhook/aviso-fiscal';
+  async function enviarCorreo() {
+    if (!actual) return;
+    const tipo = ($('f-correo-tipo') as HTMLSelectElement).value;
+    const asunto = ($('f-correo-asunto') as HTMLInputElement).value.trim();
+    const cuerpo = ($('f-correo-cuerpo') as HTMLTextAreaElement).value.trim();
+    const msg = $('rev-correo-msg'); msg.hidden = false;
+    const poner = (t: string, ok: boolean) => { msg.textContent = t; msg.className = 'rev-msg ' + (ok ? 'ok' : 'mal'); };
+    if (!asunto || !cuerpo) return poner('Faltan el asunto o el texto.', false);
+    if (/\u2014/.test(asunto + cuerpo)) return poner('Quita las rayas largas (—): usa dos puntos, coma o punto.', false);
+    const para = actual.facturas_subidas?.clientes?.email || '';
+    if (!para) return poner('La ficha del cliente no tiene correo.', false);
+    if (enviados.some((e) => e.factura_id === actual!.factura_id && e.tipo === tipo) && !confirm('Este aviso ya se envió para esta factura. ¿Enviarlo otra vez?')) return;
+    if (!confirm(`Se va a enviar «${asunto}» a ${para}, con la factura adjunta. ¿Enviar?`)) return;
+    const boton = $('rev-correo-enviar') as HTMLButtonElement; boton.disabled = true; poner('Enviando…', true);
+    try {
+      const { data: { session } } = await supabase!.auth.getSession();
+      const resp = await fetch(URL_AVISO, { method: 'POST', headers: { Authorization: `Bearer ${session?.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ factura_id: actual.facturas_subidas!.id, tipo, asunto, cuerpo }) });
+      const r = await resp.json().catch(() => ({}));
+      if (!resp.ok || !r.ok) throw new Error(r.error || 'El envío ha fallado (' + resp.status + ').');
+      enviados.push({ factura_id: actual.factura_id, tipo, asunto, enviado_a: r.enviado_a, enviado_at: r.enviado_at || new Date().toISOString(), enviado_por: emailAdmin });
+      poner(`Enviado a ${r.enviado_a}.`, true);
+      pintarCorreo(leerFormulario());
+    } catch (e) { poner((e as Error).message, false); }
+    boton.disabled = false;
   }
 
   function comprobarCuadre() {
@@ -567,6 +719,8 @@ export const prerender = true;
     const t = tercero(d0);
     const faltan = [!grupo && (esSociedad(f) ? 'la cuenta' : 'el grupo'), !t.nif && 'el NIF', !d0.numero && 'el número', !d0.fecha && 'la fecha', !d0.lineas?.length && 'la base', (d0.total === null || d0.total === undefined) && 'el total'].filter(Boolean);
     if (faltan.length) return { d: d0, error: 'Para contabilizar falta: ' + faltan.join(', ') + '.' };
+    const nifT = String(t.nif || '').toUpperCase().replace(/[\s-]/g, '');
+    if (d0.tipo !== 'emitida' && esExtranjero(nifT) && !extranjeros.has(`${f.facturas_subidas?.cliente_id}|${nifT}`)) return { d: d0, error: `${t.nombre || nifT} es un proveedor extranjero sin clasificar: elige qué se le paga (modelo 216) y guarda la clasificación antes de contabilizar.` };
     const bloqueos = revisarIva(d0, { tipoPersona: f.facturas_subidas?.clientes?.tipo_persona, grupo: grupo || '' }).bloqueos;
     if (bloqueos.length) return { d: d0, error: 'No se puede contabilizar así: ' + bloqueos.join(' ') + ' Corrígela o márcala como «No contabilizar».' };
     const r = aplicarIntervalo(d0);
@@ -745,11 +899,16 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
 
   async function cargar() {
     const { data, error } = await supabase!.from('facturas_lectura')
-      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, comentario, clientes(nombre, tipo_persona, cegid_empresa_codigo))')
+      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, comentario, clientes(nombre, tipo_persona, cegid_empresa_codigo, idioma, modelos, email))')
       .order('leido_at', { ascending: false }).limit(500);
     if (error) { $('rev-resumen').textContent = 'No se han podido cargar las facturas: ' + error.message; return; }
     filas = (data || []) as unknown as Fila[];
     const { data: pls } = await supabase!.from('lectura_plantillas').select('nif');
+    const { data: ext } = await supabase!.from('proveedores_extranjeros').select('cliente_id, nif, tipo, retiene, decidido_at, decidido_por');
+    extranjeros.clear();
+    for (const x of (ext || []) as Extranjero[]) extranjeros.set(`${x.cliente_id}|${x.nif}`, x);
+    const { data: avs } = await supabase!.from('avisos_fiscales').select('factura_id, tipo, asunto, enviado_a, enviado_at, enviado_por').not('enviado_at', 'is', null).order('enviado_at', { ascending: false }).limit(1000);
+    enviados = (avs || []) as Enviado[];
     conPlantilla.clear();
     for (const p of pls || []) conPlantilla.add(String((p as { nif: string }).nif).toUpperCase());
     for (const f of [...filas].reverse()) { const t = tercero(datosDe(f)); if (f.grupo && t.nif) grupoPorNif.set(claveNif(f, String(t.nif)), f.grupo); }
@@ -781,6 +940,13 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     $('rev-no-contabilizar').addEventListener('click', () => void guardar('no_contabilizar'));
     $('rev-guardar').addEventListener('click', () => void guardar(null));
     $('rev-eliminar').addEventListener('click', () => void eliminar());
+    $('rev-216-guardar').addEventListener('click', () => void guardar216());
+    $('f-216-tipo').addEventListener('change', (e) => { const k = (e.target as HTMLSelectElement).value; if (k && TIPOS_EXTRANJERO[k]) ($('f-216-retiene') as HTMLInputElement).checked = TIPOS_EXTRANJERO[k].retiene; });
+    $('f-216-retiene').addEventListener('change', () => { $('f-216-retiene').dataset.tocado = '1'; });
+    $('f-correo-tipo').addEventListener('change', rellenarCorreo);
+    for (const id of ['f-correo-asunto', 'f-correo-cuerpo']) $(id).addEventListener('input', () => { $('f-correo-cuerpo').dataset.editado = '1'; });
+    $('rev-correo-reset').addEventListener('click', rellenarCorreo);
+    $('rev-correo-enviar').addEventListener('click', () => void enviarCorreo());
     cargarIntervalo();
     for (const id of ['i-desde', 'i-hasta', 'i-accion']) $(id).addEventListener('change', guardarIntervalo);
     $('rev-lote').addEventListener('click', () => void contabilizarLote());

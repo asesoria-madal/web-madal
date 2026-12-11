@@ -124,6 +124,11 @@ No es una ficha de cliente: es solo el registro de qué avisos ya se mandaron pa
 - **Años en «Facturas» (2026-12-04)**: cada archivo va al año de la fecha de la factura (la de `facturas_lectura`, corregida o leída). Sin leer todavía, al año de subida sin pasar del año abierto; los extractos, al año del mes anterior a la subida. Solo se ven los años hasta `portal_config.anio_abierto`; de los posteriores, el cliente solo ve cuántos tiene. El equipo abre el año siguiente con el botón «Abrir AAAA» (modo administrador), a finales de febrero.
 - **Eliminar (2026-12-04)**: el botón «Eliminar factura» de `/portal/revision` llama a n8n `Eliminar factura del portal` (`GET /webhook/eliminar-factura?id=…` con la sesión de un admin). Manda el archivo de Drive a la papelera, lo borra de Storage y borra la fila (`facturas_lectura` va en cascada). No toca Cegid.
 
+### `avisos_fiscales` y `proveedores_extranjeros` (2026-12-11)
+
+- **`avisos_fiscales`**: un correo de aviso fiscal enviado al cliente desde `/portal/revision` (factura, cliente, tipo, asunto y texto enviados, `enviado_a`, `enviado_at`, `enviado_por`). Lo escribe n8n `Aviso fiscal al cliente` (service role) después de enviar; los admins lo leen (RLS). Borradores en `src/lib/avisoCliente.ts`.
+- **`proveedores_extranjeros`**: clasificación de cada proveedor de fuera de España por cliente para el 216 (`cliente_id` + `nif`, `tipo`: servicio, canon, alquiler, interes, bienes u otro; `retiene`). La escriben los admins desde la pantalla de revisión (RLS); sin fila, la factura no se deja contabilizar.
+
 ### `portal_config` (2026-12-04)
 
 Ajustes del portal que cambia el equipo desde el propio portal, como pares `clave` / `valor` (texto). Hoy solo `anio_abierto` (ver «Años en Facturas»). RLS: cualquier usuario con sesión lo lee; solo los admins (`portal_admins`) lo cambian.

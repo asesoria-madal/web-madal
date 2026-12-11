@@ -1877,3 +1877,52 @@ grant execute on function comentar_factura(bigint, text) to authenticated;
 -- Vacía = sin nota. La leen «Impuestos trimestrales» (Planificar), «Cierres de sociedades» y «Rentas»; se edita en la hoja de clientes
 -- (columna «Inicio de nuestro servicio»). Distinta de created_at (cuándo se creó la ficha) y de fecha_alta_actividad (alta en Hacienda).
 alter table clientes add column if not exists inicio_servicio date;
+
+-- 2026-12-11 (Edurne): avisos fiscales al cliente desde la revisión de facturas. YA EJECUTADO en Supabase el 2026-12-11.
+-- La pantalla /portal/revision propone un correo (asunto y texto en el idioma del cliente, editables) cuando una factura
+-- tiene algo que el cliente debe saber o corregir (alquiler sin retención, proveedor de la UE que cobra IVA, factura a una
+-- empresa de la UE con IVA, proveedor extranjero...). El equipo lo revisa y pulsa «Enviar correo al cliente»: lo manda n8n
+-- («Aviso fiscal al cliente», webhook POST aviso-fiscal) con la factura adjunta y deja aquí constancia.
+create table if not exists avisos_fiscales (
+  id bigserial primary key,
+  factura_id bigint references facturas_subidas(id) on delete set null,
+  cliente_id text not null,
+  tipo text not null,            -- alquiler_sin_retencion, alquiler_115, ue_con_iva, emitida_ue_con_iva, extranjero_216
+  asunto text not null,
+  cuerpo text not null,
+  enviado_a text,
+  enviado_at timestamptz,
+  enviado_por text,
+  error text,
+  created_at timestamptz not null default now()
+);
+alter table avisos_fiscales enable row level security;
+grant all on avisos_fiscales to service_role;
+grant usage, select on sequence avisos_fiscales_id_seq to service_role;
+grant select on avisos_fiscales to authenticated;
+drop policy if exists "admin ve los avisos fiscales" on avisos_fiscales;
+create policy "admin ve los avisos fiscales" on avisos_fiscales for select
+  using (auth.uid() in (select auth_user_id from portal_admins));
+
+-- Proveedores extranjeros de cada cliente, clasificados una sola vez (Edurne, 2026-12-11: propuesta del modelo 216).
+-- tipo: servicio (normalmente sin retención si hay convenio y certificado de residencia), canon (licencias, derechos),
+-- alquiler (inmueble en España), interes, otro. retiene = si hay que retener e ingresar con el 216.
+-- Lo rellena la pantalla de revisión la primera vez que aparece ese proveedor en el cliente.
+create table if not exists proveedores_extranjeros (
+  cliente_id text not null,
+  nif text not null,
+  nombre text,
+  tipo text not null,
+  retiene boolean not null default false,
+  notas text,
+  decidido_at timestamptz not null default now(),
+  decidido_por text,
+  primary key (cliente_id, nif)
+);
+alter table proveedores_extranjeros enable row level security;
+grant all on proveedores_extranjeros to service_role;
+grant select, insert, update on proveedores_extranjeros to authenticated;
+drop policy if exists "admin gestiona proveedores extranjeros" on proveedores_extranjeros;
+create policy "admin gestiona proveedores extranjeros" on proveedores_extranjeros for all
+  using (auth.uid() in (select auth_user_id from portal_admins))
+  with check (auth.uid() in (select auth_user_id from portal_admins));
