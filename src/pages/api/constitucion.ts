@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
+import { ibanValido } from '../../lib/iban';
 
 export const prerender = false;
 
@@ -51,6 +52,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!email || !EMAIL_PATTERN.test(email)) return json({ error: 'Datos no válidos', field: 'c_email' }, 400);
   if (!f?.rgpd) return json({ error: 'Datos no válidos', field: 'rgpd' }, 400);
   if (!resumen) return json({ error: 'Datos no válidos', field: 'resumen' }, 400);
+  // Obligatorios desde el 2026-12-11 (Edurne): si seguirán con nosotros y el IBAN de las cuotas de autónomo de
+  // cada persona que cotiza como autónoma (administradores y socios que trabajan en la sociedad), con dígito de control.
+  if (!['Sí', 'Todavía no lo sé', 'No'].includes(f.sera_cliente)) return json({ error: 'Datos no válidos', field: 'sera_cliente' }, 400);
+  const cotizan = [
+    ...(Array.isArray(b.datos?.socios) ? b.datos.socios : []).filter((s: any) => s?.esAdmin || s?.trabaja === 'Sí'),
+    ...(Array.isArray(b.datos?.adminsNuevos) ? b.datos.adminsNuevos : []),
+  ];
+  if (cotizan.some((p: any) => typeof p?.adm_iban !== 'string' || !ibanValido(p.adm_iban))) return json({ error: 'Datos no válidos', field: 'adm_iban' }, 400);
 
   const supabase = getSupabaseAdmin();
   if (!supabase) return json({ persisted: false });
