@@ -77,7 +77,9 @@ export const prerender = true;
   </div>
 </Layout>
 
-<style>
+<!-- is:global porque las listas y la tabla las pinta el script (innerHTML) y no llevan el atributo de ámbito de Astro.
+     Todos los selectores empiezan por .eq para no tocar el resto de la web. -->
+<style is:global>
   .eq { padding: 0.8rem 1rem 2rem; }
   .eq h2 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 0.5rem; }
   .eq h3 { font-size: 0.85rem; margin: 0.8rem 0 0.3rem; color: var(--ink-soft); }
@@ -104,13 +106,13 @@ export const prerender = true;
   .eq-tabla-caja { overflow: auto; flex: 1; }
   .eq-tabla { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
   .eq-tabla th { position: sticky; top: 0; background: var(--paper); text-align: left; font-size: 0.72rem; color: var(--ink-soft); padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .eq-tabla td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .eq-tabla td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
   .eq-tabla tr { cursor: pointer; }
   .eq-tabla tbody tr:hover td, .eq-tabla tr.sel td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .eq-vacio { padding: 1rem; color: var(--ink-soft); font-size: 0.88rem; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; }
-  .p-verde { background: #2e7d5b; } .p-naranja { background: #d97a00; } .p-roja { background: #c0392b; }
+  .eq .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .eq .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; }
+  .eq .p-verde { background: #2e7d5b; } .eq .p-naranja { background: #d97a00; } .eq .p-roja { background: #c0392b; }
   .eq-derecha { display: flex; flex-direction: column; }
   .eq-doc-cab { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; }
   .eq-doc-cab a { color: var(--accent); }
@@ -298,7 +300,7 @@ export const prerender = true;
     for (const i of visibles.slice(0, 1000)) {
       const tr = document.createElement('tr');
       if (i.clave === seleccion) tr.className = 'sel';
-      tr.innerHTML = i.celdas.map((c, n) => `<td class="${i.num.includes(n) ? 'num' : ''}">${modulo === 'facturas' && n === 0 ? c : esc(c)}</td>`).join('');
+      tr.innerHTML = i.celdas.map((c, n) => `<td class="${i.num.includes(n) ? 'num' : ''}" title="${modulo === 'facturas' && n === 0 ? '' : esc(c)}">${modulo === 'facturas' && n === 0 ? c : esc(c)}</td>`).join('');
       tr.addEventListener('click', () => { seleccion = i.clave; for (const x of tb.querySelectorAll('tr.sel')) x.classList.remove('sel'); tr.classList.add('sel'); void mostrar(i); });
       tb.appendChild(tr);
     }
