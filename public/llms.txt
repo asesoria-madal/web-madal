@@ -2,7 +2,7 @@
 
 > Gestoría y asesoría fiscal online para autónomos, SL y pymes de toda España (excepto Canarias, País Vasco y Navarra, que tienen regímenes forales). Desde Barcelona. Presentamos los impuestos y, además, explicamos los números: balance y cuenta de resultados comentados cada trimestre. Precios públicos, sin permanencia y respuesta en menos de 24 horas laborables.
 
-Actualizado el 14 de noviembre de 2026. Todos los precios son sin IVA (21 %). Idiomas del sitio: castellano (por defecto), catalán (/ca) e inglés (/en).
+Actualizado el 12 de diciembre de 2026. Todos los precios son sin IVA (21 %). Idiomas del sitio: castellano (por defecto), catalán (/ca) e inglés (/en).
 
 ## Precios: autónomos
 
@@ -37,6 +37,7 @@ Actualizado el 14 de noviembre de 2026. Todos los precios son sin IVA (21 %). Id
 - [Inicio y precios](https://asesoriamadal.es/): qué hacemos, todos los planes y preguntas frecuentes.
 - [Nuestros servicios](https://asesoriamadal.es/servicios): acompañamiento, informes de tus números y estudio de autónomo o SL.
 - [Constituir una SL](https://asesoriamadal.es/constituir-sl): pasos, precios y formulario.
+- [Asesoría de precios](https://asesoriamadal.es/asesoria-de-precios): coste real de cada servicio, comparación con el sector y tarifa recomendada, a partir de la contabilidad. Servicio aparte de la cuota de la gestoría; solo en castellano.
 - [Cambiar de gestoría](https://asesoriamadal.es/cambiar-de-gestoria): cómo funciona el traspaso y qué documentos pedimos.
 - [Alta de autónomo](https://asesoriamadal.es/alta): el alta en Hacienda y Seguridad Social en menos de 2 días.
 - [Quiénes somos](https://asesoriamadal.es/equipo): formación en Economía y Estadística (UB y UPC) y experiencia en gestoría.
@@ -47,11 +48,22 @@ Actualizado el 14 de noviembre de 2026. Todos los precios son sin IVA (21 %). Id
 - [Calculadora de factura con IVA y retención de IRPF](https://asesoriamadal.es/herramientas/calculadora-factura)
 - [Calculadora de cuota de autónomos 2026 por tramos](https://asesoriamadal.es/herramientas/cuota-autonomos): tabla oficial de la Orden PJC/297/2026.
 - [¿Qué impuestos tengo que presentar?](https://asesoriamadal.es/herramientas/que-impuestos-presento): modelos y plazos para autónomos y SL.
+- [Calculadora de tarifa por hora para autónomos](https://asesoriamadal.es/herramientas/tarifa-por-hora): horas de trabajo y de gestión, costes fijos y variables y beneficio. Solo en castellano.
+- [Calculadora del precio de un servicio](https://asesoriamadal.es/herramientas/precio-servicio): precio de un encargo, mínimo y efecto de cada descuento. Solo en castellano.
 
 ## Blog y preguntas frecuentes
 
-- [Blog fiscal](https://asesoriamadal.es/blog): unos 40 artículos sobre autónomos, SL, IVA, IRPF, Verifactu y lectura del balance. Cada artículo cita sus fuentes oficiales (BOE y Agencia Tributaria) y lleva fecha de actualización.
+- [Blog fiscal](https://asesoriamadal.es/blog): unos 55 artículos sobre autónomos, SL, IVA, IRPF, Verifactu, lectura del balance y cómo poner precio a tu trabajo. Los artículos fiscales citan sus fuentes oficiales (BOE y Agencia Tributaria) y todos llevan fecha de actualización.
 - [Mapa del sitio](https://asesoriamadal.es/sitemap-index.xml): todas las URL.
+
+## Madal Data (línea aparte de analítica e IA)
+
+Línea de la misma marca para tiendas online y negocios con varios locales, separada de la gestoría. Solo en castellano.
+
+- [Madal Data](https://asesoriamadal.es/data): analítica de clientes y márgenes, experimentación, estudios de ubicación y automatización con IA.
+- [Servicios](https://asesoriamadal.es/data/servicios) y [precios de partida](https://asesoriamadal.es/data/precios): clientes y margen desde 690 €, experimentación desde 1.200 €, ubicación desde 1.490 € y automatización desde 2.000 € por flujo (sin IVA).
+- [Calculadora de tests A/B](https://asesoriamadal.es/data/herramientas/test-ab): tamaño de muestra, duración y significancia. Gratis, en el navegador.
+- [Casos](https://asesoriamadal.es/data/casos): automatizaciones reales de la propia gestoría (facturación, altas de clientes, publicación con IA).
 
 ## Quién está detrás
 

@@ -1,11 +1,13 @@
 ---
 // Servicios de Madal Data (rehecho el 2026-12-07 al fusionar Data y Pricing).
-// Los datos viven en dataServicios.ts. La parte de precios de Madal Pricing
-// está dentro del servicio 01 (clientes y margen) y la de experimentos de
-// precio, en el 02.
+// Los datos viven en dataServicios.ts. El análisis de precios y descuentos para
+// empresas está dentro del servicio 01 (clientes y margen) y los experimentos de
+// precio, en el 02. La asesoría de precios para autónomos es de la gestoría.
 import DataFrame from './DataFrame.astro';
-import { SERVICIOS, BOOKING_URL, REVISION_MAILTO } from './dataServicios';
+import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS, SERVICIOS_LD } from './dataServicios';
 ---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(SERVICIOS_LD)} />
 
 <DataFrame current="servicios">
   <header class="hero page-hero" id="top">
@@ -58,7 +60,7 @@ import { SERVICIOS, BOOKING_URL, REVISION_MAILTO } from './dataServicios';
         </div>
         <div class="cta-row" style="margin-top:0;">
           <a class="btn btn-primary" href={REVISION_MAILTO} style="padding:14px 26px; font-size:14px;">Pedir revisión gratis →</a>
-          <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>
+          {LLAMADAS_ACTIVAS && <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>}
         </div>
       </div>
     </div>

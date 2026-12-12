@@ -2,8 +2,8 @@
 // llamadas [...] vamos de culo». Con LLAMADAS_ACTIVAS = false la web no enseña ningún botón ni enlace de reserva de
 // llamada y las frases que la ofrecen se cambian por las de PAUSA. Desde el 2026-12-10 (Hugo) también se oculta
 // el botón «llamada de constitución» de /constituir-sl, que hasta entonces se había dejado activo.
-// Para reactivar (a partir del 18/12/2026): poner true, y restaurar el enlace a Calendly de los 4 artículos de
-// src/content/pricing/ (el texto original está en el commit de la rama edurne/pausa-llamadas). Volver a poner
+// Para reactivar (a partir del 18/12/2026): poner true. (Los 4 artículos de precios que la pausa pasó a mailto
+// están ahora en src/content/blog/es/ y desde el 2026-12-12 enlazan a /asesoria-de-precios: no hay que tocarlos.) Volver a poner
 // también la línea «Reservar una llamada» (Calendly) en public/llms.txt y public/agents.md (quitadas el 2026-12-10). Las páginas son
 // estáticas: hace falta volver a publicar la web.
 import type { Locale } from '../i18n/ui';

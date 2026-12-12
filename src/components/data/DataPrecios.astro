@@ -1,10 +1,11 @@
 ---
 // Precios de Madal Data (rehecho el 2026-12-07 al fusionar Data y Pricing).
 // Precios «desde» en dataServicios.ts. Los planes de pago de Madal Pricing para
-// autónomos se retiraron ese día (hoja de ruta, apartado 2): para autónomos
-// quedan las calculadoras gratuitas.
+// autónomos se retiraron ese día (hoja de ruta, apartado 2). Desde el 2026-12-12 la
+// asesoría de precios para autónomos es un servicio de la gestoría
+// (/asesoria-de-precios) y Data no la menciona.
 import DataFrame from './DataFrame.astro';
-import { SERVICIOS, BOOKING_URL, REVISION_MAILTO } from './dataServicios';
+import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS } from './dataServicios';
 ---
 
 <DataFrame current="precios">
@@ -79,23 +80,9 @@ import { SERVICIOS, BOOKING_URL, REVISION_MAILTO } from './dataServicios';
       </div>
       <div class="cta-row reveal">
         <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_precios_revision">Pedir revisión gratis →</a>
-        <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>
+        {LLAMADAS_ACTIVAS && <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>}
       </div>
     </div>
   </section>
 
-  <section id="autonomos">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div class="fig">SI ERES AUTÓNOMO</div>
-        <h2>Ponle precio a tu trabajo, gratis</h2>
-        <p>Para autónomos tenemos dos calculadoras y una serie de artículos con números: cuánto cobrar por hora, cuánto pedir por un encargo y cómo subir precios sin perder clientes.</p>
-      </div>
-      <div class="cta-row reveal">
-        <a class="btn btn-ghost" href="/pricing/calculadoras/tarifa-por-hora">Tarifa por hora</a>
-        <a class="btn btn-ghost" href="/pricing/calculadoras/precio-servicio">Precio de un servicio</a>
-        <a class="btn btn-ghost" href="/pricing/blog">Artículos</a>
-      </div>
-    </div>
-  </section>
 </DataFrame>

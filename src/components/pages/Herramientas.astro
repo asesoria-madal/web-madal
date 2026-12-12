@@ -11,6 +11,12 @@ const tarjetas = [
   { titulo: h.factura.title, desc: h.factura.card, href: localizedPath(RUTAS_HERRAMIENTAS.factura, lang), icono: '€' },
   { titulo: h.cuota.title, desc: h.cuota.card, href: localizedPath(RUTAS_HERRAMIENTAS.cuota, lang), icono: '%' },
   { titulo: h.impuestos.title, desc: h.impuestos.card, href: localizedPath(RUTAS_HERRAMIENTAS.impuestos, lang), icono: '✓' },
+  // Calculadoras de precio (2026-12-12, antes en /pricing): solo en castellano, por eso no están en
+  // src/i18n/herramientas.ts ni salen en catalán o inglés.
+  ...(lang === 'es' ? [
+    { titulo: 'Tarifa por hora', desc: 'Cuánto cobrar por hora según lo que vale tu tiempo, tus costes fijos y variables y el beneficio que quieres sacar.', href: '/herramientas/tarifa-por-hora', icono: 'h' },
+    { titulo: 'Precio de un servicio', desc: 'El precio de un encargo concreto, el mínimo por debajo del que pierdes y qué te come cada descuento.', href: '/herramientas/precio-servicio', icono: '⇄' },
+  ] : []),
 ];
 ---
 

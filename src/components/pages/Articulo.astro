@@ -50,14 +50,20 @@ const herramienta = claveHerramienta ? {
   desc: HERRAMIENTAS[lang][claveHerramienta].card,
 } : null;
 
-// Enlace a la línea Madal Pricing al final de algunos artículos (2026-11-21). Solo castellano:
-// Pricing no tiene ca/en. Se muestra además de la herramienta de la gestoría, si la hay.
+// Calculadora o artículo de precios al final de algunos artículos (2026-11-21; desde el 2026-12-12 todo
+// vive en la asesoría: /herramientas y /blog). Solo castellano: estas piezas no tienen ca/en. Se muestra
+// además de la herramienta de la gestoría, si la hay.
 const PRICING_DE: Record<string, { href: string; titulo: string; desc: string }> = {
-  'margen-bruto-vs-margen-neto': { href: '/pricing/calculadoras/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Pon horas, costes y margen, y mira cuánto cobrar por un encargo' },
-  'mejorar-rentabilidad-negocio': { href: '/pricing/blog/subir-precios-sin-perder-clientes', titulo: 'Cómo subir precios sin perder clientes', desc: 'Calcula cuántos clientes puedes perder y seguir ganando lo mismo' },
-  'tarifa-plana-cuota-autonomos-2026': { href: '/pricing/calculadoras/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Cuánto cobrar por hora teniendo en cuenta tu cuota, tus gastos y tus impuestos' },
-  'reservar-dinero-impuestos-autonomo': { href: '/pricing/blog/cuanto-te-queda-de-cada-factura-autonomo', titulo: 'De cada 100 € que facturas, cuántos son tuyos', desc: 'Un ejemplo con IVA, retención, cuota, gastos e IRPF' },
-  'leer-balance-y-pyg': { href: '/pricing/calculadoras/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Si tu margen sale bajo, mira qué precio necesitas para el margen que quieres' },
+  'margen-bruto-vs-margen-neto': { href: '/herramientas/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Pon horas, costes y margen, y mira cuánto cobrar por un encargo' },
+  'mejorar-rentabilidad-negocio': { href: '/blog/subir-precios-sin-perder-clientes', titulo: 'Cómo subir precios sin perder clientes', desc: 'Calcula cuántos clientes puedes perder y seguir ganando lo mismo' },
+  'tarifa-plana-cuota-autonomos-2026': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Cuánto cobrar por hora teniendo en cuenta tu cuota, tus gastos y tus impuestos' },
+  'reservar-dinero-impuestos-autonomo': { href: '/blog/cuanto-te-queda-de-cada-factura-autonomo', titulo: 'De cada 100 € que facturas, cuántos son tuyos', desc: 'Un ejemplo con IVA, retención, cuota, gastos e IRPF' },
+  'cuanto-cobrar-por-hora-autonomo': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Haz esta misma cuenta con tus horas, tus costes y el beneficio que quieres' },
+  'cuanto-te-queda-de-cada-factura-autonomo': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Pon tus costes y mira qué tarifa necesitas para que te quede lo que quieres' },
+  'por-que-poner-precio-te-cuesta-tanto': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Tu suelo en dos minutos: lo que vale tu hora, tus costes y tu beneficio' },
+  'precio-por-hora-o-por-proyecto': { href: '/herramientas/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Convierte las horas de un encargo en un precio cerrado y mira qué te come cada descuento' },
+  'subir-precios-sin-perder-clientes': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Mira desde qué precio empiezas a salir perdiendo' },
+  'leer-balance-y-pyg': { href: '/herramientas/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Si tu margen sale bajo, mira qué precio necesitas para el margen que quieres' },
 };
 const pricingTool = lang === 'es' ? PRICING_DE[entry.data.slug] : undefined;
 

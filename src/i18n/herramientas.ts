@@ -47,7 +47,7 @@ export const HERRAMIENTAS: Record<Locale, {
     nav: 'Herramientas',
     indice: {
       metaTitle: 'Herramientas gratis para autónomos y pymes · Asesoría Madal',
-      metaDesc: 'Calculadora de factura con IVA y retención, cuota de autónomos 2026 por tramos y qué impuestos tienes que presentar. Gratis y sin registrarte.',
+      metaDesc: 'Calculadora de factura con IVA y retención, cuota de autónomos 2026, qué impuestos presentas y cuánto cobrar por hora o por servicio. Gratis y sin registrarte.',
       eyebrow: 'Herramientas',
       title: 'Calculadoras para tus números, gratis',
       dek: 'Haz tus cuentas en un minuto, sin registrarte. Son orientativas: si quieres que lo miremos con tus datos, escríbenos.',

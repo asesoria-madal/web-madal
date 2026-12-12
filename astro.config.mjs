@@ -18,16 +18,20 @@ export default defineConfig({
   // y da 404 (visto en Search Console). Redirigimos para no perder ese
   // rastro en vez de dejarlo roto.
   redirects: {
-    // La línea Pricing reorganizó sus calculadoras bajo /pricing/calculadoras (2026-11-21).
-    '/pricing/calculadora-tarifa': '/pricing/calculadoras/tarifa-por-hora',
-    '/pricing/calculadora-servicio': '/pricing/calculadoras/precio-servicio',
-    // Madal Pricing se integra en Madal Data (2026-12-07): las páginas de la
-    // marca Pricing llevan a sus equivalentes de Data. Calculadoras y blog
-    // siguen en /pricing/... (ver src/components/pricing/PricingFrame.astro).
-    '/pricing': '/data',
-    '/pricing/que-hacemos': '/data/servicios#clientes',
-    '/pricing/planes': '/data/precios',
-    '/pricing/calculadoras': '/data/herramientas',
+    // Madal Pricing deja de ser una línea aparte (2026-12-12, decisión de Hugo): la asesoría de precios
+    // es un servicio más de la gestoría (/asesoria-de-precios), las calculadoras pasan a /herramientas y
+    // los artículos al blog. Todas las URL antiguas de /pricing redirigen (301) a su nuevo sitio para no
+    // perder lo posicionado. Las dos primeras eran ya redirecciones de URL anteriores (2026-11-21).
+    '/pricing': { status: 301, destination: '/asesoria-de-precios' },
+    '/pricing/que-hacemos': { status: 301, destination: '/asesoria-de-precios' },
+    '/pricing/planes': { status: 301, destination: '/asesoria-de-precios' },
+    '/pricing/calculadoras': { status: 301, destination: '/herramientas' },
+    '/pricing/calculadoras/tarifa-por-hora': { status: 301, destination: '/herramientas/tarifa-por-hora' },
+    '/pricing/calculadoras/precio-servicio': { status: 301, destination: '/herramientas/precio-servicio' },
+    '/pricing/calculadora-tarifa': { status: 301, destination: '/herramientas/tarifa-por-hora' },
+    '/pricing/calculadora-servicio': { status: 301, destination: '/herramientas/precio-servicio' },
+    '/pricing/blog': { status: 301, destination: '/blog' },
+    '/pricing/blog/[slug]': { status: 301, destination: '/blog/[slug]' },
     '/en/blog/how-much-does-an-online-accounting-firm-cost-in-spain': '/en/blog/precio-gestoria-online-2026',
   },
   adapter: vercel(),
@@ -45,8 +49,7 @@ export default defineConfig({
       // deben competir con los artículos; aviso-legal/privacidad/cookies
       // llevan noindex a propósito (ver Layout), así que tampoco tiene
       // sentido listar ninguna de ellas en el sitemap. Lo mismo con los
-      // formularios, que también llevan noindex. /pricing (línea Madal Pricing)
-      // es pública e indexable desde 2026-11-21, con su blog y calculadora.
+      // formularios, que también llevan noindex.
       filter: (page) =>
         !page.includes('/solicitud') &&
         !page.includes('/pagina/') &&

@@ -473,7 +473,6 @@ export const ui = {
         sub: 'Con el tiempo queremos ampliar lo que ofrecemos, siempre desde la misma base: conocer tu negocio de cerca.',
         badge: 'Visión futura',
         items: [
-          { title: 'Pricing', desc: 'Ayudarte a analizar tus precios y definir una estrategia basada en tus costes, tus márgenes y cómo es tu negocio, no en lo que hace la competencia.' },
           { title: 'Automatización de procesos', desc: 'Identificar qué tareas repetitivas de tu día a día se pueden automatizar, para que pierdas menos tiempo y cometas menos errores.' },
           { title: 'Soluciones de inteligencia artificial', desc: 'Asistentes para tus propios clientes, sistemas que respondan consultas en tu web, automatización de llamadas o de tareas administrativas: soluciones a medida según lo que necesite tu negocio.' },
         ],

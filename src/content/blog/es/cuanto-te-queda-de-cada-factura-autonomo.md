@@ -1,5 +1,7 @@
 ---
+lang: es
 slug: cuanto-te-queda-de-cada-factura-autonomo
+cat: finanzas
 title: 'De cada 100 € que facturas, ¿cuántos son realmente tuyos? Cómo poner precio pensando en lo que te queda'
 description: 'IVA, retención, cuota, gastos e IRPF: cuánto de cada factura es tuyo de verdad y por qué conviene fijar tu precio de atrás hacia adelante.'
 seoTitle: "Cuánto te queda de cada factura siendo autónomo"
@@ -21,7 +23,7 @@ Lo que de verdad ingresas como base de tu actividad son esos 1.000 €, y de ah�
 
 ## De lo que facturas a lo que te queda
 
-Tomemos el ejemplo de [cómo calcular tu tarifa mínima](/pricing/blog/cuanto-cobrar-por-hora-autonomo): 3.050 € facturados al mes (sin IVA), con 250 € de gastos, 300 € de cuota de autónomos y un tipo medio de IRPF del 20 %.
+Tomemos el ejemplo de [cómo calcular tu tarifa mínima](/blog/cuanto-cobrar-por-hora-autonomo): 3.050 € facturados al mes (sin IVA), con 250 € de gastos, 300 € de cuota de autónomos y un tipo medio de IRPF del 20 %.
 
 | Concepto | Al mes | Por cada 100 € facturados |
 |---|---|---|
@@ -38,7 +40,7 @@ De cada 100 € que facturas, unos 66 son tuyos. No es un dato universal, porque
 
 Lo habitual es mirar cuánto cobran otros, poner un precio y ver qué sale. Es el camino que lleva a descubrir en abril que has trabajado un año para llevarte menos de lo que creías.
 
-Al revés es más fiable. Decides cuánto quieres llevarte, sumas lo que se queda por el camino (IRPF, cuota y gastos) y lo divides entre las horas que puedes facturar. Eso te da tu suelo, y [la calculadora de tarifa](/pricing/calculadoras/tarifa-por-hora) lo hace con tus datos.
+Al revés es más fiable. Decides cuánto quieres llevarte, sumas lo que se queda por el camino (IRPF, cuota y gastos) y lo divides entre las horas que puedes facturar. Eso te da tu suelo, y [la calculadora de tarifa](/herramientas/tarifa-por-hora) lo hace con tus datos.
 
 ## La reserva para impuestos
 
@@ -46,4 +48,4 @@ Como el IVA no es tuyo y el IRPF sale de tu beneficio, conviene apartar ese dine
 
 ## Mira lo que te queda por hora
 
-Cuando te preguntes si cobras lo suficiente, no mires lo que entra. Mira lo que te queda por cada hora que trabajas. Si esa cifra no te convence, el precio es una de las primeras cosas que puedes mover. Y si quieres que lo revisemos con tu balance real, [escríbenos](mailto:contacto@asesoriamadal.es).
+Cuando te preguntes si cobras lo suficiente, no mires lo que entra. Mira lo que te queda por cada hora que trabajas. Si esa cifra no te convence, el precio es una de las primeras cosas que puedes mover. Y si quieres que lo revisemos con tu balance real, [cuéntanos tu caso en la asesoría de precios](/asesoria-de-precios).

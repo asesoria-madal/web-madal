@@ -1,12 +1,10 @@
 ---
 // Marco común de la línea "Madal Data" (analítica e IA, 2026-12-07): nav
-// propio, pie propio y tema oscuro frío. Desde el 2026-12-07 absorbe Madal
-// Pricing: las calculadoras (/pricing/calculadoras/*) y el blog (/pricing/blog)
-// siguen en sus direcciones, pero se pintan con este marco (PricingFrame.astro
-// es ahora un envoltorio de este). Plan: ../MADAL-DATA-Hoja-de-ruta-6-meses.md.
-// Sigue el patrón de Madal Pricing (PricingFrame.astro) y reutiliza sus
-// estilos: el contenedor lleva las clases .madal-pricing y .madal-data, y
-// madal-data.css solo cambia los tokens de color. Solo en español de momento.
+// propio, pie propio y tema oscuro frío. Plan: ../MADAL-DATA-Hoja-de-ruta-6-meses.md.
+// Reutiliza los estilos de la antigua línea Madal Pricing (madal-pricing*.css; el
+// contenedor lleva .madal-pricing y .madal-data, y madal-data.css cambia los tokens).
+// Pricing ya no existe como línea (2026-12-12): es un servicio de la gestoría
+// (/asesoria-de-precios). Solo en español de momento.
 //
 // Decisión del plan de negocio (MADAL-DATA-Plan-de-negocio-v2.docx, apartado 8):
 // no hay venta cruzada con la gestoría, así que la web de la gestoría no
@@ -26,7 +24,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 
 interface Props {
-  current: 'landing' | 'servicios' | 'herramientas' | 'casos' | 'precios' | 'blog';
+  current: 'landing' | 'servicios' | 'herramientas' | 'casos' | 'precios';
 }
 const { current } = Astro.props;
 ---
@@ -41,7 +39,6 @@ const { current } = Astro.props;
         <a href="/data/herramientas" class={current === 'herramientas' ? 'active' : ''}>Herramientas</a>
         <a href="/data/casos" class={current === 'casos' ? 'active' : ''}>Casos</a>
         <a href="/data/precios" class={current === 'precios' ? 'active' : ''}>Precios</a>
-        <a href="/pricing/blog" class={current === 'blog' ? 'active' : ''}>Blog</a>
       </div>
       <a class="line-switch" href="/" title="Ir a la gestoría">← Gestoría</a>
     </div>
@@ -52,13 +49,13 @@ const { current } = Astro.props;
   <footer>
     <div class="foot-inner">
       <span>MADAL DATA - UNA LÍNEA DE ASESORÍA MADAL · <a href="/">IR A LA GESTORÍA</a></span>
-      <span><a href="/data/servicios">SERVICIOS</a> · <a href="/data/herramientas">HERRAMIENTAS</a> · <a href="/data/casos">CASOS</a> · <a href="/data/precios">PRECIOS</a> · <a href="/pricing/blog">BLOG</a></span>
+      <span><a href="/data/servicios">SERVICIOS</a> · <a href="/data/herramientas">HERRAMIENTAS</a> · <a href="/data/casos">CASOS</a> · <a href="/data/precios">PRECIOS</a></span>
     </div>
   </footer>
 </div>
 
 <script>
-  // Mismo patrón que PricingFrame: se reengancha en cada astro:page-load
+  // Se reengancha en cada astro:page-load
   // porque Layout.astro usa <ClientRouter />.
   function initMadalData() {
     const root = document.querySelector('.madal-data');

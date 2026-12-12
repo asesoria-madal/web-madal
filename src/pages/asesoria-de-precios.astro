@@ -1,0 +1,19 @@
+---
+// Solo en castellano. Ver src/components/pages/AsesoriaPrecios.astro.
+import Layout from '../layouts/Layout.astro';
+import AsesoriaPrecios from '../components/pages/AsesoriaPrecios.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/asesoria-de-precios"
+  active="servicios"
+  title="Asesoría de precios para autónomos y pequeños negocios · Asesoría Madal"
+  description="Calculamos con tu contabilidad cuánto te cuesta cada servicio, te comparamos con tu sector y te damos una tarifa clara: el mínimo del que no bajar y cómo presentarla."
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Servicios', path: '/servicios' }, { name: 'Asesoría de precios', path: '/asesoria-de-precios' }]}
+>
+  <AsesoriaPrecios />
+</Layout>

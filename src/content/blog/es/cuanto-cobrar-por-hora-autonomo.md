@@ -1,5 +1,7 @@
 ---
+lang: es
 slug: cuanto-cobrar-por-hora-autonomo
+cat: finanzas
 title: 'Cuánto cobrar por hora siendo autónomo: cómo calcular tu tarifa mínima'
 description: 'De lo que quieres llevarte a casa a una tarifa por hora, con un ejemplo completo: cuota, gastos, IRPF y las horas que de verdad facturas.'
 seoTitle: "Cuánto cobrar por hora siendo autónomo (con ejemplo)"
@@ -57,4 +59,4 @@ Olvidar la cuota de autónomos o los gastos, que parecen pequeños mes a mes y p
 
 Esta tarifa es lo mínimo para que el trabajo te compense. El precio que pongas encima depende de lo que vale tu servicio para el cliente, de tu posición en el mercado y de cuánto trabajo tienes. Pero conocer el mínimo cambia la conversación, porque ya no negocias a ciegas.
 
-Puedes hacer esta cuenta con tus datos en [la calculadora de tarifa](/pricing/calculadoras/tarifa-por-hora), y poner precio a un encargo concreto en [la calculadora por servicio](/pricing/calculadoras/precio-servicio). Si no sabes cuánto te corresponde de cuota, tienes [la calculadora de cuota de autónomos](/herramientas/cuota-autonomos) en la web de la gestoría. Y si quieres revisarlo con tu balance real, [escríbenos](mailto:contacto@asesoriamadal.es).
+Puedes hacer esta cuenta con tus datos en [la calculadora de tarifa](/herramientas/tarifa-por-hora), y poner precio a un encargo concreto en [la calculadora por servicio](/herramientas/precio-servicio). Si no sabes cuánto te corresponde de cuota, tienes [la calculadora de cuota de autónomos](/herramientas/cuota-autonomos) en la web de la gestoría. Y si quieres revisarlo con tu balance real, [cuéntanos tu caso en la asesoría de precios](/asesoria-de-precios).

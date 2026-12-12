@@ -1,0 +1,206 @@
+---
+// Asesoría de precios (2026-12-12). Sustituye a la línea Madal Pricing (/pricing, tema oscuro propio):
+// ahora es un servicio más de la asesoría, con el diseño de la gestoría. Solo en castellano.
+// Contenido de partida: los pilares y el proceso de la antigua /pricing/que-hacemos. La experimentación
+// de precios con tests pasó a Madal Data (/data/servicios), por eso aquí no está.
+// Norma de Hugo (2026-12-12): NUNCA FAQs concretas de precios aquí ni en otra parte de la web; solo la
+// básica de si va incluido en la cuota de la asesoría (no). El precio no se publica: se da antes de empezar.
+import { LLAMADAS_ACTIVAS, LLAMADA } from '../../lib/llamadas';
+
+const pilares = [
+  {
+    t: 'Lo que te cuesta de verdad cada servicio',
+    d: 'Cuánto te cuesta cada hora, cada cliente y cada encargo cuando cuentas también el tiempo que no facturas, la cuota y los gastos fijos. Y qué margen te deja cada línea de tu negocio.',
+    x: 'Es el número que da sentido a todo lo demás. Sin él, cualquier descuento o tarifa nueva es una apuesta.',
+  },
+  {
+    t: 'Dónde estás frente a tu sector',
+    d: 'Comparamos tu precio con el de negocios parecidos al tuyo en actividad, tamaño y zona, con datos y no con la sensación de que «cobro como los demás».',
+    x: 'Sirve para saber si estás dejando dinero sobre la mesa o si tu precio ya está donde debe.',
+  },
+  {
+    t: 'Tarifas y paquetes que se entienden',
+    d: 'Convertimos los números en una tarifa: qué entra en cada paquete, qué se cobra aparte y cómo escalonar los niveles para que cada cliente pague lo que vale lo que recibe.',
+    x: 'Sales con una tarifa lista para enseñar a tus clientes, no con un informe que se queda en un cajón.',
+  },
+  {
+    t: 'Qué te cuestan los descuentos',
+    d: 'Repasamos los descuentos, rebajas y «ya te lo dejo en» que das de verdad y lo que le hacen a tu margen, no a tus ventas.',
+    x: 'Casi todos los negocios regalan más de lo que creen. Aquí se convierte en una cifra.',
+  },
+];
+
+const pasos = [
+  { t: 'Nos cuentas tu caso', d: 'Qué vendes, cómo cobras hoy y qué te preocupa. Te decimos si hay margen de mejora y cuánto costaría revisarlo, antes de empezar.' },
+  { t: 'Revisamos tus números', d: 'Partimos de tu contabilidad (si ya llevamos tu gestoría, la tenemos) y calculamos tu coste real y tu posición frente al sector.' },
+  { t: 'Te damos una tarifa', d: 'Un precio mínimo del que no bajar, la tarifa que recomendamos y cómo presentarla en paquetes. Con el porqué de cada cifra.' },
+  { t: 'Lo revisamos cuando cambie algo', d: 'Si suben tus costes o cambia tu forma de trabajar, se vuelve a mirar. No hace falta un seguimiento mensual.' },
+];
+
+const herramientas = [
+  { t: 'Calculadora de tarifa por hora', d: 'Cuánto cobrar por hora con tus horas, tus costes y el beneficio que quieres.', href: '/herramientas/tarifa-por-hora' },
+  { t: 'Calculadora del precio de un servicio', d: 'El precio de un encargo y qué te come cada descuento.', href: '/herramientas/precio-servicio' },
+];
+
+const articulos = [
+  { t: 'Cuánto cobrar por hora siendo autónomo', href: '/blog/cuanto-cobrar-por-hora-autonomo' },
+  { t: 'De cada 100 € que facturas, ¿cuántos son tuyos?', href: '/blog/cuanto-te-queda-de-cada-factura-autonomo' },
+  { t: 'Precio por hora o por proyecto', href: '/blog/precio-por-hora-o-por-proyecto' },
+  { t: 'Cómo subir tus precios sin perder clientes', href: '/blog/subir-precios-sin-perder-clientes' },
+  { t: 'Por qué poner precio te cuesta tanto', href: '/blog/por-que-poner-precio-te-cuesta-tanto' },
+];
+
+const faq = [
+  {
+    q: '¿La asesoría de precios está incluida en la cuota de la gestoría?',
+    a: 'No. Es un servicio aparte de la contabilidad y los impuestos. Te decimos cuánto cuesta antes de empezar, y si no lo contratas no pagas nada.',
+  },
+];
+
+const CONTACTO = 'mailto:contacto@asesoriamadal.es?subject=Asesor%C3%ADa%20de%20precios';
+
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Asesoría de precios para autónomos y pequeños negocios',
+  serviceType: 'Asesoría de precios',
+  description: 'Cálculo del coste real de cada servicio, comparación con el sector, diseño de tarifas y paquetes y análisis de descuentos, a partir de la contabilidad del negocio.',
+  provider: { '@id': 'https://asesoriamadal.es/#organization' },
+  areaServed: { '@type': 'Country', name: 'España' },
+  availableLanguage: ['es'],
+};
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(serviceLd)} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(faqLd)} />
+
+<section class="ap-hero">
+  <div class="page ap-hero-in">
+    <p class="ap-eyebrow">Asesoría de precios</p>
+    <h1>Cobra lo que vale tu trabajo, con tus números delante</h1>
+    <p class="ap-dek">Muchos autónomos y pequeños negocios dedican más tiempo a decidir cuánto cobrar que a hacer el trabajo. Como ya vemos tu contabilidad, podemos decirte cuánto te cuesta de verdad cada servicio y qué precio necesitas para que te salgan las cuentas.</p>
+    <div class="ap-ctas">
+      <a class="btn ap-btn-mint" href={CONTACTO} data-umami-event="precios_contacto" data-umami-event-origen="hero">Cuéntanos tu caso</a>
+      <a class="btn ap-btn-ghost" href="/herramientas/tarifa-por-hora">Calcular mi tarifa gratis</a>
+    </div>
+  </div>
+</section>
+
+<section class="page ap-bloque">
+  <h2 class="ap-h2">Lo que revisamos</h2>
+  <p class="ap-sub">Cuatro piezas, en el orden en que dan resultado. Cada una se apoya en la anterior.</p>
+  <ol class="ap-pilares">
+    {pilares.map((p, i) => (
+      <li>
+        <span class="ap-num">{i + 1}</span>
+        <div>
+          <h3>{p.t}</h3>
+          <p>{p.d}</p>
+          <p class="ap-x">{p.x}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="page ap-bloque">
+  <div class="ap-caja">
+    <h2 class="ap-h2">Por qué lo hace tu asesoría</h2>
+    <p>Para poner un buen precio hay que saber lo que cuesta el negocio, y eso está en la contabilidad: la cuota, los gastos fijos, lo que se va en impuestos y lo que realmente te queda de cada factura. Una gestoría tradicional presenta esos números y ahí se queda. Nosotros los usamos para ayudarte a decidir.</p>
+  </div>
+</section>
+
+<section class="page ap-bloque">
+  <h2 class="ap-h2">Cómo funciona</h2>
+  <ol class="ap-pasos">
+    {pasos.map((p, i) => (
+      <li><span class="ap-num">{i + 1}</span><div><h3>{p.t}</h3><p>{p.d}</p></div></li>
+    ))}
+  </ol>
+</section>
+
+<section class="page ap-bloque">
+  <h2 class="ap-h2">Empieza por tu cuenta, gratis</h2>
+  <p class="ap-sub">Las calculadoras te dan una primera cifra en dos minutos. Se calculan en tu navegador y no guardamos nada.</p>
+  <div class="hr-tarjetas hr-tarjetas-inicio">
+    {herramientas.map((h) => (
+      <a class="hr-tarjeta" href={h.href}>
+        <h3>{h.t}</h3>
+        <p>{h.d}</p>
+        <span class="hr-tarjeta-abrir">Abrir →</span>
+      </a>
+    ))}
+  </div>
+  <h3 class="ap-h3">Para leer antes de cambiar tus precios</h3>
+  <ul class="ap-articulos">
+    {articulos.map((a) => <li><a href={a.href}>{a.t}</a></li>)}
+  </ul>
+</section>
+
+<section class="page ap-bloque">
+  <h2 class="ap-h2">Pregunta frecuente</h2>
+  <div class="hr-faq">
+    {faq.map((x) => (
+      <details>
+        <summary>{x.q}</summary>
+        <p>{x.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<section class="page ap-bloque ap-ultimo">
+  <div class="ap-final">
+    <div>
+      <h2 class="ap-h2 ap-h2-claro">Tu contabilidad ya tiene la primera respuesta</h2>
+      <p>Escríbenos con lo que vendes y cómo cobras hoy. Te decimos si merece la pena revisarlo y cuánto costaría antes de empezar.</p>
+    </div>
+    <div class="ap-ctas">
+      <a class="btn ap-btn-mint" href={CONTACTO} data-umami-event="precios_contacto" data-umami-event-origen="final">Escríbenos</a>
+      {LLAMADAS_ACTIVAS && <a class="btn ap-btn-ghost" href={LLAMADA} target="_blank" rel="noopener" data-umami-event="llamada_click" data-umami-event-origen="asesoria_precios">Reservar llamada</a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ap-hero { background: var(--hero-bg); color: var(--hero-ink); }
+  .ap-hero-in { padding-top: 2.6rem; padding-bottom: 3rem; }
+  .ap-eyebrow { display: inline-block; background: rgba(166, 227, 216, 0.16); color: var(--mint); border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.82rem; font-weight: 600; }
+  .ap-hero h1 { font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.04; letter-spacing: -0.04em; margin-top: 1.2rem; max-width: 18ch; }
+  .ap-dek { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--hero-ink-soft); max-width: 40rem; margin-top: 1.3rem; line-height: 1.5; }
+  .ap-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .btn.ap-btn-mint { background: var(--mint); color: #0e3b37; }
+  .btn.ap-btn-mint:hover { background: #ffffff; }
+  .btn.ap-btn-ghost { background: transparent; color: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
+  .btn.ap-btn-ghost:hover { box-shadow: inset 0 0 0 1.5px #ffffff; }
+
+  .ap-bloque { padding-top: 3rem; }
+  .ap-ultimo { padding-bottom: 4rem; }
+  .ap-h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--ink); }
+  .ap-h2-claro { color: #ffffff; }
+  .ap-h3 { font-size: 1.15rem; margin-top: 2.2rem; color: var(--ink); }
+  .ap-sub { color: var(--ink-soft); margin-top: 0.8rem; max-width: 46rem; line-height: 1.55; }
+
+  .ap-num { flex-shrink: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--accent-strong); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+  .ap-pilares { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 1rem; }
+  .ap-pilares li, .ap-pasos li { display: flex; gap: 1rem; background: var(--paper-raised); border-radius: var(--radius); padding: 1.4rem; }
+  .ap-pilares h3, .ap-pasos h3 { font-size: 1.12rem; }
+  .ap-pilares p, .ap-pasos p { color: var(--ink-soft); margin-top: 0.4rem; line-height: 1.5; }
+  .ap-pilares .ap-x { color: var(--ink); font-weight: 600; font-size: 0.94rem; }
+  .ap-pasos { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+
+  .ap-caja { border: 1.5px solid var(--line); border-radius: var(--radius); padding: clamp(1.4rem, 3vw, 2.2rem); }
+  .ap-caja p { margin-top: 0.8rem; color: var(--ink-soft); line-height: 1.6; max-width: 52rem; }
+
+  .ap-articulos { margin: 0.8rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .ap-articulos a { color: var(--accent); font-weight: 600; }
+
+  .ap-final { background: var(--hero-bg); color: #ffffff; border-radius: 28px; padding: clamp(1.6rem, 4vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: center; justify-content: space-between; }
+  .ap-final p { color: var(--hero-ink-soft); margin-top: 0.8rem; max-width: 34rem; }
+  .ap-final .ap-ctas { margin-top: 0; }
+</style>

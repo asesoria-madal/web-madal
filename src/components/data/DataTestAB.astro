@@ -3,7 +3,24 @@
 // de ruta. Todo se calcula en el navegador (src/lib/abtest.ts); no se envía nada.
 import DataFrame from './DataFrame.astro';
 import { REVISION_MAILTO } from './dataServicios';
+
+// Datos estructurados (2026-12-12, SEO): herramienta web gratuita.
+const toolLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Calculadora de tests A/B',
+  url: 'https://asesoriamadal.es/data/herramientas/test-ab',
+  description: 'Calcula cuántas visitas y días necesita un test A/B, qué mejora se puede detectar con el tráfico disponible y si un resultado es concluyente.',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Cualquiera (navegador)',
+  inLanguage: 'es',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+  provider: { '@id': 'https://asesoriamadal.es/data#madal-data' },
+};
 ---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(toolLd)} />
 
 <DataFrame current="herramientas">
   <header class="hero page-hero">

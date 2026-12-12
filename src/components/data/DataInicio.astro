@@ -5,7 +5,7 @@
 // Hugo) ni testimonios inventados (ver web/CLAUDE.md). Los cuatro gráficos del
 // hero son ilustrativos y lo dicen.
 import DataFrame from './DataFrame.astro';
-import { SERVICIOS, BOOKING_URL, REVISION_MAILTO } from './dataServicios';
+import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS, DATA_LD } from './dataServicios';
 
 // --- Mini gráficos del hero (datos fijos e ilustrativos) ---
 // 1) Cohortes: filas = mes de primera compra, columnas = meses después. Triángulo con retención decreciente.
@@ -39,6 +39,8 @@ for (let i = 0; i < 70; i++) {
   puntos.push({ x, y, hot });
 }
 ---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(DATA_LD)} />
 
 <DataFrame current="landing">
   <header class="hero" id="top">
@@ -196,13 +198,6 @@ for (let i = 0; i < 70; i++) {
           <p>Cuánto tráfico y cuántos días necesita tu test, y si el resultado que ya tienes es concluyente.</p>
           <span class="pp-card-more mono">ABRIR →</span>
         </a>
-        <a class="panel pp-card" href="/pricing/calculadoras/tarifa-por-hora">
-          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
-          <span class="tool-state mono">DISPONIBLE</span>
-          <h3>Tarifa por hora y precio de un servicio</h3>
-          <p>Para autónomos: cuánto cobrar según tu neto, tus costes y tus impuestos.</p>
-          <span class="pp-card-more mono">ABRIR →</span>
-        </a>
         <div class="panel pp-card static soon">
           <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
           <span class="tool-state soon mono">EN CONSTRUCCIÓN</span>
@@ -256,7 +251,7 @@ for (let i = 0; i < 70; i++) {
         <div class="proc-step">
           <div class="n mono">PASO 01</div>
           <h3>Nos cuentas</h3>
-          <p>Por correo o en una llamada: qué quieres saber o qué tarea os quita tiempo.</p>
+          <p>{LLAMADAS_ACTIVAS ? 'Por correo o en una llamada' : 'Por correo'}: qué quieres saber o qué tarea os quita tiempo.</p>
           <span class="proc-arrow">→</span>
         </div>
         <div class="proc-step">
@@ -291,7 +286,7 @@ for (let i = 0; i < 70; i++) {
         </div>
         <div class="cta-row" style="margin-top:0;">
           <a class="btn btn-primary" href={REVISION_MAILTO} style="padding:14px 26px; font-size:14px;" data-umami-event="data_cta_revision">Pedir revisión gratis →</a>
-          <a class="btn btn-ghost" href={BOOKING_URL} data-umami-event="data_cta_llamada">Reservar llamada</a>
+          {LLAMADAS_ACTIVAS && <a class="btn btn-ghost" href={BOOKING_URL} data-umami-event="data_cta_llamada">Reservar llamada</a>}
         </div>
       </div>
     </div>

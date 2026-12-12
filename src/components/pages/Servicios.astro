@@ -142,6 +142,23 @@ const evoSeries = [
     </div>
   </section>
 
+  {lang === 'es' && (
+    // Asesoría de precios (2026-12-12): antes «Pricing» en Próximamente y luego línea aparte en /pricing.
+    // Solo en castellano porque la página /asesoria-de-precios solo existe en castellano. Sin precio
+    // publicado ni FAQs de precios (norma de Hugo): el detalle está en la página del servicio.
+    <section class="section" id="precios">
+      <div class="label-col"><p class="eyebrow">Asesoría de precios</p></div>
+      <div>
+        <h2 class="section-title">Cobra lo que vale tu trabajo</h2>
+        <p class="section-sub">Con tu contabilidad delante calculamos cuánto te cuesta de verdad cada servicio, te comparamos con tu sector y te damos una tarifa clara: el mínimo del que no bajar y cómo presentarla en paquetes. Es un servicio aparte de la cuota de la gestoría.</p>
+        <div class="servicios-cta">
+          <a class="btn btn-primary" href="/asesoria-de-precios">Ver la asesoría de precios</a>
+          <a class="btn btn-outline" href="/herramientas/tarifa-por-hora">Calcular mi tarifa gratis</a>
+        </div>
+      </div>
+    </section>
+  )}
+
   <section class="section" id="asistente">
     <div class="label-col"><p class="eyebrow">{s.asistente.eyebrow}</p></div>
     <div>

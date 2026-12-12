@@ -3,7 +3,12 @@
 // ../../../../MADAL-DATA-Hoja-de-ruta-6-meses.md, apartado 2. Si cambian allí,
 // cambiarlos aquí. Precios sin IVA.
 
-export const BOOKING_URL = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+import { LLAMADAS_ACTIVAS, LLAMADA } from '../../lib/llamadas';
+
+// Reserva de llamada: la misma de la gestoría (Calendly). Mientras dure la pausa
+// (LLAMADAS_ACTIVAS = false) los botones de llamada no se pintan.
+export { LLAMADAS_ACTIVAS };
+export const BOOKING_URL = LLAMADA;
 export const REVISION_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-%20Revisi%C3%B3n%20de%20mi%20caso';
 
 export interface Servicio {
@@ -123,3 +128,45 @@ export const SERVICIOS: Servicio[] = [
     calido: false,
   },
 ];
+
+// Datos estructurados (2026-12-12, SEO): la línea Madal Data como servicio profesional de la
+// organización de la web (mismo @id que el JSON-LD de Layout.astro) y un Service por cada servicio
+// con su precio «desde» como precio mínimo. Se usan en /data y en /data/servicios.
+const SITIO = 'https://asesoriamadal.es';
+const euros = (desde: string) => Number(desde.replace(/[^\d]/g, ''));
+
+export const DATA_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${SITIO}/data#madal-data`,
+  name: 'Madal Data',
+  url: `${SITIO}/data`,
+  description: 'Analítica de clientes y márgenes, experimentación, estudios de ubicación y automatización con IA para tiendas online y negocios con locales.',
+  parentOrganization: { '@id': `${SITIO}/#organization` },
+  areaServed: { '@type': 'Country', name: 'España' },
+  availableLanguage: ['es'],
+  knowsAbout: ['Analítica de clientes', 'Análisis de cohortes', 'Tests A/B', 'Análisis geográfico', 'Automatización de procesos', 'n8n', 'Inteligencia artificial'],
+};
+
+export const SERVICIOS_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Servicios de Madal Data',
+  itemListElement: SERVICIOS.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Service',
+      name: s.titulo,
+      description: s.resumen,
+      url: `${SITIO}/data/servicios#${s.id}`,
+      provider: { '@id': `${SITIO}/data#madal-data` },
+      areaServed: { '@type': 'Country', name: 'España' },
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'EUR',
+        priceSpecification: { '@type': 'PriceSpecification', minPrice: euros(s.desde), priceCurrency: 'EUR', valueAddedTaxIncluded: false },
+      },
+    },
+  })),
+};

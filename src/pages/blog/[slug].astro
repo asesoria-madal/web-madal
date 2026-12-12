@@ -14,6 +14,9 @@ export async function getStaticPaths() {
 
 interface Props { entry: CollectionEntry<'blog'>; }
 const { entry } = Astro.props;
+// Idiomas en los que existe este artículo (2026-12-12): los de precios que venían de /pricing solo
+// están en castellano, y sin esto el Layout anunciaba hreflang a /ca y /en que no existen.
+const localesAvailable = (await getCollection('blog', (e) => e.data.slug === entry.data.slug && publicado(e))).map((e) => e.data.lang);
 ---
 
 <Layout
@@ -25,6 +28,7 @@ const { entry } = Astro.props;
   ogType="article"
   articlePublishedTime={entry.data.date.toISOString()}
   articleModifiedTime={(entry.data.updatedDate ?? entry.data.date).toISOString()}
+  localesAvailable={localesAvailable}
 >
   <Articulo lang="es" entry={entry} />
 </Layout>

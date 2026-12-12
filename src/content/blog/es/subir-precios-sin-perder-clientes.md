@@ -1,5 +1,7 @@
 ---
+lang: es
 slug: subir-precios-sin-perder-clientes
+cat: finanzas
 title: 'Cómo subir tus precios sin perder clientes (y cuántos puedes perder antes de salir perdiendo)'
 description: 'Cuándo toca subir, cómo comunicarlo y una cuenta sencilla que te dice cuántos clientes puedes perder y aun así ganar lo mismo o más.'
 seoTitle: "Cómo subir precios sin perder clientes"
@@ -46,4 +48,4 @@ Revisa también cliente por cliente. No todos merecen la misma subida, y los pri
 
 Pasa. A veces el cliente que se marcha por una subida del 10 % era el que más tiempo te costaba y menos te pagaba. Para saber si compensó, compara tus ingresos netos antes y después, no solo el número de clientes.
 
-Para saber desde qué precio empiezas a salir perdiendo, [calcula tu tarifa mínima](/pricing/calculadoras/tarifa-por-hora). Y si quieres revisar qué clientes te dejan margen y cuáles no, [escríbenos](mailto:contacto@asesoriamadal.es).
+Para saber desde qué precio empiezas a salir perdiendo, [calcula tu tarifa mínima](/herramientas/tarifa-por-hora). Y si quieres revisar qué clientes te dejan margen y cuáles no, [cuéntanos tu caso en la asesoría de precios](/asesoria-de-precios).
