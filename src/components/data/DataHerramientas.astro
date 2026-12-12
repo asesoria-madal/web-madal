@@ -1,0 +1,50 @@
+---
+// Índice de herramientas de Madal Data (2026-12-07). Sustituye al índice de
+// calculadoras de Pricing (/pricing/calculadoras redirige aquí). Las que están
+// en construcción salen rotuladas como tales y sin enlace.
+import DataFrame from './DataFrame.astro';
+
+const tools = [
+  { estado: 'ok', meta: 'EXPERIMENTACIÓN', titulo: 'Calculadora de tests A/B', desc: 'Cuánto tráfico y cuántos días necesita tu test, qué mejora puedes detectar con tus visitas y si un resultado es concluyente.', href: '/data/herramientas/test-ab' },
+  { estado: 'ok', meta: 'PRECIOS · AUTÓNOMOS', titulo: 'Tarifa por hora', desc: 'Cuánto cobrar por hora según lo que quieres ganar, tus costes, tu cuota y tus impuestos.', href: '/pricing/calculadoras/tarifa-por-hora' },
+  { estado: 'ok', meta: 'PRECIOS · AUTÓNOMOS', titulo: 'Precio de un servicio', desc: 'El precio de un encargo concreto: horas, costes directos y margen, con el descuento máximo que puedes dar.', href: '/pricing/calculadoras/precio-servicio' },
+  { estado: 'soon', meta: 'CLIENTES Y MARGEN', titulo: 'Analizador de clientes y descuentos', desc: 'Sube la exportación de pedidos de Shopify o WooCommerce y mira recompra, valor de cada cliente y cuánto margen se lleva cada código. Sin instalar nada y sin que tus datos salgan de tu ordenador.' },
+  { estado: 'soon', meta: 'UBICACIÓN', titulo: 'Mapa de zonas de España', desc: 'Renta, población y competencia por código postal y sección censal, con datos abiertos del INE y OpenStreetMap.' },
+];
+---
+
+<DataFrame current="herramientas">
+  <header class="hero page-hero">
+    <div class="wrap">
+      <div class="fig">HERRAMIENTAS GRATUITAS</div>
+      <h1>Pruébalo <em>con tus números</em></h1>
+      <p class="dek">Herramientas que usamos en nuestro trabajo, abiertas para que las uses tú. Se calculan en tu navegador: no guardamos nada de lo que escribes ni de lo que subes.</p>
+      <p class="under mono">SIN REGISTRO · GRATIS · SE CALCULA EN TU NAVEGADOR</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="pp-grid">
+        {tools.map((t) => t.href ? (
+          <a class="panel pp-card" href={t.href}>
+            <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+            <span class="tool-state mono">DISPONIBLE</span>
+            <span class="pp-card-meta mono">{t.meta}</span>
+            <h2>{t.titulo}</h2>
+            <p>{t.desc}</p>
+            <span class="pp-card-more mono">ABRIR →</span>
+          </a>
+        ) : (
+          <div class="panel pp-card static soon">
+            <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+            <span class="tool-state soon mono">EN CONSTRUCCIÓN</span>
+            <span class="pp-card-meta mono">{t.meta}</span>
+            <h2>{t.titulo}</h2>
+            <p>{t.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</DataFrame>

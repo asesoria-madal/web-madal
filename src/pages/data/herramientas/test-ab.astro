@@ -1,0 +1,20 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DataTestAB from '../../../components/data/DataTestAB.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/herramientas/test-ab"
+  active="none"
+  title="Calculadora de tests A/B: tamaño de muestra, duración y significancia · Madal Data"
+  description="Calcula cuántas visitas y días necesita tu test A/B, qué mejora puedes detectar con tu tráfico y si tu resultado es concluyente. Gratis y en tu navegador."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Herramientas', path: '/data/herramientas' }, { name: 'Test A/B', path: '/data/herramientas/test-ab' }]}
+>
+  <DataTestAB />
+</Layout>

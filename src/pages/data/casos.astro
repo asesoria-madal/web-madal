@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DataCasos from '../../components/data/DataCasos.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/casos"
+  active="none"
+  title="Casos: automatizaciones e IA en producción · Madal Data"
+  description="Cómo automatizamos la facturación, las altas de clientes y la publicación en LinkedIn con IA en nuestra propia gestoría, y qué aprendimos."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Casos', path: '/data/casos' }]}
+>
+  <DataCasos />
+</Layout>

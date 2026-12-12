@@ -1,0 +1,125 @@
+// Catálogo de servicios de Madal Data (2026-12-07). Una sola fuente para la
+// portada, la página de servicios y la de precios. Contenido y precios «desde»:
+// ../../../../MADAL-DATA-Hoja-de-ruta-6-meses.md, apartado 2. Si cambian allí,
+// cambiarlos aquí. Precios sin IVA.
+
+export const BOOKING_URL = 'https://meetings-eu1.hubspot.com/asesoria-madal';
+export const REVISION_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-%20Revisi%C3%B3n%20de%20mi%20caso';
+
+export interface Servicio {
+  id: string;
+  n: string;
+  etiqueta: string;
+  titulo: string;
+  resumen: string;
+  preguntas: string[];
+  entregas: string[];
+  datos: string[];
+  paraQuien: string;
+  aviso?: { texto: string; enlace?: { href: string; texto: string } };
+  desde: string;
+  formato: string;
+  calido: boolean;
+}
+
+export const SERVICIOS: Servicio[] = [
+  {
+    id: 'clientes',
+    n: '01',
+    etiqueta: 'CLIENTES Y MARGEN',
+    titulo: 'Quién te compra y qué te deja margen',
+    resumen: 'Cohortes, recompra, valor de cada cliente y quién está a punto de irse. Y cuánto margen se lleva cada descuento y cada código promocional.',
+    preguntas: [
+      '¿Qué parte de lo que facturas viene de clientes que repiten?',
+      '¿Cuánto vale un cliente según cómo llegó o qué compró primero?',
+      '¿Qué descuentos traen ventas y cuáles solo regalan margen?',
+      '¿Quién ha dejado de comprarte y cuándo conviene escribirle?',
+      '¿Están tus precios donde deberían para el margen que buscas?',
+    ],
+    entregas: [
+      'Informe con cohortes, recompra y valor del cliente por canal y primer producto',
+      'Coste real de cada descuento y código, en euros de margen',
+      'Lista priorizada de qué cambiar y qué probar después',
+      'Sesión para leer los resultados juntos',
+    ],
+    datos: ['Exportación de pedidos de Shopify, WooCommerce o tu ERP (unos 2 años si es posible)', 'Coste de producto o margen aproximado por categoría'],
+    paraQuien: 'Tiendas online y comercios con historial de ventas por cliente, de cualquier tamaño.',
+    desde: '690 €',
+    formato: 'Proyecto de 2 a 3 semanas',
+    calido: false,
+  },
+  {
+    id: 'experimentacion',
+    n: '02',
+    etiqueta: 'EXPERIMENTACIÓN',
+    titulo: 'Saber si un cambio funciona de verdad',
+    resumen: 'Tests A/B y de precio bien diseñados: tamaño de muestra, duración y análisis decididos antes de empezar. Y revisión de los tests que ya hiciste.',
+    preguntas: [
+      '¿Tus «ganadores» de tests anteriores lo eran, o era ruido?',
+      '¿Cuánto tráfico necesitas para detectar la mejora que buscas?',
+      '¿Subir el precio un 5 % te hace perder más ventas de las que compensa?',
+      '¿Qué probar primero para aprender más en menos tiempo?',
+    ],
+    entregas: [
+      'Revisión de tus tests pasados: cuáles eran concluyentes y cuáles no',
+      'Hoja de ruta de experimentos ordenada por impacto y viabilidad',
+      'Diseño y análisis de cada test, con su intervalo de confianza',
+      'Experimentos de precio con control, sin aplicarlos a todo el catálogo',
+    ],
+    datos: ['Acceso de lectura a tu analítica (GA4 o similar) o resultados exportados de tu herramienta de tests', 'Tráfico y conversiones de las páginas que quieres probar'],
+    paraQuien: 'Tiendas con tráfico suficiente para que un test diga algo.',
+    aviso: { texto: 'Con poco tráfico, un test A/B solo detecta cambios grandes. Compruébalo antes con la calculadora.', enlace: { href: '/data/herramientas/test-ab', texto: 'Calcular mi tráfico necesario' } },
+    desde: '1.200 €',
+    formato: 'Programa de 2 a 3 meses',
+    calido: true,
+  },
+  {
+    id: 'ubicacion',
+    n: '03',
+    etiqueta: 'UBICACIÓN',
+    titulo: 'Dónde están tus clientes y dónde crecer',
+    resumen: 'Puntuamos zonas y locales con renta, población, competencia y accesibilidad, y estimamos cuánto venderías. Para tiendas online: dónde se concentran tus compradores.',
+    preguntas: [
+      '¿Cuál de estos tres locales tiene más sentido alquilar?',
+      '¿En qué barrios o ciudades se concentran tus compradores online?',
+      '¿Dónde abrir una tienda física o un punto de recogida?',
+      '¿Cuánto le quitaría un local nuevo a los que ya tienes?',
+    ],
+    entregas: [
+      'Mapa interactivo con la puntuación de cada zona o local candidato',
+      'Ventas estimadas por zona y sus supuestos, por escrito',
+      'Área de influencia y canibalización entre locales',
+      'Informe con la recomendación y sus riesgos',
+    ],
+    datos: ['Direcciones de tus locales o códigos postales de tus pedidos', 'Candidatos que estés valorando, si los hay'],
+    paraQuien: 'Cadenas, franquicias y tiendas online que se plantean dar el salto a lo físico.',
+    aviso: { texto: 'Partimos de datos públicos y gratuitos (INE, Catastro, OpenStreetMap, datos abiertos municipales). Si hiciera falta un dato de pago, te lo decimos antes.' },
+    desde: '1.490 €',
+    formato: 'Estudio de 2 a 4 semanas',
+    calido: true,
+  },
+  {
+    id: 'automatizacion',
+    n: '04',
+    etiqueta: 'AUTOMATIZACIÓN E IA',
+    titulo: 'Lo que hacéis a mano, hecho solo',
+    resumen: 'Flujos con n8n, agentes con IA y procesos administrativos conectados: facturas, altas, informes, CRM. Con avisos cuando algo falla, no cajas negras.',
+    preguntas: [
+      '¿Qué tarea repetís cada semana que nadie quiere hacer?',
+      '¿Cuántas veces se copia el mismo dato entre programas?',
+      '¿Qué parte de leer, clasificar o responder podría hacer una IA con supervisión?',
+      '¿Os enteráis cuando un proceso automático falla?',
+    ],
+    entregas: [
+      'Mapa del proceso actual y del automatizado, con lo que ahorra',
+      'Flujos montados en tu servidor o en el nuestro, con avisos de error',
+      'Documentación para que tu equipo lo entienda y lo pueda tocar',
+      'Un mes de ajuste después de ponerlo en marcha',
+    ],
+    datos: ['Acceso a los programas que intervienen (CRM, facturación, correo, hojas de cálculo)', 'Una persona de tu equipo que conozca el proceso de hoy'],
+    paraQuien: 'Pymes con procesos repetitivos entre varios programas.',
+    desde: '2.000 €',
+    formato: 'Por flujo, de 2 a 6 semanas',
+    calido: false,
+  },
+];

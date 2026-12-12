@@ -57,7 +57,7 @@ const PRICING_DE: Record<string, { href: string; titulo: string; desc: string }>
   'mejorar-rentabilidad-negocio': { href: '/pricing/blog/subir-precios-sin-perder-clientes', titulo: 'Cómo subir precios sin perder clientes', desc: 'Calcula cuántos clientes puedes perder y seguir ganando lo mismo' },
   'tarifa-plana-cuota-autonomos-2026': { href: '/pricing/calculadoras/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Cuánto cobrar por hora teniendo en cuenta tu cuota, tus gastos y tus impuestos' },
   'reservar-dinero-impuestos-autonomo': { href: '/pricing/blog/cuanto-te-queda-de-cada-factura-autonomo', titulo: 'De cada 100 € que facturas, cuántos son tuyos', desc: 'Un ejemplo con IVA, retención, cuota, gastos e IRPF' },
-  'leer-balance-y-pyg': { href: '/pricing', titulo: 'Madal Pricing', desc: 'Revisamos tus precios a partir de tu balance' },
+  'leer-balance-y-pyg': { href: '/pricing/calculadoras/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Si tu margen sale bajo, mira qué precio necesitas para el margen que quieres' },
 };
 const pricingTool = lang === 'es' ? PRICING_DE[entry.data.slug] : undefined;
 
@@ -156,7 +156,7 @@ const faqLd = relatedFaqs.length > 0 ? {
 
   {pricingTool && (
     <a class="article-tool" href={pricingTool.href} data-umami-event="articulo_pricing" data-umami-event-articulo={entry.data.slug}>
-      <span class="article-tool-eyebrow">Madal Pricing</span>
+      <span class="article-tool-eyebrow">Herramienta gratuita</span>
       <strong>{pricingTool.titulo}</strong>
       <span>{pricingTool.desc} →</span>
     </a>

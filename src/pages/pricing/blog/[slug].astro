@@ -20,7 +20,7 @@ const { entry } = Astro.props;
   lang="es"
   path={`/pricing/blog/${entry.data.slug}`}
   active="none"
-  title={pageTitle(entry.data.seoTitle ?? entry.data.title, 'Madal Pricing')}
+  title={pageTitle(entry.data.seoTitle ?? entry.data.title, 'Madal Data')}
   description={entry.data.seoDescription ?? entry.data.description}
   ogType="article"
   articlePublishedTime={entry.data.date.toISOString()}
@@ -28,7 +28,7 @@ const { entry } = Astro.props;
   showCtaFinal={false}
   hideHeader={true}
   localesAvailable={['es']}
-  breadcrumbs={[{ name: 'Madal Pricing', path: '/pricing' }, { name: 'Blog', path: '/pricing/blog' }, { name: entry.data.title, path: `/pricing/blog/${entry.data.slug}` }]}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Blog', path: '/pricing/blog' }, { name: entry.data.title, path: `/pricing/blog/${entry.data.slug}` }]}
 >
   <PricingArticulo entry={entry} />
 </Layout>

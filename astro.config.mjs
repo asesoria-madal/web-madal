@@ -21,6 +21,13 @@ export default defineConfig({
     // La línea Pricing reorganizó sus calculadoras bajo /pricing/calculadoras (2026-11-21).
     '/pricing/calculadora-tarifa': '/pricing/calculadoras/tarifa-por-hora',
     '/pricing/calculadora-servicio': '/pricing/calculadoras/precio-servicio',
+    // Madal Pricing se integra en Madal Data (2026-12-07): las páginas de la
+    // marca Pricing llevan a sus equivalentes de Data. Calculadoras y blog
+    // siguen en /pricing/... (ver src/components/pricing/PricingFrame.astro).
+    '/pricing': '/data',
+    '/pricing/que-hacemos': '/data/servicios#clientes',
+    '/pricing/planes': '/data/precios',
+    '/pricing/calculadoras': '/data/herramientas',
     '/en/blog/how-much-does-an-online-accounting-firm-cost-in-spain': '/en/blog/precio-gestoria-online-2026',
   },
   adapter: vercel(),

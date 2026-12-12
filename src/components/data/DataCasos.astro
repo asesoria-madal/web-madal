@@ -1,0 +1,109 @@
+---
+// Casos de Madal Data (2026-12-07). Solo casos reales: automatizaciones que
+// funcionan en la propia Asesoría Madal (el cliente somos nosotros). Sin datos
+// de clientes ni cifras que no podamos sostener: no se publican horas ahorradas
+// porque no están medidas. Los hechos salen de n8n-workflows/CLAUDE.md y de
+// los procesos documentados. Cuando haya casos de cliente o de laboratorio
+// con datos públicos, se añaden aquí rotulados como tales.
+import DataFrame from './DataFrame.astro';
+import { REVISION_MAILTO } from './dataServicios';
+
+const casos = [
+  {
+    id: 'facturacion',
+    tipo: 'AUTOMATIZACIÓN',
+    titulo: 'Facturas y cobros que salen solos',
+    chips: ['n8n', 'Cegid', 'GoCardless', 'Google Drive', 'Supabase'],
+    problema: 'El programa de facturación genera todas las facturas del mes en un único PDF y solo envía correos en un idioma. Después, cada cobro domiciliado había que crearlo a mano, cada uno en el día de pago pactado con el cliente.',
+    solucion: [
+      'Se deja el PDF del mes en una carpeta y un flujo lo parte en una factura por cliente, leyendo el número impreso en cada página.',
+      'Cada factura sale por correo en el idioma del cliente y se sube a su área privada del portal.',
+      'El cobro domiciliado se crea solo, en el día de pago de cada cliente.',
+    ],
+    aprendido: 'La parte importante es saber cuándo no actuar: si el cliente tiene otra domiciliación activa, si el emparejamiento no es seguro, si el importe es inusual o si el cobro ya existe, no se cobra y queda en un resumen para revisarlo a mano. Cada cobro lleva una clave única, así que repetir el proceso nunca cobra dos veces.',
+  },
+  {
+    id: 'altas',
+    tipo: 'AUTOMATIZACIÓN',
+    titulo: 'Un alta de cliente que se hace sola',
+    chips: ['n8n', 'Supabase', 'HubSpot', 'Google Drive', 'Astro'],
+    problema: 'Dar de alta a un cliente suponía repetir los mismos datos en el CRM, crear carpetas, enviar el formulario adecuado según el idioma y acordarse de dar acceso al portal cuando lo devolvía.',
+    solucion: [
+      'Al crear la ficha del cliente, un flujo crea el contacto, la oportunidad y la tarea en el CRM, su carpeta de documentos con la estructura de siempre y le envía el formulario en su idioma.',
+      'Cuando responde, se comprueba que los datos coinciden, recibe un único correo con su acceso y los siguientes pasos, el equipo recibe el aviso y la oportunidad avanza de etapa.',
+      'El CRM y la base de datos del portal se mantienen sincronizados en los dos sentidos.',
+    ],
+    aprendido: 'Al principio salían dos correos de bienvenida a la vez y confundían al cliente: ahora es uno solo, enviado cuando de verdad sirve. Las llamadas entre sistemas van protegidas con una cabecera secreta; sin ella, fallaban en silencio, así que se vigilan.',
+  },
+  {
+    id: 'linkedin',
+    tipo: 'IA GENERATIVA',
+    titulo: 'Posts con IA que no se inventan nada',
+    chips: ['n8n', 'Gemini', 'API de LinkedIn', 'GitHub'],
+    problema: 'Publicar con regularidad en LinkedIn a partir de los artículos del blog, sin dedicarle horas y sin que una IA se invente cifras, normas o clientes.',
+    solucion: [
+      'Cada semana, un modelo de IA lee el texto completo de los artículos que aún no tienen publicaciones y escribe varias, con la prohibición explícita de añadir datos que no estén en el artículo.',
+      'Las publicaciones esperan en una cola que se puede revisar, aplazar o quitar, y salen solas dos días por semana con un comentario que enlaza al artículo.',
+      'Antes de publicar, cada post se reserva: si algo falla a mitad, nunca se publica dos veces.',
+    ],
+    aprendido: 'Los modelos gratuitos se saturan: el alias «el más reciente» devolvía errores por sobrecarga y bloqueaba el flujo. Ahora usa un modelo fijo con otro de reserva. Y LinkedIn cortaba los posts en el primer paréntesis, por su formato interno, hasta que se escaparon esos caracteres.',
+  },
+];
+---
+
+<DataFrame current="casos">
+  <header class="hero page-hero" id="top">
+    <div class="wrap">
+      <div class="fig">CASOS</div>
+      <h1>Empezamos <em>por nosotros</em></h1>
+      <p class="dek">Antes de vender automatizaciones, las montamos para nuestra propia gestoría. Funcionan cada día, con clientes reales, y aquí contamos cómo están hechas y qué salió mal por el camino.</p>
+      <p class="under mono">CASOS INTERNOS · EL CLIENTE SOMOS NOSOTROS · SIN DATOS DE TERCEROS</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      {casos.map((c, i) => (
+        <article class="caso reveal" id={c.id}>
+          <div class="caso-meta">
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="tipo">CASO INTERNO · {c.tipo}</span>
+            <div class="chips">{c.chips.map((ch) => <span>{ch}</span>)}</div>
+          </div>
+          <div>
+            <h2>{c.titulo}</h2>
+            <div class="caso-cols">
+              <div><h3>El problema</h3><p>{c.problema}</p></div>
+              <div><h3>Lo que montamos</h3><ul>{c.solucion.map((s) => <li>{s}</li>)}</ul></div>
+              <div><h3>Lo que aprendimos</h3><p>{c.aprendido}</p></div>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="proximos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="fig">PRÓXIMOS CASOS</div>
+        <h2>Lo siguiente: análisis con datos públicos</h2>
+        <p>Estamos preparando casos de análisis de clientes y descuentos con conjuntos de datos públicos de tiendas online reales, y un estudio de ubicación en Barcelona con datos abiertos. Irán rotulados como casos de laboratorio, no de cliente.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-final" id="cta">
+    <div class="wrap">
+      <div class="panel cta-panel reveal">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <div>
+          <div class="fig" style="margin-bottom:12px;">¿TE SUENA ALGUNO?</div>
+          <h2>Cuéntanos qué hacéis a mano.</h2>
+          <p>Te decimos qué parte se puede automatizar, con qué herramientas y desde cuánto, antes de que pagues nada.</p>
+        </div>
+        <a class="btn btn-primary" href={REVISION_MAILTO} style="padding:14px 26px; font-size:14px;" data-umami-event="data_casos_revision">Pedir revisión gratis →</a>
+      </div>
+    </div>
+  </section>
+</DataFrame>

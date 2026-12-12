@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DataHerramientas from '../../components/data/DataHerramientas.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/herramientas"
+  active="none"
+  title="Herramientas gratuitas de datos y precios · Madal Data"
+  description="Calculadora de tests A/B, tarifa por hora y precio de un servicio. Gratis, sin registro y calculadas en tu navegador."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Herramientas', path: '/data/herramientas' }]}
+>
+  <DataHerramientas />
+</Layout>

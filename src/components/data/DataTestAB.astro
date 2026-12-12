@@ -1,0 +1,245 @@
+---
+// Calculadora de tests A/B de Madal Data (2026-12-07): herramienta 1 de la hoja
+// de ruta. Todo se calcula en el navegador (src/lib/abtest.ts); no se envía nada.
+import DataFrame from './DataFrame.astro';
+import { REVISION_MAILTO } from './dataServicios';
+---
+
+<DataFrame current="herramientas">
+  <header class="hero page-hero">
+    <div class="wrap">
+      <p class="pp-crumb mono"><a href="/data/herramientas">HERRAMIENTAS</a> › TEST A/B</p>
+      <div class="fig" style="margin-top:18px;">CALCULADORA GRATUITA</div>
+      <h1>¿Tu test A/B <em>dice algo</em>?</h1>
+      <p class="dek">Calcula cuánto tráfico y cuántos días necesitas antes de empezar, o comprueba si el resultado que ya tienes es concluyente. Se calcula en tu navegador: no guardamos nada.</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap" id="abtest">
+      <div class="ab-tabs" role="tablist" aria-label="Modo de la calculadora">
+        <button type="button" role="tab" aria-selected="true" aria-controls="ab-plan" id="tab-plan" data-tab="plan">Planificar un test</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="ab-res" id="tab-res" data-tab="res">Analizar un resultado</button>
+      </div>
+
+      <div class="ab-panel panel pp-calc" id="ab-plan" role="tabpanel" aria-labelledby="tab-plan">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <form class="pp-form" novalidate data-form="plan">
+          <label class="pp-field">
+            <span>Conversión actual (%)</span>
+            <input type="number" name="p" inputmode="decimal" min="0.01" max="99" step="0.1" value="2" />
+            <small>De cada 100 visitas a la página que pruebas, cuántas compran (o hacen lo que mides).</small>
+          </label>
+          <label class="pp-field">
+            <span>Mejora mínima que quieres detectar (%)</span>
+            <input type="number" name="mde" inputmode="decimal" min="1" max="500" step="1" value="10" />
+            <small>Relativa: un 10 % sobre un 2 % es pasar al 2,2 %.</small>
+          </label>
+          <label class="pp-field">
+            <span>Visitas al día que entran en el test</span>
+            <input type="number" name="v" inputmode="numeric" min="1" step="100" value="3000" />
+            <small>Sumando todas las variantes.</small>
+          </label>
+          <label class="pp-field">
+            <span>Confianza</span>
+            <select name="conf"><option value="0.10">90 %</option><option value="0.05" selected>95 %</option><option value="0.01">99 %</option></select>
+          </label>
+          <label class="pp-field">
+            <span>Potencia</span>
+            <select name="pot"><option value="0.8" selected>80 %</option><option value="0.9">90 %</option></select>
+            <small>Probabilidad de detectar la mejora si de verdad existe.</small>
+          </label>
+        </form>
+        <div class="pp-result" aria-live="polite">
+          <div class="pp-big">
+            <span class="pp-big-lbl mono">DURACIÓN NECESARIA</span>
+            <span class="pp-big-num mono" data-p="dias">–</span>
+            <span class="pp-big-sub mono" data-p="semanas"></span>
+          </div>
+          <dl>
+            <div><dt>Visitas por variante</dt><dd data-p="n">–</dd></div>
+            <div><dt>Visitas en total</dt><dd data-p="tot">–</dd></div>
+            <div><dt>Conversiones esperadas por variante</dt><dd data-p="conv">–</dd></div>
+          </dl>
+          <p class="ab-warn" data-p="aviso" hidden></p>
+          <div>
+            <p class="pp-table-title mono">CON TU TRÁFICO, QUÉ MEJORA PUEDES DETECTAR</p>
+            <table class="pp-table">
+              <thead><tr><th>Si el test dura</th><th>Mejora mínima detectable</th></tr></thead>
+              <tbody data-p="tabla"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="ab-panel panel pp-calc" id="ab-res" role="tabpanel" aria-labelledby="tab-res" hidden>
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <form class="pp-form" novalidate data-form="res">
+          <p class="pp-step mono pp-wide"><b>A</b> VERSIÓN ACTUAL</p>
+          <label class="pp-field"><span>Visitantes</span><input type="number" name="nA" inputmode="numeric" min="1" step="1" value="12000" /></label>
+          <label class="pp-field"><span>Conversiones</span><input type="number" name="cA" inputmode="numeric" min="0" step="1" value="240" /></label>
+          <p class="pp-step mono pp-wide"><b>B</b> VERSIÓN NUEVA</p>
+          <label class="pp-field"><span>Visitantes</span><input type="number" name="nB" inputmode="numeric" min="1" step="1" value="12100" /></label>
+          <label class="pp-field"><span>Conversiones</span><input type="number" name="cB" inputmode="numeric" min="0" step="1" value="285" /></label>
+          <label class="pp-field pp-wide">
+            <span>Confianza</span>
+            <select name="conf"><option value="0.10">90 %</option><option value="0.05" selected>95 %</option><option value="0.01">99 %</option></select>
+          </label>
+        </form>
+        <div class="pp-result" aria-live="polite">
+          <div class="pp-big">
+            <span class="pp-big-lbl mono">MEJORA OBSERVADA DE B SOBRE A</span>
+            <span class="pp-big-num mono" data-r="mejora">–</span>
+            <span class="pp-big-sub mono" data-r="ic"></span>
+          </div>
+          <div>
+            <div class="ab-ci" data-r="ci" aria-hidden="true"><span class="zero"></span><span class="bar"></span><span class="pt"></span></div>
+            <div class="ab-ci-lbl"><span data-r="ciMin"></span><span>0 % = SIN EFECTO</span><span data-r="ciMax"></span></div>
+          </div>
+          <p class="ab-verdict" data-r="veredicto">–</p>
+          <dl>
+            <div><dt>Conversión A</dt><dd data-r="pA">–</dd></div>
+            <div><dt>Conversión B</dt><dd data-r="pB">–</dd></div>
+            <div><dt>p-valor</dt><dd data-r="pv">–</dd></div>
+          </dl>
+          <p class="ab-warn" data-r="srm" hidden></p>
+          <p class="ab-warn" data-r="pocas" hidden></p>
+          <p class="pp-note mono">SI MIRASTE EL RESULTADO CADA DÍA Y PARASTE AL VER «SIGNIFICATIVO», ESTE CÁLCULO ES DEMASIADO OPTIMISTA: DECIDE LA DURACIÓN ANTES Y RESPÉTALA.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pp-explica">
+      <div class="section-head">
+        <div class="fig">CÓMO SE CALCULA</div>
+        <h2>Lo que hay detrás, sin trampas</h2>
+      </div>
+      <ol>
+        <li><strong>Tamaño de muestra.</strong> Fórmula clásica para comparar dos proporciones con contraste bilateral y reparto 50/50. Es la misma base que usan las calculadoras de referencia.</li>
+        <li><strong>Duración.</strong> Visitas necesarias entre visitas diarias, redondeado a semanas completas: el comportamiento cambia según el día, y un test que no cubre semanas enteras mezcla efectos.</li>
+        <li><strong>Resultado.</strong> Contraste de dos proporciones y un intervalo de confianza de la mejora relativa. Si el intervalo incluye el 0 %, el test no permite decir que B sea mejor ni peor.</li>
+        <li><strong>Reparto descompensado.</strong> Si las visitas no se reparten como deberían entre A y B, suele haber un fallo técnico en el test, y el resultado no es fiable aunque sea «significativo».</li>
+      </ol>
+      <p>Supone una métrica de sí o no (compra o no compra) y visitantes independientes. Para ingresos por visitante, varias variantes o tests que se miran a diario, hace falta otro análisis: <a href={REVISION_MAILTO} style="color:var(--accent-strong)">te lo hacemos en la revisión gratuita</a>.</p>
+    </div>
+  </section>
+</DataFrame>
+
+<script>
+  import { muestraPorVariante, mdeConMuestra, analizarTest } from '../../lib/abtest';
+
+  function initAbTest() {
+    const raiz = document.getElementById('abtest');
+    if (!raiz || raiz.dataset.listo) return;
+    raiz.dataset.listo = '1';
+    const ent = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
+    const pct = (x: number, d = 1) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }).format(x * 100) + ' %';
+    const signo = (x: number) => (x > 0 ? '+' : '') + pct(x);
+
+    // pestañas
+    const tabs = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((o) => {
+        const sel = o === t;
+        o.setAttribute('aria-selected', String(sel));
+        (document.getElementById(o.getAttribute('aria-controls') || '') as HTMLElement).hidden = !sel;
+      });
+    }));
+
+    // planificar
+    const fp = raiz.querySelector<HTMLFormElement>('[data-form="plan"]')!;
+    const P = (k: string) => raiz.querySelector<HTMLElement>(`[data-p="${k}"]`)!;
+    const planificar = () => {
+      const d = new FormData(fp);
+      const p = Number(d.get('p')) / 100;
+      const mde = Number(d.get('mde')) / 100;
+      const v = Number(d.get('v'));
+      const alpha = Number(d.get('conf'));
+      const pot = Number(d.get('pot'));
+      const n = muestraPorVariante(p, mde, alpha, pot);
+      const aviso = P('aviso');
+      if (!Number.isFinite(n) || !(v > 0)) {
+        P('dias').textContent = '–'; P('semanas').textContent = ''; P('n').textContent = '–'; P('tot').textContent = '–'; P('conv').textContent = '–'; P('tabla').innerHTML = '';
+        aviso.hidden = false; aviso.textContent = 'Revisa los datos: la conversión con la mejora no puede pasar del 100 %.';
+        return;
+      }
+      const dias = Math.ceil((2 * n) / v);
+      const semanas = Math.max(1, Math.ceil(dias / 7));
+      P('dias').textContent = `${ent.format(dias)} ${dias === 1 ? 'día' : 'días'}`;
+      P('semanas').textContent = `REDONDEA A ${semanas} ${semanas === 1 ? 'SEMANA COMPLETA' : 'SEMANAS COMPLETAS'} (${semanas * 7} DÍAS)`;
+      P('n').textContent = ent.format(n);
+      P('tot').textContent = ent.format(2 * n);
+      P('conv').textContent = ent.format(n * p);
+      P('tabla').innerHTML = [1, 2, 4, 8].map((s) => {
+        const m = mdeConMuestra(p, (v * 7 * s) / 2, alpha, pot);
+        return `<tr><td>${s} ${s === 1 ? 'semana' : 'semanas'}</td><td>${Number.isFinite(m) ? '+' + pct(m, 0) : 'no detectable'}</td></tr>`;
+      }).join('');
+      if (dias > 56) {
+        aviso.hidden = false;
+        aviso.textContent = 'Más de 8 semanas es demasiado: en ese tiempo cambian la temporada, las campañas y el propio tráfico. Prueba cambios más ambiciosos o una métrica con más conversiones (añadir al carrito en vez de comprar).';
+      } else aviso.hidden = true;
+    };
+    fp.addEventListener('input', planificar);
+    fp.addEventListener('submit', (e) => e.preventDefault());
+    planificar();
+
+    // analizar
+    const fr = raiz.querySelector<HTMLFormElement>('[data-form="res"]')!;
+    const R = (k: string) => raiz.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+    const analizar = () => {
+      const d = new FormData(fr);
+      const nA = Number(d.get('nA')), cA = Number(d.get('cA')), nB = Number(d.get('nB')), cB = Number(d.get('cB'));
+      const alpha = Number(d.get('conf'));
+      const r = analizarTest(nA, cA, nB, cB, alpha);
+      const ver = R('veredicto');
+      if (!r) {
+        ['mejora', 'pA', 'pB', 'pv'].forEach((k) => (R(k).textContent = '–'));
+        R('ic').textContent = ''; ver.className = 'ab-verdict'; ver.textContent = 'Revisa los datos: las conversiones no pueden superar a los visitantes y A necesita al menos una conversión.';
+        R('srm').hidden = true; R('pocas').hidden = true; return;
+      }
+      const conf = Math.round((1 - alpha) * 100);
+      R('mejora').textContent = signo(r.mejora);
+      R('ic').textContent = Number.isFinite(r.icMejora[0]) ? `INTERVALO AL ${conf} %: DE ${signo(r.icMejora[0])} A ${signo(r.icMejora[1])}` : '';
+      R('pA').textContent = pct(r.pA, 2);
+      R('pB').textContent = pct(r.pB, 2);
+      R('pv').textContent = r.pValor < 0.0001 ? '< 0,0001' : new Intl.NumberFormat('es-ES', { maximumFractionDigits: 4 }).format(r.pValor);
+      // barra del intervalo, escala simétrica alrededor de 0
+      const [lo, hi] = r.icMejora;
+      const lim = Math.max(0.05, Math.abs(lo || 0), Math.abs(hi || 0), Math.abs(r.mejora)) * 1.15;
+      const x = (v: number) => `${((v + lim) / (2 * lim)) * 100}%`;
+      const ci = R('ci');
+      (ci.querySelector('.zero') as HTMLElement).style.left = x(0);
+      const bar = ci.querySelector('.bar') as HTMLElement;
+      if (Number.isFinite(lo)) { bar.style.left = x(lo); bar.style.width = `${((hi - lo) / (2 * lim)) * 100}%`; bar.style.display = ''; } else bar.style.display = 'none';
+      (ci.querySelector('.pt') as HTMLElement).style.left = x(r.mejora);
+      R('ciMin').textContent = signo(-lim);
+      R('ciMax').textContent = signo(lim);
+      bar.style.background = r.pValor < alpha ? '' : 'var(--accent2)';
+      if (r.pValor < alpha) {
+        ver.className = 'ab-verdict ok';
+        ver.textContent = r.mejora > 0
+          ? `Concluyente al ${conf} %: B convierte mejor que A. La mejora real está probablemente entre ${signo(lo)} y ${signo(hi)}.`
+          : `Concluyente al ${conf} %: B convierte peor que A. Mejor no aplicarlo.`;
+      } else {
+        ver.className = 'ab-verdict no';
+        ver.textContent = `No concluyente al ${conf} %: con estos datos, la diferencia puede ser ruido. El intervalo incluye el 0 %, así que B podría ser igual o incluso peor que A.`;
+      }
+      const srm = R('srm');
+      if (r.pReparto < 0.001) {
+        srm.hidden = false;
+        srm.textContent = `Ojo: el reparto de visitas entre A y B está descompensado (p = ${r.pReparto.toExponential(1)}). Suele indicar un fallo técnico en el test; revísalo antes de fiarte del resultado.`;
+      } else srm.hidden = true;
+      const pocas = R('pocas');
+      if (Math.min(cA, cB) < 100) {
+        pocas.hidden = false;
+        pocas.textContent = 'Hay menos de 100 conversiones en alguna variante: el resultado es poco estable y la aproximación usada pierde precisión.';
+      } else pocas.hidden = true;
+    };
+    fr.addEventListener('input', analizar);
+    fr.addEventListener('submit', (e) => e.preventDefault());
+    analizar();
+  }
+  document.addEventListener('astro:page-load', initAbTest);
+</script>

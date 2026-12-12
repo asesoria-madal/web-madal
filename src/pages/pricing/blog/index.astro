@@ -12,13 +12,13 @@ const posts = await getPricingPosts();
   lang="es"
   path="/pricing/blog"
   active="none"
-  title="Blog de precios para autónomos · Madal Pricing"
+  title="Blog de precios para autónomos · Madal Data"
   description="Cómo poner precio a tu trabajo siendo autónomo: tarifa por hora, presupuestos, subidas de precio y margen real, explicado con números."
   noindex={posts.length === 0}
   showCtaFinal={false}
   hideHeader={true}
   localesAvailable={['es']}
-  breadcrumbs={[{ name: 'Madal Pricing', path: '/pricing' }, { name: 'Blog', path: '/pricing/blog' }]}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Blog', path: '/pricing/blog' }]}
 >
   <PricingBlog posts={posts} />
 </Layout>
