@@ -9,7 +9,7 @@ import Layout from '../../layouts/Layout.astro';
 export const prerender = true;
 ---
 
-<Layout noindex lang="es" path="/portal/avisos" active="none" title="Avisos del portal · Asesoría Madal" description="Gestión interna de los avisos del área de clientes." showCtaFinal={false} hideWhatsapp>
+<Layout noindex lang="es" path="/portal/avisos" active="none" title="Avisos del portal · Asesoría Madal" description="Gestión interna de los avisos del área de clientes." showCtaFinal={false} hideWhatsapp hideHeader>
   <div class="av">
     <div id="av-cargando"><p>Cargando…</p></div>
     <div id="av-sin-sesion" hidden><p>Entra primero en el <a href="/portal" data-astro-reload>área de clientes</a> con tu cuenta de administrador y vuelve aquí.</p></div>
