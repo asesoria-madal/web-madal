@@ -115,6 +115,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
                esas páginas no arrancan con la navegación sin recarga de ClientRouter. -->
           <nav id="app-nav-equipo" class="app-nav app-nav-equipo" aria-label={t.admin.equipo.titulo} hidden>
             <p class="app-nav-equipo-titulo">{t.admin.equipo.titulo}</p>
+            <a class="app-nav-equipo-link" href="/portal/equipo" data-astro-reload>{t.admin.equipo.panel}</a>
             <a class="app-nav-equipo-link" href="/portal/revision" data-astro-reload>{t.admin.equipo.contabilizar}</a>
             <a class="app-nav-equipo-link" href="/portal/revision-impuestos" data-astro-reload>{t.admin.equipo.impuestos}</a>
             <a class="app-nav-equipo-link" href="/portal/impuestos" data-astro-reload>{t.admin.equipo.panelImpuestos}</a>
