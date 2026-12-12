@@ -1,0 +1,409 @@
+---
+// Panel del equipo (2026-12-12, Edurne: «me resulta mucho más cómodo el diseño de Ubyquo»). Solo administradores (portal_admins).
+// Una sola pantalla con pestañas por módulo, como Ubyquo, y en cada una: cliente y año a la izquierda, estados o tipos en la
+// segunda columna, la lista en el centro y el documento con sus datos a la derecha.
+//   Documentos → todo lo subido al portal (facturas_subidas), por tipo de carpeta.
+//   Facturas   → lo leído por n8n (facturas_lectura) por situación: sin leer, rojas, naranjas, verdes, en cola, error, contabilizadas.
+//                Para corregir y decidir se abre la pantalla de revisión de siempre (/portal/revision?factura=<id>).
+//   Bancos     → de momento, los extractos subidos (la conciliación con las facturas es la fase 2).
+//   Modelos    → modelos presentados o pendientes (modelos_fiscales), con el justificante.
+// Fase 1: solo lee. Todo lo protege RLS (políticas de admin en facturas_subidas, facturas_lectura, modelos_fiscales y clientes).
+// Solo en castellano: es una pantalla interna.
+import Layout from '../../layouts/Layout.astro';
+export const prerender = true;
+---
+
+<Layout noindex lang="es" path="/portal/equipo" active="none" title="Panel del equipo · Asesoría Madal" description="Panel interno del equipo." showCtaFinal={false} hideWhatsapp>
+  <div class="eq">
+    <div id="eq-cargando"><p>Cargando…</p></div>
+    <div id="eq-sin-sesion" hidden><p>Entra primero en el <a href="/portal" data-astro-reload>área de clientes</a> con tu cuenta de administrador y vuelve aquí.</p></div>
+    <div id="eq-no-admin" hidden><p>Esta pantalla es solo para el equipo de Asesoría Madal.</p></div>
+
+    <div id="eq-app" hidden>
+      <div class="eq-barra">
+        <nav class="eq-tabs" role="tablist" aria-label="Módulos">
+          <button type="button" class="eq-tab is-active" data-modulo="documentos" role="tab">Documentos</button>
+          <button type="button" class="eq-tab" data-modulo="facturas" role="tab">Facturas</button>
+          <button type="button" class="eq-tab" data-modulo="bancos" role="tab">Bancos</button>
+          <button type="button" class="eq-tab" data-modulo="modelos" role="tab">Modelos</button>
+        </nav>
+        <span class="eq-enlaces">
+          <a href="/portal/revision" data-astro-reload>Revisión de facturas</a> ·
+          <a href="/portal/revision-impuestos" data-astro-reload>Revisión de impuestos</a> ·
+          <a href="/portal/impuestos" data-astro-reload>Dashboard</a> ·
+          <a href="/portal" data-astro-reload>Área de clientes</a>
+        </span>
+      </div>
+
+      <div class="eq-cols">
+        <section class="eq-col eq-clientes" aria-label="Clientes">
+          <h2>Clientes</h2>
+          <input id="eq-buscar" type="search" placeholder="Buscar cliente o NIF" aria-label="Buscar cliente o NIF" />
+          <ul id="eq-arbol" class="eq-arbol"></ul>
+        </section>
+
+        <section class="eq-col eq-estados" aria-label="Estados">
+          <h2 id="eq-estados-titulo">Tipos</h2>
+          <ul id="eq-estados" class="eq-lista-estados"></ul>
+          <p id="eq-nota-modulo" class="eq-nota"></p>
+        </section>
+
+        <section class="eq-col eq-centro" aria-label="Lista">
+          <div class="eq-centro-cab">
+            <h2 id="eq-centro-titulo">Documentos</h2>
+            <span id="eq-contador" class="eq-sub"></span>
+          </div>
+          <div class="eq-tabla-caja">
+            <table class="eq-tabla">
+              <thead id="eq-thead"></thead>
+              <tbody id="eq-tbody"></tbody>
+            </table>
+            <p id="eq-vacio" class="eq-vacio" hidden>No hay nada con estos filtros.</p>
+          </div>
+        </section>
+
+        <section class="eq-col eq-derecha" aria-label="Documento seleccionado">
+          <div class="eq-doc-cab">
+            <h2>Documento</h2>
+            <a id="eq-doc-abrir" href="#" target="_blank" rel="noopener" hidden>Abrir en otra pestaña</a>
+          </div>
+          <div id="eq-visor" class="eq-visor"><p class="eq-sub">Elige una fila para verla aquí.</p></div>
+          <div id="eq-acciones" class="eq-acciones"></div>
+          <h3>Datos</h3>
+          <table class="eq-datos"><tbody id="eq-datos"></tbody></table>
+        </section>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<!-- is:global porque las listas y la tabla las pinta el script (innerHTML) y no llevan el atributo de ámbito de Astro.
+     Todos los selectores empiezan por .eq para no tocar el resto de la web. -->
+<style is:global>
+  .eq { padding: 0.8rem 1rem 2rem; }
+  .eq h2 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 0.5rem; }
+  .eq h3 { font-size: 0.85rem; margin: 0.8rem 0 0.3rem; color: var(--ink-soft); }
+  .eq-sub, .eq-nota { color: var(--ink-soft); font-size: 0.82rem; }
+  .eq-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--line); margin-bottom: 0.8rem; }
+  .eq-tabs { display: flex; gap: 0.2rem; }
+  .eq-tab { font: inherit; font-weight: 600; font-size: 0.95rem; padding: 0.6rem 1.1rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ink-soft); cursor: pointer; }
+  .eq-tab.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+  .eq-enlaces { font-size: 0.82rem; color: var(--ink-soft); }
+  .eq-enlaces a { color: var(--accent); }
+  .eq-cols { display: grid; grid-template-columns: 220px 210px minmax(0, 1fr) minmax(320px, 34%); gap: 0.8rem; height: calc(100vh - 190px); min-height: 560px; }
+  .eq-col { border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem; overflow: auto; background: var(--paper); min-width: 0; }
+  .eq input[type='search'] { font: inherit; font-size: 0.88rem; width: 100%; box-sizing: border-box; padding: 0.45rem 0.55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); margin-bottom: 0.5rem; }
+  .eq-arbol, .eq-lista-estados { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
+  .eq-arbol button, .eq-lista-estados button { font: inherit; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 6px; padding: 0.35rem 0.45rem; cursor: pointer; color: var(--ink); display: flex; justify-content: space-between; gap: 0.4rem; }
+  .eq-arbol button:hover, .eq-lista-estados button:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .eq-arbol button.sel, .eq-lista-estados button.sel { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+  .eq-arbol .anios { list-style: none; margin: 0 0 0.3rem 0.9rem; padding: 0; }
+  .eq-arbol .anios button { font-size: 0.84rem; color: var(--ink-soft); }
+  .eq-arbol .anios button.sel { color: var(--ink); }
+  .eq-cuenta { color: var(--ink-soft); font-variant-numeric: tabular-nums; font-weight: 400; }
+  .eq-centro { display: flex; flex-direction: column; }
+  .eq-centro-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+  .eq-tabla-caja { overflow: auto; flex: 1; }
+  .eq-tabla { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .eq-tabla th { position: sticky; top: 0; background: var(--paper); text-align: left; font-size: 0.72rem; color: var(--ink-soft); padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .eq-tabla td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+  .eq-tabla tr { cursor: pointer; }
+  .eq-tabla tbody tr:hover td, .eq-tabla tr.sel td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .eq-vacio { padding: 1rem; color: var(--ink-soft); font-size: 0.88rem; }
+  .eq .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .eq .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; }
+  .eq-colores { display: inline-flex; gap: 0.5rem; margin-left: 0.5rem; font-size: 0.8rem; color: var(--ink-soft); font-weight: 400; }
+  .eq-colores > span { display: inline-flex; align-items: center; gap: 0.2rem; }
+  .eq .p-verde { background: #2e7d5b; } .eq .p-naranja { background: #d97a00; } .eq .p-roja { background: #c0392b; }
+  .eq-derecha { display: flex; flex-direction: column; }
+  .eq-doc-cab { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; }
+  .eq-doc-cab a { color: var(--accent); }
+  .eq-visor { flex: 1; min-height: 320px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #eef0f2; display: flex; align-items: center; justify-content: center; }
+  .eq-visor iframe, .eq-visor img { width: 100%; height: 100%; border: 0; object-fit: contain; }
+  .eq-visor p { padding: 1rem; }
+  .eq-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+  .eq-acciones a { font-weight: 600; font-size: 0.88rem; padding: 0.5rem 0.9rem; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; }
+  .eq-datos { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .eq-datos th { text-align: left; color: var(--ink-soft); font-weight: 600; padding: 0.25rem 0.5rem 0.25rem 0; white-space: nowrap; vertical-align: top; }
+  .eq-datos td { padding: 0.25rem 0; word-break: break-word; }
+  @media (max-width: 1100px) { .eq-cols { grid-template-columns: minmax(0, 1fr); height: auto; } .eq-col { max-height: 60vh; } .eq-visor { min-height: 420px; } }
+</style>
+
+<script>
+  import { getSupabaseBrowser } from '../../lib/supabaseClient';
+
+  type Cliente = { id: string; nombre: string | null; tipo_persona: string | null };
+  type Subida = { id: number; referencia: string | null; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null;
+    cliente_id: string; fecha_subida: string; subido_por_equipo: boolean | null; comentario: string | null; fecha_contabilizado: string | null };
+  type Datos = { tipo?: string; numero?: string; fecha?: string; total?: number | null; base?: number | null; cuota_iva?: number | null;
+    retencion?: { pct?: number | null; cuota?: number | null } | null; emisor?: { nif?: string; nombre?: string }; receptor?: { nif?: string; nombre?: string } };
+  type Lectura = { factura_id: number; estado: string; motivos: string[] | null; datos: Datos | null; datos_revisados: Datos | null; grupo: string | null;
+    decision: string | null; motivo_no: string | null; contabilizado_at: string | null; error_cegid: string | null; cegid: Record<string, unknown> | null; leido_at: string };
+  type Modelo = { id: number; cliente_id: string; modelo: string; periodo: string; anio: number | null; trimestre: number | null; estado: string | null; resultado: string | null;
+    forma_pago: string | null; importe: number | null; importe_texto: string | null; presentado_el: string | null; justificante_drive_id: string | null; hoja: string | null };
+  type Modulo = 'documentos' | 'facturas' | 'bancos' | 'modelos';
+  // Un elemento de la lista central, sea del módulo que sea.
+  type Item = { clave: string; cliente: string; anio: number | null; estado: string; celdas: string[]; num: number[]; datos: [string, string][];
+    doc: { tipo: 'subida'; subida: Subida } | { tipo: 'modelo'; modelo: Modelo } | null; revision?: number; color?: string };
+
+  const ARCHIVO_URL = 'https://n8n.asesoriamadal.es/webhook/archivo-portal';
+  const JUSTIFICANTE_URL = 'https://n8n.asesoriamadal.es/webhook/justificante-portal';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const esc = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const eur = (n: number | null | undefined) => (n === null || n === undefined || isNaN(n)) ? '' : n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const fecha = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('-') : '');
+  const supabase = getSupabaseBrowser();
+
+  let clientes: Cliente[] = [];
+  let subidas: Subida[] = [];
+  let lecturas = new Map<number, Lectura>();
+  let modelos: Modelo[] = [];
+  const nombreDe = new Map<string, string>();
+  let modulo: Modulo = 'documentos';
+  // Filtros de cada módulo (se conservan al cambiar de pestaña)
+  const filtro: Record<Modulo, { cliente: string; anio: number | null; estado: string }> = {
+    documentos: { cliente: '', anio: null, estado: '' }, facturas: { cliente: '', anio: null, estado: '' },
+    bancos: { cliente: '', anio: null, estado: '' }, modelos: { cliente: '', anio: null, estado: '' },
+  };
+  let seleccion = '';
+  let urlDoc: string | null = null;
+
+  // --- Tipos de documento (mismas carpetas que el portal del cliente) ---
+  const TIPOS_DOC: [string, string, (c: string | null) => boolean][] = [
+    ['emitidas', 'Facturas emitidas', (c) => c === 'emitidas'],
+    ['recibidas', 'Facturas recibidas', (c) => c === 'recibidas' || c === null],
+    ['simplificadas', 'Simplificadas', (c) => c === 'simplificadas'],
+    ['tickets', 'Tickets', (c) => c === 'tickets'],
+    ['bancos', 'Extractos de banco y tarjeta', (c) => c === 'banco' || c === 'tarjeta'],
+    ['documentacion', 'Documentación', (c) => !!c && !['emitidas', 'recibidas', 'simplificadas', 'tickets', 'banco', 'tarjeta'].includes(c)],
+  ];
+  const CARPETA_TXT: Record<string, string> = { emitidas: 'Emitida', recibidas: 'Recibida', simplificadas: 'Simplificada', tickets: 'Ticket', banco: 'Extracto de banco', tarjeta: 'Extracto de tarjeta',
+    escrituras: 'Escrituras', contratos: 'Contratos', prestamos: 'Préstamos', seguros: 'Seguros', vehiculos: 'Vehículos', subvenciones: 'Subvenciones', notificaciones: 'Notificaciones', certificados: 'Certificados', laboral: 'Laboral', otros: 'Otros' };
+  const esFactura = (c: string | null) => c === null || ['emitidas', 'recibidas', 'simplificadas', 'tickets'].includes(c);
+
+  // --- Situación de una factura (como la pantalla de revisión, con «sin leer» además) ---
+  // Rojas, naranjas y verdes van juntas en «Por contabilizar» (Edurne, 12-12-2026); el color sale como punto en cada fila
+  // y, en el botón, cuántas hay de cada color.
+  const SITUACIONES: [string, string][] = [
+    ['sinleer', 'Sin leer todavía'], ['porcontabilizar', 'Por contabilizar'],
+    ['encola', 'En cola para Cegid'], ['error', 'Error de Cegid'], ['contabilizadas', 'Contabilizadas'], ['no', 'No contabilizadas'],
+  ];
+  function situacion(s: Subida): string {
+    const l = lecturas.get(s.id);
+    if (!l) return 'sinleer';
+    if (l.contabilizado_at) return 'contabilizadas';
+    if (l.decision === 'no_contabilizar') return 'no';
+    if (l.error_cegid) return 'error';
+    if (l.decision === 'contabilizar') return 'encola';
+    return 'porcontabilizar';
+  }
+  const colorDe = (l?: Lectura) => (l && ['roja', 'naranja', 'verde'].includes(l.estado) ? l.estado : l ? 'naranja' : 'gris');
+  const textoSituacion = (k: string, color?: string) => (SITUACIONES.find((x) => x[0] === k) || ['', k])[1] + (k === 'porcontabilizar' && color ? ` (${color})` : '');
+  const datosDe = (l?: Lectura) => ((l && (l.datos_revisados || l.datos)) || {}) as Datos;
+  const tercero = (d: Datos) => (d.tipo === 'emitida' ? d.receptor : d.emisor) || {};
+  const anioIso = (iso?: string | null) => (iso && /^\d{4}/.test(iso) ? Number(iso.slice(0, 4)) : null);
+
+  // --- Elementos de cada módulo ---
+  function datosSubida(s: Subida): [string, string][] {
+    return [['Referencia', s.referencia || ''], ['Cliente', `${nombreDe.get(s.cliente_id) || ''} (${s.cliente_id})`], ['Archivo', s.nombre_archivo],
+      ['Tipo', CARPETA_TXT[s.carpeta || 'recibidas'] || s.carpeta || ''], ['Subido el', fecha(s.fecha_subida)], ['Subido por', s.subido_por_equipo ? 'Equipo' : 'Cliente'],
+      ['Comentario del cliente', s.comentario || ''], ['En Drive', s.drive_file_id ? 'Sí' : 'Todavía no']];
+  }
+  function itemsDocumentos(soloBancos: boolean): Item[] {
+    return subidas.filter((s) => !soloBancos || s.carpeta === 'banco' || s.carpeta === 'tarjeta').map((s) => {
+      const tipo = (TIPOS_DOC.find((t) => t[2](s.carpeta)) || ['documentacion'])[0];
+      const est = soloBancos ? (s.carpeta || 'banco') : tipo;
+      const lect = esFactura(s.carpeta) ? textoSituacion(situacion(s)) : '';
+      return { clave: 's' + s.id, cliente: s.cliente_id, anio: anioIso(s.fecha_subida), estado: est, doc: { tipo: 'subida', subida: s }, num: [],
+        celdas: [s.referencia || '', nombreDe.get(s.cliente_id) || s.cliente_id, CARPETA_TXT[s.carpeta || 'recibidas'] || s.carpeta || '', s.nombre_archivo, fecha(s.fecha_subida), lect],
+        datos: datosSubida(s), revision: lecturas.has(s.id) ? s.id : undefined };
+    });
+  }
+  function itemsFacturas(): Item[] {
+    return subidas.filter((s) => esFactura(s.carpeta)).map((s) => {
+      const l = lecturas.get(s.id); const d = datosDe(l); const t = tercero(d); const sit = situacion(s);
+      const color = colorDe(l); const punto = `<span class="punto p-${color}" title="${color}"></span>`;
+      const datos: [string, string][] = [['Situación', textoSituacion(sit, color)], ...datosSubida(s).slice(0, 4)];
+      if (l) {
+        datos.push(['Tipo de factura', d.tipo === 'emitida' ? 'Emitida' : 'Recibida'], [d.tipo === 'emitida' ? 'Cliente' : 'Proveedor', t.nombre || ''], ['NIF', t.nif || ''],
+          ['Número', d.numero || ''], ['Fecha', fecha(d.fecha)], ['Base', eur(d.base)], ['IVA', eur(d.cuota_iva)],
+          ['Retención', d.retencion && d.retencion.cuota ? `${eur(d.retencion.cuota)} (${d.retencion.pct ?? ''} %)` : ''], ['Total', eur(d.total)],
+          ['Grupo o cuenta', l.grupo || ''], ['Motivos', (l.motivos || []).join(' · ')]);
+        if (l.error_cegid) datos.push(['Error de Cegid', l.error_cegid]);
+        if (l.cegid) datos.push(['Registro en Cegid', String((l.cegid as Record<string, unknown>).registro ?? '')]);
+      }
+      return { clave: 'f' + s.id, cliente: s.cliente_id, anio: anioIso(d.fecha) || anioIso(s.fecha_subida), estado: sit, color, doc: { tipo: 'subida', subida: s }, num: [6],
+        celdas: [punto, s.referencia || '', nombreDe.get(s.cliente_id) || s.cliente_id, d.tipo === 'emitida' ? 'Emitida' : l ? 'Recibida' : '', t.nombre || t.nif || '', d.numero || '', eur(d.total), fecha(d.fecha)],
+        datos, revision: l ? s.id : undefined };
+    });
+  }
+  function itemsModelos(): Item[] {
+    return modelos.map((m) => ({ clave: 'm' + m.id, cliente: m.cliente_id, anio: m.anio, estado: m.estado || 'Sin estado', doc: m.justificante_drive_id ? { tipo: 'modelo', modelo: m } : null, num: [6],
+      celdas: [m.modelo, m.periodo, nombreDe.get(m.cliente_id) || m.cliente_id, m.estado || '', m.resultado || '', m.forma_pago || '', m.importe !== null ? eur(m.importe) : (m.importe_texto || ''), fecha(m.presentado_el), m.justificante_drive_id ? '📄' : ''],
+      datos: [['Cliente', `${nombreDe.get(m.cliente_id) || ''} (${m.cliente_id})`], ['Modelo', m.modelo], ['Periodo', m.periodo], ['Estado', m.estado || ''], ['Resultado', m.resultado || ''],
+        ['Forma de pago', m.forma_pago || ''], ['Importe', m.importe !== null ? eur(m.importe) : (m.importe_texto || '')], ['Presentado el', fecha(m.presentado_el)], ['Origen', m.hoja || ''],
+        ['Justificante', m.justificante_drive_id ? 'Sí' : 'No']] }));
+  }
+  const CABECERAS: Record<Modulo, string[]> = {
+    documentos: ['Ref.', 'Cliente', 'Tipo', 'Archivo', 'Subido el', 'Lectura'],
+    facturas: ['', 'Ref.', 'Cliente', 'Tipo', 'Emisor / receptor', 'Nº factura', 'Total', 'Fecha'],
+    bancos: ['Ref.', 'Cliente', 'Tipo', 'Archivo', 'Subido el', ''],
+    modelos: ['Modelo', 'Periodo', 'Cliente', 'Estado', 'Resultado', 'Forma de pago', 'Importe', 'Presentado el', 'Just.'],
+  };
+  const items = (): Item[] => modulo === 'documentos' ? itemsDocumentos(false) : modulo === 'bancos' ? itemsDocumentos(true) : modulo === 'facturas' ? itemsFacturas() : itemsModelos();
+  // En «Por contabilizar»: cuántas rojas, naranjas y verdes hay, con su punto
+  function colores(base: Item[]): string {
+    const pc = base.filter((i) => i.estado === 'porcontabilizar');
+    return '<span class="eq-colores">' + ['roja', 'naranja', 'verde'].map((c) => { const n = pc.filter((i) => i.color === c).length; return n ? `<span><span class="punto p-${c}"></span>${n}</span>` : ''; }).join('') + '</span>';
+  }
+  function estadosDelModulo(todos: Item[]): [string, string][] {
+    if (modulo === 'documentos') return TIPOS_DOC.map(([k, n]) => [k, n]);
+    if (modulo === 'facturas') return SITUACIONES;
+    if (modulo === 'bancos') return [['banco', 'Extractos de banco'], ['tarjeta', 'Extractos de tarjeta']];
+    const ORDEN = ['Pendiente', 'Contabilizado', 'Borrador enviado', 'Aceptado', 'Domiciliado', 'Presentado', 'NA'];
+    const vistos = [...new Set(todos.map((i) => i.estado))].sort((a, b) => ((ORDEN.indexOf(a) + 1) || 99) - ((ORDEN.indexOf(b) + 1) || 99) || a.localeCompare(b));
+    return vistos.map((e) => [e, e]);
+  }
+  const NOTAS: Record<Modulo, string> = {
+    documentos: 'Todo lo que suben los clientes o vosotras al portal. Para subir en nombre de un cliente: área de clientes, eligiendo el cliente arriba.',
+    facturas: 'Facturas y tickets con su lectura. Para corregir, decidir o contabilizar: «Abrir en la revisión».',
+    bancos: 'De momento, los extractos subidos. La conciliación con las facturas vendrá en la fase 2.',
+    modelos: 'Modelos de impuestos de cada cliente: los de Notion y los PDF de 6-modelos-presentados.',
+  };
+
+  // --- Pintar ---
+  function pintar() {
+    const f = filtro[modulo];
+    const todos = items();
+    // Árbol de clientes con años del módulo
+    const busca = ($('eq-buscar') as HTMLInputElement).value.trim().toLowerCase();
+    const porCliente = new Map<string, Item[]>();
+    for (const i of todos) { const l = porCliente.get(i.cliente) || []; l.push(i); porCliente.set(i.cliente, l); }
+    const anios = (lista: Item[]) => [...new Set(lista.map((i) => i.anio).filter((a): a is number => !!a))].sort((a, b) => b - a);
+    const ramas: string[] = [];
+    const rama = (id: string, nombre: string, lista: Item[]) => {
+      const abierto = f.cliente === id;
+      let h = `<li><button type="button" data-cliente="${esc(id)}" class="${abierto && f.anio === null ? 'sel' : ''}"><span>${esc(nombre)}</span><span class="eq-cuenta">${lista.length || ''}</span></button>`;
+      if (abierto) h += '<ul class="anios">' + anios(lista).map((a) => `<li><button type="button" data-cliente="${esc(id)}" data-anio="${a}" class="${f.anio === a ? 'sel' : ''}"><span>${a}</span><span class="eq-cuenta">${lista.filter((i) => i.anio === a).length}</span></button></li>`).join('') + '</ul>';
+      return h + '</li>';
+    };
+    ramas.push(rama('', 'Todos los clientes', todos));
+    const lista = clientes.filter((c) => !busca || (c.nombre || '').toLowerCase().includes(busca) || c.id.toLowerCase().includes(busca))
+      .sort((a, b) => (porCliente.has(b.id) ? 1 : 0) - (porCliente.has(a.id) ? 1 : 0) || (a.nombre || a.id).localeCompare(b.nombre || b.id));
+    for (const c of lista) ramas.push(rama(c.id, c.nombre || c.id, porCliente.get(c.id) || []));
+    $('eq-arbol').innerHTML = ramas.join('');
+
+    // Estados o tipos, con cuántos hay para el cliente y año elegidos
+    const base = todos.filter((i) => (!f.cliente || i.cliente === f.cliente) && (f.anio === null || i.anio === f.anio));
+    const estados = estadosDelModulo(base);
+    $('eq-estados-titulo').textContent = modulo === 'facturas' ? 'Situación' : modulo === 'modelos' ? 'Estado' : 'Tipo';
+    $('eq-estados').innerHTML = [['', 'Todos'] as [string, string], ...estados].map(([k, n]) =>
+      `<li><button type="button" data-estado="${esc(k)}" class="${f.estado === k ? 'sel' : ''}"><span>${esc(n)}${k === 'porcontabilizar' ? colores(base) : ''}</span><span class="eq-cuenta">${k ? base.filter((i) => i.estado === k).length : base.length}</span></button></li>`).join('');
+    $('eq-nota-modulo').textContent = NOTAS[modulo];
+
+    // Lista central
+    const visibles = base.filter((i) => !f.estado || i.estado === f.estado);
+    $('eq-centro-titulo').textContent = { documentos: 'Documentos', facturas: 'Facturas', bancos: 'Bancos', modelos: 'Modelos' }[modulo];
+    $('eq-contador').textContent = `${visibles.length} ${visibles.length === 1 ? 'elemento' : 'elementos'}${f.cliente ? ' · ' + (nombreDe.get(f.cliente) || f.cliente) : ''}${f.anio ? ' · ' + f.anio : ''}`;
+    $('eq-thead').innerHTML = '<tr>' + CABECERAS[modulo].map((c) => `<th>${esc(c)}</th>`).join('') + '</tr>';
+    const tb = $('eq-tbody'); tb.innerHTML = '';
+    for (const i of visibles.slice(0, 1000)) {
+      const tr = document.createElement('tr');
+      if (i.clave === seleccion) tr.className = 'sel';
+      tr.innerHTML = i.celdas.map((c, n) => `<td class="${i.num.includes(n) ? 'num' : ''}" title="${modulo === 'facturas' && n === 0 ? '' : esc(c)}">${modulo === 'facturas' && n === 0 ? c : esc(c)}</td>`).join('');
+      tr.addEventListener('click', () => { seleccion = i.clave; for (const x of tb.querySelectorAll('tr.sel')) x.classList.remove('sel'); tr.classList.add('sel'); void mostrar(i); });
+      tb.appendChild(tr);
+    }
+    $('eq-vacio').hidden = visibles.length > 0;
+  }
+
+  // --- Panel derecho: documento y datos ---
+  async function mostrar(i: Item) {
+    $('eq-datos').innerHTML = i.datos.filter(([, v]) => v).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+    $('eq-acciones').innerHTML = i.revision ? `<a href="/portal/revision?factura=${i.revision}" data-astro-reload>Abrir en la revisión</a>` : '';
+    const visor = $('eq-visor'); const abrir = $('eq-doc-abrir') as HTMLAnchorElement;
+    abrir.hidden = true;
+    if (urlDoc && urlDoc.startsWith('blob:')) URL.revokeObjectURL(urlDoc);
+    urlDoc = null;
+    if (!i.doc) { visor.innerHTML = '<p class="eq-sub">Sin documento.</p>'; return; }
+    visor.innerHTML = '<p class="eq-sub">Cargando el documento…</p>';
+    const clave = i.clave;
+    const { data: { session } } = await supabase!.auth.getSession();
+    const conSesion = { headers: { Authorization: `Bearer ${session?.access_token}` } };
+    let nombre = '';
+    if (i.doc.tipo === 'subida') {
+      const s = i.doc.subida; nombre = s.nombre_archivo;
+      if (s.storage_path) { const { data } = await supabase!.storage.from('facturas').createSignedUrl(s.storage_path, 600); if (data?.signedUrl) urlDoc = data.signedUrl; }
+      if (!urlDoc && s.drive_file_id) { const r = await fetch(`${ARCHIVO_URL}?id=${s.id}`, conSesion).catch(() => null); if (r && r.ok) urlDoc = URL.createObjectURL(await r.blob()); }
+    } else {
+      nombre = 'justificante.pdf';
+      const r = await fetch(`${JUSTIFICANTE_URL}?id=${i.doc.modelo.id}`, conSesion).catch(() => null);
+      if (r && r.ok) urlDoc = URL.createObjectURL(await r.blob());
+    }
+    if (seleccion !== clave) return;
+    if (!urlDoc) { visor.innerHTML = '<p class="eq-sub">No se ha podido cargar el documento.</p>'; return; }
+    abrir.href = urlDoc; abrir.hidden = false;
+    const esImagen = /\.(jpe?g|png|webp|gif)$/i.test(nombre);
+    visor.innerHTML = '';
+    const el = document.createElement(esImagen ? 'img' : 'iframe') as HTMLIFrameElement & HTMLImageElement;
+    el.src = urlDoc; el.title = 'Documento'; if (esImagen) el.alt = 'Documento';
+    visor.appendChild(el);
+  }
+
+  // --- Carga ---
+  async function todasLasFilas<T>(consulta: (desde: number, hasta: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+    const out: T[] = [];
+    for (let desde = 0; desde < 20000; desde += 1000) {
+      const { data, error } = await consulta(desde, desde + 999);
+      if (error) throw new Error(error.message);
+      out.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
+    return out;
+  }
+  async function cargar() {
+    const db = supabase!;
+    const [cs, ss, ls, ms] = await Promise.all([
+      todasLasFilas<Cliente>((a, b) => db.from('clientes').select('id, nombre, tipo_persona').order('nombre').range(a, b)),
+      todasLasFilas<Subida>((a, b) => db.from('facturas_subidas').select('id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, fecha_subida, subido_por_equipo, comentario, fecha_contabilizado').order('fecha_subida', { ascending: false }).range(a, b)),
+      todasLasFilas<Lectura>((a, b) => db.from('facturas_lectura').select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, contabilizado_at, error_cegid, cegid, leido_at').range(a, b)),
+      todasLasFilas<Modelo>((a, b) => db.from('modelos_fiscales').select('id, cliente_id, modelo, periodo, anio, trimestre, estado, resultado, forma_pago, importe, importe_texto, presentado_el, justificante_drive_id, hoja').order('anio', { ascending: false }).order('modelo').range(a, b)),
+    ]);
+    clientes = cs.filter((c) => !c.id.startsWith('PENDIENTE-'));
+    for (const c of cs) nombreDe.set(c.id, c.nombre || c.id);
+    subidas = ss; modelos = ms;
+    lecturas = new Map(ls.map((l) => [l.factura_id, l]));
+  }
+
+  function enlazar() {
+    for (const b of document.querySelectorAll<HTMLButtonElement>('.eq-tab')) b.addEventListener('click', () => {
+      modulo = b.dataset.modulo as Modulo;
+      for (const x of document.querySelectorAll('.eq-tab')) x.classList.toggle('is-active', x === b);
+      seleccion = ''; pintar();
+    });
+    $('eq-arbol').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      const f = filtro[modulo];
+      f.cliente = b.dataset.cliente || ''; f.anio = b.dataset.anio ? Number(b.dataset.anio) : null;
+      pintar();
+    });
+    $('eq-estados').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      filtro[modulo].estado = b.dataset.estado || ''; pintar();
+    });
+    $('eq-buscar').addEventListener('input', pintar);
+  }
+
+  async function iniciar() {
+    if (!supabase) { $('eq-cargando').hidden = true; $('eq-sin-sesion').hidden = false; return; }
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { $('eq-cargando').hidden = true; $('eq-sin-sesion').hidden = false; return; }
+    const { data: admin } = await supabase.from('portal_admins').select('auth_user_id').maybeSingle();
+    if (!admin) { $('eq-cargando').hidden = true; $('eq-no-admin').hidden = false; return; }
+    try { await cargar(); }
+    catch (e) { $('eq-cargando').innerHTML = '<p>No se han podido cargar los datos: ' + esc((e as Error).message) + '</p>'; return; }
+    $('eq-cargando').hidden = true; $('eq-app').hidden = false;
+    enlazar(); pintar();
+  }
+  void iniciar();
+</script>
