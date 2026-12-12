@@ -288,6 +288,7 @@ const FILAS: [string, string, string][] = [
   ['9. Notaría y otros datos', '9. Notaria i altres dades', '9. Notary and other details'],
   ['¿Tenéis notaría de preferencia?', 'Teniu notaria de preferència?', 'Do you have a preferred notary?'],
   ['Nombre o “la que nos recomendéis”', 'Nom o “la que ens recomaneu”', 'Name or “whichever you recommend”'],
+  ['No todas las notarías trabajan con CIRCE (el sistema telemático para constituir la SL). Decidnos una cercana o de vuestra confianza y más adelante os confirmaremos si es viable.', 'No totes les notaries treballen amb CIRCE (el sistema telemàtic per constituir la SL). Digueu-nos-en una de propera o de confiança i més endavant us confirmarem si és viable.', 'Not every notary works with CIRCE (the online system used to set up the SL). Tell us one near you or one you trust, and we will confirm later whether it is viable.'],
   ['Disponibilidad para la firma', 'Disponibilitat per a la signatura', 'Availability for signing'],
   ['Días y franjas que os van bien', 'Dies i franges que us van bé', 'Days and times that suit you'],
   ['¿Algún socio tiene certificado digital, DNI electrónico o Cl@ve?', 'Algun soci té certificat digital, DNI electrònic o Cl@ve?', 'Does any partner have a digital certificate, electronic DNI or Cl@ve?'],
