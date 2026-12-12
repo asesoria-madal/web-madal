@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/((?!(?:ca/|en/)?portal$)(?!portal/revision$)(?!portal/revision-impuestos$)(?!portal/equipo$).*)",
+      "source": "/((?!(?:ca/|en/)?portal$)(?!portal/).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "source": "/((?:ca/|en/)?portal|portal/revision|portal/revision-impuestos|portal/equipo)",
+      "source": "/((?:ca/|en/)?portal|portal/.*)",
       "headers": [
         {
           "key": "Content-Security-Policy-Report-Only",
