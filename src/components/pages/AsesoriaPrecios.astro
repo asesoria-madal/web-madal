@@ -140,6 +140,7 @@ const faqLd = {
   <ul class="ap-articulos">
     {articulos.map((a) => <li><a href={a.href}>{a.t}</a></li>)}
   </ul>
+  <a class="ap-todos" href="/blog?cat=pricing">Todos los artículos de pricing →</a>
 </section>
 
 <section class="page ap-bloque">
@@ -199,6 +200,7 @@ const faqLd = {
 
   .ap-articulos { margin: 0.8rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
   .ap-articulos a { color: var(--accent); font-weight: 600; }
+  .ap-todos { display: inline-block; margin-top: 1rem; color: var(--accent); font-weight: 700; }
 
   .ap-final { background: var(--hero-bg); color: #ffffff; border-radius: 28px; padding: clamp(1.6rem, 4vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: center; justify-content: space-between; }
   .ap-final p { color: var(--hero-ink-soft); margin-top: 0.8rem; max-width: 34rem; }

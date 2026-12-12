@@ -167,6 +167,13 @@ const toolLd = {
 
     // planificar
     const fp = raiz.querySelector<HTMLFormElement>('[data-form="plan"]')!;
+    // Datos traídos por URL desde las guías (2026-12-12): ?p=conversión %&v=visitas al día&mde=mejora %.
+    const qs = new URLSearchParams(location.search);
+    (['p', 'v', 'mde'] as const).forEach((k) => {
+      const val = Number(qs.get(k));
+      const input = fp.elements.namedItem(k) as HTMLInputElement | null;
+      if (input && qs.has(k) && Number.isFinite(val) && val > 0) input.value = String(val);
+    });
     const P = (k: string) => raiz.querySelector<HTMLElement>(`[data-p="${k}"]`)!;
     const planificar = () => {
       const d = new FormData(fp);

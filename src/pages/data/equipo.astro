@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DataEquipo from '../../components/data/DataEquipo.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/equipo"
+  active="none"
+  title="Equipo de Madal Data: Economía y Estadística · Madal Data"
+  description="Quién está detrás de Madal Data: formación en Economía (UB) y Estadística (UPC), automatizaciones propias en producción y cómo trabajamos con tus datos."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Equipo', path: '/data/equipo' }]}
+>
+  <DataEquipo />
+</Layout>

@@ -1,7 +1,7 @@
 ---
 lang: es
 slug: cuanto-cobrar-por-hora-autonomo
-cat: finanzas
+cat: pricing
 title: 'Cuánto cobrar por hora siendo autónomo: cómo calcular tu tarifa mínima'
 description: 'De lo que quieres llevarte a casa a una tarifa por hora, con un ejemplo completo: cuota, gastos, IRPF y las horas que de verdad facturas.'
 seoTitle: "Cuánto cobrar por hora siendo autónomo (con ejemplo)"

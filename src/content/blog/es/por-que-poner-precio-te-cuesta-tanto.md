@@ -1,7 +1,7 @@
 ---
 lang: es
 slug: por-que-poner-precio-te-cuesta-tanto
-cat: finanzas
+cat: pricing
 title: 'Pasas más tiempo decidiendo cuánto cobrar que haciendo el trabajo: por qué pasa y cómo salir'
 description: 'Presupuestos que se eternizan y tarifas que cambian según el día y el cliente. Las cuatro causas más comunes y un método para decidir tu precio una vez.'
 seoTitle: "Por qué te cuesta tanto poner precio a tu trabajo"

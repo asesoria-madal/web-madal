@@ -1,0 +1,89 @@
+---
+// Calculadora de la guía tests-de-precio-tienda-online (2026-12-12): cuánto pueden caer (o tienen que
+// subir) las ventas para que un cambio de precio deje el mismo margen bruto total.
+//   margen unitario m = precio − coste variable;  volumen de equilibrio = m0 / m1 − 1.
+// Sin IVA. No incluye efectos de segundo orden (clientes que no vuelven, coste de captación).
+---
+
+<div class="dg-sim" id="sim-precio">
+  <div class="dg-sim-head">
+    <div class="fig">CALCULADORA</div>
+    <h2>¿Cuántas ventas puedes perder al subir el precio?</h2>
+    <p>Pon el precio y lo que te cuesta cada unidad vendida. Te decimos cuánto pueden caer tus ventas antes de que la subida te haga ganar menos, o cuánto tienen que subir si bajas el precio.</p>
+  </div>
+  <div class="panel pp-calc">
+    <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+    <form class="pp-form" novalidate>
+      <label class="pp-field">
+        <span>Precio actual (€, sin IVA)</span>
+        <input type="number" name="precio" inputmode="decimal" min="0" step="0.5" value="40" />
+      </label>
+      <label class="pp-field">
+        <span>Coste variable por unidad (€)</span>
+        <input type="number" name="coste" inputmode="decimal" min="0" step="0.5" value="24" />
+        <small>Producto, envío que pagas tú, comisión de pago, embalaje.</small>
+      </label>
+      <label class="pp-field pp-wide">
+        <span>Cambio de precio que quieres probar (%)</span>
+        <input type="number" name="cambio" inputmode="decimal" min="-50" max="100" step="1" value="10" />
+        <small>Positivo para subir, negativo para bajar.</small>
+      </label>
+    </form>
+    <div class="pp-result" aria-live="polite">
+      <div class="pp-big">
+        <span class="pp-big-lbl mono" data-r="lbl">PUEDES PERDER HASTA</span>
+        <span class="pp-big-num mono" data-r="big">–</span>
+        <span class="pp-big-sub mono">DE LAS VENTAS Y GANAR LO MISMO</span>
+      </div>
+      <dl>
+        <div><dt>Margen por unidad ahora</dt><dd data-r="m0">–</dd></div>
+        <div><dt>Margen por unidad con el nuevo precio</dt><dd data-r="m1">–</dd></div>
+      </dl>
+      <div>
+        <p class="pp-table-title mono">EQUILIBRIO SEGÚN EL CAMBIO DE PRECIO</p>
+        <table class="pp-table">
+          <thead><tr><th>Precio</th><th>Margen/ud.</th><th>Ventas para ganar lo mismo</th></tr></thead>
+          <tbody data-r="tabla"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function init() {
+    const raiz = document.getElementById('sim-precio');
+    if (!raiz || raiz.dataset.listo) return;
+    raiz.dataset.listo = '1';
+    const form = raiz.querySelector('form') as HTMLFormElement;
+    const q = (k: string) => raiz.querySelector(`[data-r="${k}"]`) as HTMLElement;
+    const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+    const pct = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+    const pct0 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+    const calcular = () => {
+      const f = new FormData(form);
+      const precio = Math.max(0, Number(f.get('precio')) || 0);
+      const coste = Math.max(0, Number(f.get('coste')) || 0);
+      const c = (Number(f.get('cambio')) || 0) / 100;
+      const m0 = precio - coste;
+      const eq = (k: number) => { const m1 = precio * (1 + k) - coste; return m1 > 0 && m0 > 0 ? m0 / m1 - 1 : NaN; };
+      q('m0').textContent = eur.format(m0);
+      q('m1').textContent = eur.format(precio * (1 + c) - coste);
+      const e = eq(c);
+      if (m0 <= 0) { q('big').textContent = '–'; q('lbl').textContent = 'HOY NO TIENES MARGEN POR UNIDAD'; }
+      else if (!Number.isFinite(e)) { q('big').textContent = '–'; q('lbl').textContent = 'CON ESE PRECIO PIERDES EN CADA VENTA'; }
+      else if (e <= 0) { q('lbl').textContent = 'PUEDES PERDER HASTA'; q('big').textContent = pct0.format(-e * 100) + ' %'; }
+      else { q('lbl').textContent = 'NECESITAS VENDER'; q('big').textContent = pct0.format(e * 100) + ' % más'; }
+      const pasos = [-0.2, -0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2];
+      q('tabla').innerHTML = pasos.map((k) => {
+        const v = eq(k);
+        const txt = !Number.isFinite(v) ? 'pierdes en cada venta' : k === 0 ? 'las mismas' : `${pct.format(v * 100)} %`;
+        return `<tr${Math.abs(k - c) < 1e-9 ? ' class="dg-fila-activa"' : ''}><td>${eur.format(precio * (1 + k))} (${pct.format(k * 100)} %)</td><td>${eur.format(precio * (1 + k) - coste)}</td><td>${txt}</td></tr>`;
+      }).join('');
+    };
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', calcular);
+    calcular();
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

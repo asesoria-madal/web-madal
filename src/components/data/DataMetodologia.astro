@@ -1,0 +1,71 @@
+---
+// Página de metodología de Madal Data (2026-12-12): fuentes, cálculos de las herramientas, cómo
+// se comunica la incertidumbre y reglas editoriales. Si cambia una herramienta (p. ej. src/lib/abtest.ts),
+// actualizar aquí sus supuestos.
+import DataFrame from './DataFrame.astro';
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Metodología de Madal Data',
+  url: 'https://asesoriamadal.es/data/metodologia',
+  inLanguage: 'es',
+  about: { '@id': 'https://asesoriamadal.es/data#madal-data' },
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+
+<DataFrame current="equipo">
+  <article class="pp-article">
+    <div class="wrap pp-article-wrap">
+      <nav class="pp-crumb mono" aria-label="Migas de pan"><a href="/data">MADAL DATA</a> › METODOLOGÍA</nav>
+      <h1>Metodología: de dónde salen nuestros números</h1>
+      <p class="pp-meta mono">ACTUALIZADO EL 12 DE DICIEMBRE DE 2026</p>
+
+      <div class="pp-prose">
+        <p>Esta página explica qué fuentes usamos, cómo calculan nuestras herramientas y qué reglas seguimos al escribir. La mantenemos al día: si cambia un cálculo, cambia aquí.</p>
+
+        <h2>Fuentes de datos</h2>
+        <ul>
+          <li><strong>Agencia Tributaria.</strong> Estadística de declarantes del IRPF de los mayores municipios por código postal (renta bruta media y otras variables fiscales).</li>
+          <li><strong>INE.</strong> Atlas de Distribución de Renta de los Hogares, con renta por persona y por hogar hasta el nivel de sección censal, y Padrón continuo para población.</li>
+          <li><strong>OpenStreetMap.</strong> Comercios, servicios y vías, para medir competencia y accesibilidad.</li>
+          <li><strong>Catastro y datos abiertos municipales</strong>, cuando hacen falta superficies o usos de locales.</li>
+          <li><strong>Conjuntos de datos públicos de comercio electrónico</strong> para los casos de laboratorio, rotulados siempre como tales.</li>
+        </ul>
+        <p>Indicamos en cada pieza la fuente y el año de los datos. Las estadísticas oficiales llevan uno o dos años de retraso: lo decimos siempre.</p>
+
+        <h2>Cómo calculan las herramientas</h2>
+        <p>Todas calculan en tu navegador. No enviamos ni guardamos lo que escribes o subes.</p>
+        <h3>Calculadora de tests A/B</h3>
+        <ul>
+          <li>Métrica binaria (convierte o no convierte) y visitantes independientes.</li>
+          <li>Tamaño de muestra con la fórmula clásica de comparación de dos proporciones, reparto 50/50, contraste bilateral. Por defecto, confianza del 95 % y potencia del 80 %.</li>
+          <li>Análisis del resultado con un contraste z de dos proporciones e intervalo de confianza de la diferencia. Con muy pocas conversiones la aproximación normal falla, y la herramienta lo avisa.</li>
+        </ul>
+        <h3>Simulaciones de las guías</h3>
+        <p>Las simulaciones generan datos aleatorios en tu navegador con los supuestos que se ven en pantalla. Cada vez que las ejecutas salen números algo distintos: es lo esperado, y cuantas más repeticiones, más estable el resultado.</p>
+
+        <h2>Cómo contamos la incertidumbre</h2>
+        <ul>
+          <li>Damos rangos, no solo un número, cuando el dato lo permite.</li>
+          <li>Separamos lo medido de lo supuesto. Si una cifra es un supuesto, lo pone.</li>
+          <li>Si un análisis no es concluyente, lo decimos así, aunque no sea lo que el cliente quería oír.</li>
+        </ul>
+
+        <h2>Reglas al escribir</h2>
+        <ul>
+          <li>Cada guía lleva al menos un cálculo propio, una simulación, una herramienta o una plantilla. Si no, no se publica.</li>
+          <li>Los casos internos son reales y no llevan datos de clientes. No publicamos cifras de ahorro que no hayamos medido.</li>
+          <li>Los gráficos ilustrativos están rotulados como ilustrativos.</li>
+          <li>Usamos IA como ayuda para redactar y revisar, y una persona del equipo comprueba cada cifra y cada fórmula antes de publicar.</li>
+          <li>Cada pieza lleva fecha de publicación y, si la revisamos, de actualización.</li>
+        </ul>
+
+        <h2>Límites</h2>
+        <p>Nuestras guías explican métodos generales. Tu caso puede tener detalles que cambien la respuesta: estacionalidad, cambios de catálogo o de precios a mitad de un análisis, campañas que mezclan efectos. Para eso está la revisión gratuita.</p>
+      </div>
+    </div>
+  </article>
+</DataFrame>

@@ -1,0 +1,53 @@
+---
+// Índice de guías, casos y estudios de Madal Data (2026-12-12), agrupado por pilar (= servicio).
+// Cada pilar tiene ancla propia (/data/guias#experimentacion) para enlazarlo desde servicios.
+import DataFrame from './DataFrame.astro';
+import { SERVICIOS } from './dataServicios';
+import { getGuias, PILARES, TIPOS, fechaLarga } from '../../lib/dataGuias';
+
+const guias = await getGuias();
+const grupos = SERVICIOS.map((s) => ({ id: s.id as keyof typeof PILARES, n: s.n, guias: guias.filter((g) => g.data.pilar === s.id) })).filter((g) => g.guias.length > 0);
+const listaLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Guías de Madal Data',
+  url: 'https://asesoriamadal.es/data/guias',
+  inLanguage: 'es',
+  hasPart: guias.map((g) => ({ '@type': 'Article', headline: g.data.title, url: `https://asesoriamadal.es/data/guias/${g.data.slug}` })),
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(listaLd)} />
+
+<DataFrame current="guias">
+  <header class="hero page-hero">
+    <div class="wrap">
+      <div class="fig">GUÍAS Y CASOS</div>
+      <h1>Lo que sabemos, <em>con números</em></h1>
+      <p class="dek">Guías con simulaciones que puedes tocar, casos reales de nuestras propias automatizaciones y estudios con datos públicos. Cada pieza lleva un cálculo, una herramienta o una plantilla; si no, no la publicamos.</p>
+      <p class="under mono">{grupos.map((g) => PILARES[g.id].etiqueta).join(' · ')}</p>
+    </div>
+  </header>
+
+  {grupos.map((g) => (
+    <section id={g.id}>
+      <div class="wrap">
+        <div class="section-head">
+          <div class="fig">{g.n} · {PILARES[g.id].etiqueta}</div>
+          <h2>{PILARES[g.id].titulo}</h2>
+        </div>
+        <div class="pp-grid">
+          {g.guias.map((x) => (
+            <a class="panel pp-card" href={`/data/guias/${x.data.slug}`}>
+              <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+              <span class="pp-card-meta mono">{TIPOS[x.data.tipo]}{x.data.interactivo ? ' · INTERACTIVA' : ''} · {fechaLarga(x.data.date).toUpperCase()}</span>
+              <h3>{x.data.title}</h3>
+              <p>{x.data.description}</p>
+              <span class="pp-card-more mono">LEER →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</DataFrame>

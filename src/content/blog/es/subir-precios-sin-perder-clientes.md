@@ -1,7 +1,7 @@
 ---
 lang: es
 slug: subir-precios-sin-perder-clientes
-cat: finanzas
+cat: pricing
 title: 'Cómo subir tus precios sin perder clientes (y cuántos puedes perder antes de salir perdiendo)'
 description: 'Cuándo toca subir, cómo comunicarlo y una cuenta sencilla que te dice cuántos clientes puedes perder y aun así ganar lo mismo o más.'
 seoTitle: "Cómo subir precios sin perder clientes"

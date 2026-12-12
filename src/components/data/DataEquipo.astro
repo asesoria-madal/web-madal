@@ -1,0 +1,64 @@
+---
+// Página de equipo de Madal Data (2026-12-12). Sirve de «autor» de las guías (E-E-A-T) sin romper el
+// anonimato que decidió Hugo: sin nombres, caras ni perfiles personales; sí la formación
+// (Economía UB + Estadística UPC). No mencionar másteres en curso ni empleadores de los socios.
+// No mencionar seguro de responsabilidad civil para Data: está pendiente de confirmar que lo cubra
+// (hoja de ruta, apartado 7).
+import DataFrame from './DataFrame.astro';
+import { REVISION_MAILTO } from './dataServicios';
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Equipo Madal Data',
+  url: 'https://asesoriamadal.es/data/equipo',
+  inLanguage: 'es',
+  about: { '@id': 'https://asesoriamadal.es/data#madal-data' },
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+
+<DataFrame current="equipo">
+  <article class="pp-article">
+    <div class="wrap pp-article-wrap">
+      <nav class="pp-crumb mono" aria-label="Migas de pan"><a href="/data">MADAL DATA</a> › EQUIPO</nav>
+      <h1>Quién está detrás de Madal Data</h1>
+      <p class="pp-meta mono">ECONOMÍA (UB) · ESTADÍSTICA (UPC) · BARCELONA</p>
+
+      <div class="pp-prose">
+        <p>Madal Data es la línea de analítica e inteligencia artificial de <a href="/">Asesoría Madal</a>, una gestoría de Barcelona. La llevamos las mismas personas: un equipo pequeño con formación en <strong>Economía por la Universitat de Barcelona</strong> y en <strong>Estadística por la Universitat Politècnica de Catalunya</strong>, y experiencia diaria con la contabilidad y los números de negocios pequeños.</p>
+
+        <h2>Por qué no ponemos nombres ni caras</h2>
+        <p>Es una decisión, no un descuido. Preferimos que lo que nos represente sea el trabajo: herramientas que puedes usar sin registrarte, casos reales con lo que salió bien y lo que no, y precios publicados. Cuando trabajamos contigo, tienes una persona responsable de tu proyecto con la que hablas directamente, como en la gestoría.</p>
+
+        <h2>Lo que ya hemos montado</h2>
+        <p>Antes de ofrecer automatización, la hicimos para nosotros. La gestoría funciona sobre flujos que diseñamos y mantenemos: facturación mensual automática, altas de clientes que se crean solas en el CRM y en Drive, sincronización entre bases de datos y publicación en LinkedIn con textos generados por IA. Los contamos en <a href="/data/casos">casos</a> y en las <a href="/data/guias">guías</a>, sin datos de clientes.</p>
+
+        <h2>Cómo trabajamos con tus datos</h2>
+        <ul>
+          <li><strong>Confidencialidad antes de ver nada.</strong> Firmamos un acuerdo de confidencialidad antes de que nos pases un solo archivo.</li>
+          <li><strong>Lo mínimo necesario.</strong> Pedimos solo los datos que hacen falta para la pregunta que quieres responder, y preferimos que vengan sin nombres de tus clientes.</li>
+          <li><strong>Herramientas que no se llevan nada.</strong> Las herramientas gratuitas de esta web calculan en tu navegador: lo que escribes o subes no llega a nuestros servidores.</li>
+          <li><strong>Te decimos cuándo no merece la pena.</strong> Si tus datos no dan para responder lo que buscas, te lo decimos en la revisión gratuita y no cobramos nada.</li>
+        </ul>
+
+        <h2>Cómo escribimos</h2>
+        <p>Cada guía lleva un cálculo, una simulación o una plantilla, y cita sus fuentes. Si un gráfico es ilustrativo, lo pone. No publicamos testimonios ni cifras que no hayamos medido. El detalle está en la <a href="/data/metodologia">metodología</a>.</p>
+      </div>
+
+      <div class="panel cta-panel pp-cta">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <div>
+          <div class="fig" style="margin-bottom:12px;">SIGUIENTE PASO</div>
+          <h2>Cuéntanos qué quieres saber.</h2>
+          <p>Te respondemos con lo que se puede hacer con tus datos, y si no merece la pena, también te lo decimos.</p>
+        </div>
+        <div class="pp-cta-btns">
+          <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_equipo_revision">Pedir revisión gratis →</a>
+          <a class="btn btn-ghost" href="/data/servicios">Ver servicios</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</DataFrame>

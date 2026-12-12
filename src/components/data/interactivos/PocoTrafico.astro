@@ -1,0 +1,87 @@
+---
+// Calculadora de la guía test-ab-con-poco-trafico (2026-12-12): con tu tráfico semanal, qué mejora
+// mínima podrías detectar según cuántas semanas dure el test, en la conversión final (compra) y en
+// un paso anterior más frecuente (añadir al carrito). Usa mdeConMuestra de src/lib/abtest.ts
+// (95 % de confianza, 80 % de potencia, reparto 50/50).
+---
+
+<div class="dg-sim" id="sim-trafico">
+  <div class="dg-sim-head">
+    <div class="fig">CALCULADORA</div>
+    <h2>¿Qué puedes detectar con tu tráfico?</h2>
+    <p>Pon tus visitas semanales a la página que quieres probar. La tabla te dice la mejora más pequeña que el test podría detectar, según lo que dure, para la compra y para un paso anterior.</p>
+  </div>
+  <div class="panel pp-calc">
+    <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+    <form class="pp-form" novalidate>
+      <label class="pp-field pp-wide">
+        <span>Visitas a la semana a esa página</span>
+        <input type="number" name="v" inputmode="numeric" min="100" step="100" value="3000" />
+        <small>Todas las que entrarían en el test, sumando las dos versiones.</small>
+      </label>
+      <label class="pp-field">
+        <span>Compran (%)</span>
+        <input type="number" name="p" inputmode="decimal" min="0.1" max="90" step="0.1" value="1.5" />
+      </label>
+      <label class="pp-field">
+        <span>Añaden al carrito (%)</span>
+        <input type="number" name="q" inputmode="decimal" min="0.1" max="90" step="0.5" value="8" />
+        <small>O cualquier paso previo más frecuente que la compra.</small>
+      </label>
+    </form>
+    <div class="pp-result" aria-live="polite">
+      <div class="pp-big">
+        <span class="pp-big-lbl mono">EN 4 SEMANAS, EN COMPRAS, DETECTAS</span>
+        <span class="pp-big-num mono" data-r="big">–</span>
+        <span class="pp-big-sub mono">DE MEJORA RELATIVA COMO MÍNIMO</span>
+      </div>
+      <div>
+        <p class="pp-table-title mono">MEJORA MÍNIMA DETECTABLE (95 % CONFIANZA, 80 % POTENCIA)</p>
+        <table class="pp-table">
+          <thead><tr><th>Duración</th><th>Compra</th><th>Añadir al carrito</th></tr></thead>
+          <tbody data-r="tabla"></tbody>
+        </table>
+      </div>
+      <p class="ab-warn" data-r="lectura"></p>
+      <a class="btn btn-ghost" href="/data/herramientas/test-ab" data-r="link">Planificarlo en la calculadora →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mdeConMuestra } from '../../../lib/abtest';
+  function init() {
+    const raiz = document.getElementById('sim-trafico');
+    if (!raiz || raiz.dataset.listo) return;
+    raiz.dataset.listo = '1';
+    const form = raiz.querySelector('form') as HTMLFormElement;
+    const q = (k: string) => raiz.querySelector(`[data-r="${k}"]`) as HTMLElement;
+    const pct = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
+    const fmt = (m: number) => (Number.isFinite(m) ? `+${pct.format(m * 100)} %` : 'no detectable');
+    const calcular = () => {
+      const f = new FormData(form);
+      const v = Math.max(0, Number(f.get('v')) || 0);
+      const p = (Number(f.get('p')) || 0) / 100;
+      const pc = (Number(f.get('q')) || 0) / 100;
+      const semanas = [2, 4, 6, 8];
+      const filas = semanas.map((s) => {
+        const n = (v * s) / 2;
+        return { s, compra: mdeConMuestra(p, n), carrito: mdeConMuestra(pc, n) };
+      });
+      q('tabla').innerHTML = filas.map((r) => `<tr><td>${r.s} semanas</td><td>${fmt(r.compra)}</td><td>${fmt(r.carrito)}</td></tr>`).join('');
+      const m4 = filas[1].compra;
+      q('big').textContent = fmt(m4);
+      let txt: string;
+      if (!Number.isFinite(m4) || m4 > 0.3) txt = 'Con este tráfico, un test sobre la compra solo vería cambios enormes, que casi nunca pasan. Mejor medir un paso anterior (como añadir al carrito), probar cambios grandes de verdad o no hacer test y decidir con criterio.';
+      else if (m4 > 0.15) txt = 'Puedes detectar cambios grandes, no ajustes finos. Prueba ideas que cambien mucho la página (oferta, precio, estructura), no el color de un botón.';
+      else txt = 'Tienes tráfico suficiente para tests sobre la compra con cambios moderados. Decide la duración antes de empezar y no pares antes.';
+      q('lectura').textContent = txt;
+      const link = q('link') as HTMLAnchorElement;
+      link.href = `/data/herramientas/test-ab?p=${(p * 100).toFixed(2)}&v=${Math.round(v / 7)}`;
+    };
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', calcular);
+    calcular();
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

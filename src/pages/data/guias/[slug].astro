@@ -1,0 +1,32 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DataGuia from '../../../components/data/DataGuia.astro';
+import { getGuias, type Guia } from '../../../lib/dataGuias';
+import { pageTitle } from '../../../i18n/utils';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return (await getGuias()).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+interface Props { entry: Guia }
+const { entry } = Astro.props;
+---
+
+<Layout
+  lang="es"
+  path={`/data/guias/${entry.data.slug}`}
+  active="none"
+  title={pageTitle(entry.data.seoTitle ?? entry.data.title, 'Madal Data')}
+  description={entry.data.seoDescription ?? entry.data.description}
+  ogType="article"
+  articlePublishedTime={entry.data.date.toISOString()}
+  articleModifiedTime={(entry.data.updatedDate ?? entry.data.date).toISOString()}
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Guías', path: '/data/guias' }, { name: entry.data.title, path: `/data/guias/${entry.data.slug}` }]}
+>
+  <DataGuia entry={entry} />
+</Layout>

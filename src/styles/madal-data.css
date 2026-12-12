@@ -165,3 +165,27 @@
 .madal-data .ab-ci .pt { position: absolute; top: 9px; width: 3px; height: 16px; background: var(--ink); }
 .madal-data .ab-ci-lbl { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--ink-dim); }
 .madal-data .svc ul.inc li::before { content: '-'; }
+
+/* ---------- Guías de Madal Data (2026-12-12) ---------- */
+.madal-data .pp-meta a { color: inherit; text-decoration: none; }
+.madal-data .pp-meta a:hover { color: var(--accent-strong); }
+.madal-data .dg-resumen { margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line-bright); border-left: 3px solid var(--accent); background: var(--bg-panel); }
+.madal-data .dg-resumen span { font-size: 10.5px; letter-spacing: 0.1em; color: var(--accent-strong); }
+.madal-data .dg-resumen p { margin: 6px 0 0; color: var(--ink); font-size: 1.05rem; line-height: 1.55; }
+.madal-data .pp-prose code { font-family: 'IBM Plex Mono', monospace; font-size: 0.88em; background: var(--bg-panel-2); padding: 1px 5px; color: var(--ink); }
+.madal-data .pp-prose pre { background: var(--bg-panel); border: 1px solid var(--line-bright); padding: 14px 16px; overflow-x: auto; margin: 0 0 1.2em; }
+.madal-data .pp-prose pre code { background: none; padding: 0; }
+.madal-data .dg-interactivo { max-width: 1040px; margin-top: 8px; margin-bottom: 8px; }
+.madal-data .dg-sim-head { margin-bottom: 18px; }
+.madal-data .dg-sim-head h2 { font-size: 1.35rem; margin-top: 8px; }
+.madal-data .dg-sim-head p { color: var(--ink-soft); margin-top: 8px; max-width: 720px; }
+.madal-data .dg-sim-btn { align-self: flex-start; }
+.madal-data .dg-chart { width: 100%; height: auto; display: block; }
+.madal-data .dg-chart .ln { fill: none; stroke-width: 1.4; }
+.madal-data .dg-chart .ln-ok { stroke: var(--line-bright); }
+.madal-data .dg-chart .ln-fp { stroke: var(--accent2); }
+.madal-data .dg-chart .band { fill: var(--accent-soft); }
+.madal-data .dg-chart text { fill: var(--ink-dim); font-family: 'IBM Plex Mono', monospace; font-size: 10px; }
+.madal-data .dg-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: var(--ink-soft); margin-top: 8px; }
+.madal-data .dg-legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.madal-data .pp-table tr.dg-fila-activa td { color: var(--accent-strong); font-weight: 600; }

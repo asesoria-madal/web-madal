@@ -250,6 +250,12 @@ const faqGroups: { key: string; label: string; items: readonly { q: string; a: s
     }
 
     catFilter?.addEventListener('change', applyArticleFilters);
+    // ?cat=<id> abre el blog ya filtrado (2026-12-12; p. ej. /blog?cat=pricing desde /asesoria-de-precios).
+    const catInicial = new URLSearchParams(location.search).get('cat');
+    if (catFilter && catInicial && Array.from(catFilter.options).some((o) => o.value === catInicial)) {
+      catFilter.value = catInicial;
+      void applyArticleFilters();
+    }
 
     function updateMailSubject(query: string): void {
       if (!askMailLink) return;

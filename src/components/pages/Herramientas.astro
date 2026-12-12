@@ -11,13 +11,13 @@ const tarjetas = [
   { titulo: h.factura.title, desc: h.factura.card, href: localizedPath(RUTAS_HERRAMIENTAS.factura, lang), icono: '€' },
   { titulo: h.cuota.title, desc: h.cuota.card, href: localizedPath(RUTAS_HERRAMIENTAS.cuota, lang), icono: '%' },
   { titulo: h.impuestos.title, desc: h.impuestos.card, href: localizedPath(RUTAS_HERRAMIENTAS.impuestos, lang), icono: '✓' },
-  // Calculadoras de precio (2026-12-12, antes en /pricing): solo en castellano, por eso no están en
-  // src/i18n/herramientas.ts ni salen en catalán o inglés.
-  ...(lang === 'es' ? [
-    { titulo: 'Tarifa por hora', desc: 'Cuánto cobrar por hora según lo que vale tu tiempo, tus costes fijos y variables y el beneficio que quieres sacar.', href: '/herramientas/tarifa-por-hora', icono: 'h' },
-    { titulo: 'Precio de un servicio', desc: 'El precio de un encargo concreto, el mínimo por debajo del que pierdes y qué te come cada descuento.', href: '/herramientas/precio-servicio', icono: '⇄' },
-  ] : []),
 ];
+// Herramientas de pricing (2026-12-12, antes en /pricing): bloque aparte al final, a petición de Hugo.
+// Solo en castellano, por eso no están en src/i18n/herramientas.ts ni salen en catalán o inglés.
+const pricing = lang === 'es' ? [
+  { titulo: 'Tarifa por hora', desc: 'Cuánto cobrar por hora según lo que vale tu tiempo, tus costes fijos y variables y el beneficio que quieres sacar.', href: '/herramientas/tarifa-por-hora', icono: 'h' },
+  { titulo: 'Precio de un servicio', desc: 'El precio de un encargo concreto, el mínimo por debajo del que pierdes y qué te come cada descuento.', href: '/herramientas/precio-servicio', icono: '⇄' },
+] : [];
 ---
 
 <section class="hr-hero">
@@ -28,7 +28,7 @@ const tarjetas = [
   </div>
 </section>
 
-<section class="page hr-bloque hr-ultimo">
+<section class:list={['page', 'hr-bloque', { 'hr-ultimo': pricing.length === 0 }]}>
   <div class="hr-tarjetas">
     {tarjetas.map((t) => (
       <a class="hr-tarjeta" href={t.href}>
@@ -40,3 +40,25 @@ const tarjetas = [
     ))}
   </div>
 </section>
+
+{pricing.length > 0 && (
+  <section class="page hr-bloque hr-ultimo" id="pricing">
+    <h2 class="hr-h2">Herramientas de pricing</h2>
+    <p class="hr-pricing-dek">Para ponerle precio a tu trabajo con números. Si quieres revisarlo con tu contabilidad, tienes la <a href="/asesoria-de-precios">asesoría de precios</a> y los <a href="/blog?cat=pricing">artículos de pricing</a>.</p>
+    <div class="hr-tarjetas hr-tarjetas-inicio">
+      {pricing.map((t) => (
+        <a class="hr-tarjeta" href={t.href}>
+          <span class="hr-tarjeta-icono" aria-hidden="true">{t.icono}</span>
+          <h3>{t.titulo}</h3>
+          <p>{t.desc}</p>
+          <span class="hr-tarjeta-abrir">{h.indice.abrir} →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .hr-pricing-dek { color: var(--ink-soft); margin-top: 0.7rem; max-width: 46rem; line-height: 1.55; }
+  .hr-pricing-dek a { color: var(--accent); font-weight: 600; }
+</style>

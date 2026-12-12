@@ -64,6 +64,16 @@ Línea de la misma marca para tiendas online y negocios con varios locales, sepa
 - [Servicios](https://asesoriamadal.es/data/servicios) y [precios de partida](https://asesoriamadal.es/data/precios): clientes y margen desde 690 €, experimentación desde 1.200 €, ubicación desde 1.490 € y automatización desde 2.000 € por flujo (sin IVA).
 - [Calculadora de tests A/B](https://asesoriamadal.es/data/herramientas/test-ab): tamaño de muestra, duración y significancia. Gratis, en el navegador.
 - [Casos](https://asesoriamadal.es/data/casos): automatizaciones reales de la propia gestoría (facturación, altas de clientes, publicación con IA).
+- [Guías](https://asesoriamadal.es/data/guias): guías prácticas por pilar, varias con calculadora o simulación en el navegador:
+  - [Por qué no mirar un test A/B cada día](https://asesoriamadal.es/data/guias/por-que-no-mirar-test-ab-cada-dia)
+  - [Test A/B con poco tráfico](https://asesoriamadal.es/data/guias/test-ab-con-poco-trafico)
+  - [Tests de precio en una tienda online](https://asesoriamadal.es/data/guias/tests-de-precio-tienda-online)
+  - [Coste real de un código de descuento](https://asesoriamadal.es/data/guias/coste-real-codigo-descuento)
+  - [Análisis de cohortes para tiendas online](https://asesoriamadal.es/data/guias/analisis-cohortes-tienda-online)
+  - [Datos públicos para elegir ubicación en España](https://asesoriamadal.es/data/guias/datos-abiertos-para-elegir-ubicacion)
+  - [Errores de n8n que fallan sin avisar](https://asesoriamadal.es/data/guias/errores-n8n-que-fallan-sin-avisar)
+  - [Publicar en LinkedIn con n8n e IA](https://asesoriamadal.es/data/guias/publicar-linkedin-n8n-ia)
+- [Equipo](https://asesoriamadal.es/data/equipo) y [metodología](https://asesoriamadal.es/data/metodologia): quién hay detrás y cómo se trabajan los datos y las cifras.
 
 ## Quién está detrás
 

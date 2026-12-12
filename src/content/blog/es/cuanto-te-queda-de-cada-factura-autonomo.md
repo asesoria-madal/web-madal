@@ -1,7 +1,7 @@
 ---
 lang: es
 slug: cuanto-te-queda-de-cada-factura-autonomo
-cat: finanzas
+cat: pricing
 title: 'De cada 100 € que facturas, ¿cuántos son realmente tuyos? Cómo poner precio pensando en lo que te queda'
 description: 'IVA, retención, cuota, gastos e IRPF: cuánto de cada factura es tuyo de verdad y por qué conviene fijar tu precio de atrás hacia adelante.'
 seoTitle: "Cuánto te queda de cada factura siendo autónomo"

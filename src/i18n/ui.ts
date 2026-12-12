@@ -299,6 +299,8 @@ export const ui = {
         { id: 'contabilidad', label: 'Contabilidad' },
         { id: 'laboral', label: 'Laboral' },
         { id: 'finanzas', label: 'Finanzas' },
+        // Solo en castellano (2026-12-12): los artículos de precios no tienen versión ca/en.
+        { id: 'pricing', label: 'Pricing' },
       ],
       articlesEmpty: 'No hemos encontrado ningún artículo con eso. Prueba con otra palabra o cambia de temática.',
       faqGenerales: 'Generales',

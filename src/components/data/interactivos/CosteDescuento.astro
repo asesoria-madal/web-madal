@@ -1,0 +1,94 @@
+---
+// Calculadora de la guía coste-real-codigo-descuento (2026-12-12). Por cada 100 pedidos con código:
+//   una parte c habría comprado igual (el descuento es dinero regalado: d · P por pedido) y el resto
+//   (1 − c) son pedidos nuevos que dejan el margen con descuento P · (g − d).
+//   Resultado = 100 · [(1 − c) · P · (g − d) − c · d · P].   Umbral: c* = (g − d) / g.
+// g = margen bruto en % del precio (sin IVA), d = descuento en %. Sin envíos ni devoluciones.
+---
+
+<div class="dg-sim" id="sim-descuento">
+  <div class="dg-sim-head">
+    <div class="fig">CALCULADORA</div>
+    <h2>¿Tu código de descuento gana o pierde dinero?</h2>
+    <p>La clave no es cuántos pedidos lleva el código, sino cuántos de esos clientes habrían comprado igual sin él. Juega con ese porcentaje y mira dónde está el límite.</p>
+  </div>
+  <div class="panel pp-calc">
+    <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+    <form class="pp-form" novalidate>
+      <label class="pp-field">
+        <span>Pedido medio (€, sin IVA)</span>
+        <input type="number" name="P" inputmode="decimal" min="1" step="1" value="60" />
+      </label>
+      <label class="pp-field">
+        <span>Margen bruto (% del precio)</span>
+        <input type="number" name="g" inputmode="decimal" min="1" max="95" step="1" value="40" />
+        <small>Precio menos coste del producto, envío que pagas y comisión de cobro.</small>
+      </label>
+      <label class="pp-field">
+        <span>Descuento del código (%)</span>
+        <input type="number" name="d" inputmode="decimal" min="1" max="90" step="1" value="15" />
+      </label>
+      <label class="pp-field">
+        <span>Habrían comprado igual sin código <b class="mono" data-r="cTxt">50 %</b></span>
+        <input type="range" name="c" min="0" max="100" step="5" value="50" />
+        <small>Clientes que ya iban a comprar y encontraron el código (agregadores de cupones, newsletter a clientes fieles…).</small>
+      </label>
+    </form>
+    <div class="pp-result" aria-live="polite">
+      <div class="pp-big">
+        <span class="pp-big-lbl mono">POR CADA 100 PEDIDOS CON EL CÓDIGO</span>
+        <span class="pp-big-num mono" data-r="big">–</span>
+        <span class="pp-big-sub mono" data-r="sub">DE MARGEN FRENTE A NO TENER CÓDIGO</span>
+      </div>
+      <dl>
+        <div><dt>Margen por pedido sin descuento</dt><dd data-r="m0">–</dd></div>
+        <div><dt>Margen por pedido con descuento</dt><dd data-r="m1">–</dd></div>
+        <div><dt>Regalado a quien habría comprado igual</dt><dd data-r="regalo">–</dd></div>
+        <div><dt>Margen de los pedidos que trae el código</dt><dd data-r="nuevo">–</dd></div>
+      </dl>
+      <p class="ab-warn" data-r="umbral"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function init() {
+    const raiz = document.getElementById('sim-descuento');
+    if (!raiz || raiz.dataset.listo) return;
+    raiz.dataset.listo = '1';
+    const form = raiz.querySelector('form') as HTMLFormElement;
+    const q = (k: string) => raiz.querySelector(`[data-r="${k}"]`) as HTMLElement;
+    const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+    const eurU = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+    const pct = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
+    const calcular = () => {
+      const f = new FormData(form);
+      const P = Math.max(0, Number(f.get('P')) || 0);
+      const g = Math.max(0, Number(f.get('g')) || 0) / 100;
+      const d = Math.max(0, Number(f.get('d')) || 0) / 100;
+      const c = Math.max(0, Math.min(1, (Number(f.get('c')) || 0) / 100));
+      q('cTxt').textContent = pct.format(c * 100) + ' %';
+      const m0 = P * g;
+      const m1 = P * (g - d);
+      const regalo = 100 * c * d * P;
+      const nuevo = 100 * (1 - c) * m1;
+      const total = nuevo - regalo;
+      q('m0').textContent = eurU.format(m0);
+      q('m1').textContent = eurU.format(m1);
+      q('regalo').textContent = eur.format(-regalo);
+      q('nuevo').textContent = eur.format(nuevo);
+      q('big').textContent = eur.format(total);
+      q('sub').textContent = total >= 0 ? 'DE MARGEN EXTRA FRENTE A NO TENER CÓDIGO' : 'DE MARGEN PERDIDO FRENTE A NO TENER CÓDIGO';
+      if (d >= g) {
+        q('umbral').textContent = 'El descuento es igual o mayor que tu margen: cada pedido con código te cuesta dinero, venga quien venga.';
+      } else {
+        const umbral = (g - d) / g;
+        q('umbral').textContent = `Con un ${pct.format(g * 100)} % de margen y un ${pct.format(d * 100)} % de descuento, el código solo gana dinero si menos del ${pct.format(umbral * 100)} % de quienes lo usan habrían comprado igual. Por cada cliente que ya iba a comprar, necesitas ${(d / (g - d)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} pedidos nuevos para compensarlo.`;
+      }
+    };
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', calcular);
+    calcular();
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

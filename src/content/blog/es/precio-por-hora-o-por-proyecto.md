@@ -1,7 +1,7 @@
 ---
 lang: es
 slug: precio-por-hora-o-por-proyecto
-cat: finanzas
+cat: pricing
 title: 'Precio por hora o por proyecto: cuál te conviene como autónomo'
 description: 'Cobrar por horas es seguro pero te penaliza por ser rápido. Cobrar por proyecto premia la eficiencia pero tiene riesgos. Cómo elegir y cómo combinarlos.'
 seoTitle: "Precio por hora o por proyecto: cuál elegir"
