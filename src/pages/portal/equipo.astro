@@ -6,7 +6,7 @@
 //   Facturas   → lo leído por n8n (facturas_lectura) por situación: sin leer, rojas, naranjas, verdes, en cola, error, contabilizadas.
 //                Para corregir y decidir se abre la pantalla de revisión de siempre (/portal/revision?factura=<id>).
 //   Bancos     → de momento, los extractos subidos (la conciliación con las facturas es la fase 2).
-//   Modelos    → modelos presentados o pendientes (modelos_fiscales), con el justificante.
+//   Modelos    → modelos presentados o pendientes (modelos_fiscales), agrupados por modelo, con el estado como columna y el justificante.
 // Fase 1: solo lee. Todo lo protege RLS (políticas de admin en facturas_subidas, facturas_lectura, modelos_fiscales y clientes).
 // Solo en castellano: es una pantalla interna.
 import Layout from '../../layouts/Layout.astro';
@@ -238,7 +238,7 @@ export const prerender = true;
     });
   }
   function itemsModelos(): Item[] {
-    return modelos.map((m) => ({ clave: 'm' + m.id, cliente: m.cliente_id, anio: m.anio, estado: m.estado || 'Sin estado', doc: m.justificante_drive_id ? { tipo: 'modelo', modelo: m } : null, num: [6],
+    return modelos.map((m) => ({ clave: 'm' + m.id, cliente: m.cliente_id, anio: m.anio, estado: m.modelo, doc: m.justificante_drive_id ? { tipo: 'modelo', modelo: m } : null, num: [6],
       celdas: [m.modelo, m.periodo, nombreDe.get(m.cliente_id) || m.cliente_id, m.estado || '', m.resultado || '', m.forma_pago || '', m.importe !== null ? eur(m.importe) : (m.importe_texto || ''), fecha(m.presentado_el), m.justificante_drive_id ? '📄' : ''],
       datos: [['Cliente', `${nombreDe.get(m.cliente_id) || ''} (${m.cliente_id})`], ['Modelo', m.modelo], ['Periodo', m.periodo], ['Estado', m.estado || ''], ['Resultado', m.resultado || ''],
         ['Forma de pago', m.forma_pago || ''], ['Importe', m.importe !== null ? eur(m.importe) : (m.importe_texto || '')], ['Presentado el', fecha(m.presentado_el)], ['Origen', m.hoja || ''],
@@ -260,15 +260,20 @@ export const prerender = true;
     if (modulo === 'documentos') return TIPOS_DOC.map(([k, n]) => [k, n]);
     if (modulo === 'facturas') return SITUACIONES;
     if (modulo === 'bancos') return [['banco', 'Extractos de banco'], ['tarjeta', 'Extractos de tarjeta']];
-    const ORDEN = ['Pendiente', 'Contabilizado', 'Borrador enviado', 'Aceptado', 'Domiciliado', 'Presentado', 'NA'];
-    const vistos = [...new Set(todos.map((i) => i.estado))].sort((a, b) => ((ORDEN.indexOf(a) + 1) || 99) - ((ORDEN.indexOf(b) + 1) || 99) || a.localeCompare(b));
-    return vistos.map((e) => [e, e]);
+    // Modelos (Edurne, 12-12-2026): la lista es de modelos, no de estados (el estado es una columna de la tabla).
+    // Sale de los valores de modelos_fiscales.modelo que haya, así que lo nuevo (RLC, RNT, nóminas…) aparece solo:
+    // primero los modelos con número, de menor a mayor, y después el resto por orden alfabético.
+    const vistos = [...new Set(modelos.map((m) => m.modelo))].sort((a, b) => {
+      const na = /^\d+$/.test(a), nb = /^\d+$/.test(b);
+      return na && nb ? Number(a) - Number(b) : na ? -1 : nb ? 1 : a.localeCompare(b, 'es');
+    });
+    return vistos.map((e) => [e, /^\d+$/.test(e) ? 'Modelo ' + e : e]);
   }
   const NOTAS: Record<Modulo, string> = {
     documentos: 'Todo lo que suben los clientes o vosotras al portal. Para subir en nombre de un cliente: área de clientes, eligiendo el cliente arriba.',
     facturas: 'Facturas y tickets con su lectura. Para corregir, decidir o contabilizar: «Abrir en la revisión».',
     bancos: 'De momento, los extractos subidos. La conciliación con las facturas vendrá en la fase 2.',
-    modelos: 'Modelos de impuestos de cada cliente: los de Notion y los PDF de 6-modelos-presentados.',
+    modelos: 'Modelos presentados o pendientes de cada cliente: los de Notion y los PDF de 6-modelos-presentados. Más adelante, también RLC, RNT y nóminas.',
   };
 
   // --- Pintar ---
@@ -296,7 +301,7 @@ export const prerender = true;
     // Estados o tipos, con cuántos hay para el cliente y año elegidos
     const base = todos.filter((i) => (!f.cliente || i.cliente === f.cliente) && (f.anio === null || i.anio === f.anio));
     const estados = estadosDelModulo(base);
-    $('eq-estados-titulo').textContent = modulo === 'facturas' ? 'Situación' : modulo === 'modelos' ? 'Estado' : 'Tipo';
+    $('eq-estados-titulo').textContent = modulo === 'facturas' ? 'Situación' : modulo === 'modelos' ? 'Modelo' : 'Tipo';
     $('eq-estados').innerHTML = [['', 'Todos'] as [string, string], ...estados].map(([k, n]) =>
       `<li><button type="button" data-estado="${esc(k)}" class="${f.estado === k ? 'sel' : ''}"><span>${esc(n)}${k === 'porcontabilizar' ? colores(base) : ''}</span><span class="eq-cuenta">${k ? base.filter((i) => i.estado === k).length : base.length}</span></button></li>`).join('');
     $('eq-nota-modulo').textContent = NOTAS[modulo];
