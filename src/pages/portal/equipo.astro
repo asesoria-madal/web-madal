@@ -112,6 +112,8 @@ export const prerender = true;
   .eq-vacio { padding: 1rem; color: var(--ink-soft); font-size: 0.88rem; }
   .eq .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .eq .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; }
+  .eq-colores { display: inline-flex; gap: 0.5rem; margin-left: 0.5rem; font-size: 0.8rem; color: var(--ink-soft); font-weight: 400; }
+  .eq-colores > span { display: inline-flex; align-items: center; gap: 0.2rem; }
   .eq .p-verde { background: #2e7d5b; } .eq .p-naranja { background: #d97a00; } .eq .p-roja { background: #c0392b; }
   .eq-derecha { display: flex; flex-direction: column; }
   .eq-doc-cab { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; }
@@ -142,7 +144,7 @@ export const prerender = true;
   type Modulo = 'documentos' | 'facturas' | 'bancos' | 'modelos';
   // Un elemento de la lista central, sea del módulo que sea.
   type Item = { clave: string; cliente: string; anio: number | null; estado: string; celdas: string[]; num: number[]; datos: [string, string][];
-    doc: { tipo: 'subida'; subida: Subida } | { tipo: 'modelo'; modelo: Modelo } | null; revision?: number };
+    doc: { tipo: 'subida'; subida: Subida } | { tipo: 'modelo'; modelo: Modelo } | null; revision?: number; color?: string };
 
   const ARCHIVO_URL = 'https://n8n.asesoriamadal.es/webhook/archivo-portal';
   const JUSTIFICANTE_URL = 'https://n8n.asesoriamadal.es/webhook/justificante-portal';
@@ -179,9 +181,11 @@ export const prerender = true;
     escrituras: 'Escrituras', contratos: 'Contratos', prestamos: 'Préstamos', seguros: 'Seguros', vehiculos: 'Vehículos', subvenciones: 'Subvenciones', notificaciones: 'Notificaciones', certificados: 'Certificados', laboral: 'Laboral', otros: 'Otros' };
   const esFactura = (c: string | null) => c === null || ['emitidas', 'recibidas', 'simplificadas', 'tickets'].includes(c);
 
-  // --- Situación de una factura (igual que la pantalla de revisión, con «sin leer» además) ---
+  // --- Situación de una factura (como la pantalla de revisión, con «sin leer» además) ---
+  // Rojas, naranjas y verdes van juntas en «Por contabilizar» (Edurne, 12-12-2026); el color sale como punto en cada fila
+  // y, en el botón, cuántas hay de cada color.
   const SITUACIONES: [string, string][] = [
-    ['sinleer', 'Sin leer todavía'], ['roja', 'Rojas por decidir'], ['naranja', 'Naranjas por decidir'], ['verde', 'Verdes por decidir'],
+    ['sinleer', 'Sin leer todavía'], ['porcontabilizar', 'Por contabilizar'],
     ['encola', 'En cola para Cegid'], ['error', 'Error de Cegid'], ['contabilizadas', 'Contabilizadas'], ['no', 'No contabilizadas'],
   ];
   function situacion(s: Subida): string {
@@ -191,9 +195,10 @@ export const prerender = true;
     if (l.decision === 'no_contabilizar') return 'no';
     if (l.error_cegid) return 'error';
     if (l.decision === 'contabilizar') return 'encola';
-    return ['roja', 'naranja', 'verde'].includes(l.estado) ? l.estado : 'naranja';
+    return 'porcontabilizar';
   }
-  const textoSituacion = (k: string) => (SITUACIONES.find((x) => x[0] === k) || ['', k])[1].replace(' por decidir', ' (por decidir)');
+  const colorDe = (l?: Lectura) => (l && ['roja', 'naranja', 'verde'].includes(l.estado) ? l.estado : l ? 'naranja' : 'gris');
+  const textoSituacion = (k: string, color?: string) => (SITUACIONES.find((x) => x[0] === k) || ['', k])[1] + (k === 'porcontabilizar' && color ? ` (${color})` : '');
   const datosDe = (l?: Lectura) => ((l && (l.datos_revisados || l.datos)) || {}) as Datos;
   const tercero = (d: Datos) => (d.tipo === 'emitida' ? d.receptor : d.emisor) || {};
   const anioIso = (iso?: string | null) => (iso && /^\d{4}/.test(iso) ? Number(iso.slice(0, 4)) : null);
@@ -217,8 +222,8 @@ export const prerender = true;
   function itemsFacturas(): Item[] {
     return subidas.filter((s) => esFactura(s.carpeta)).map((s) => {
       const l = lecturas.get(s.id); const d = datosDe(l); const t = tercero(d); const sit = situacion(s);
-      const punto = `<span class="punto p-${l ? l.estado : 'gris'}"></span>`;
-      const datos: [string, string][] = [['Situación', textoSituacion(sit)], ...datosSubida(s).slice(0, 4)];
+      const color = colorDe(l); const punto = `<span class="punto p-${color}" title="${color}"></span>`;
+      const datos: [string, string][] = [['Situación', textoSituacion(sit, color)], ...datosSubida(s).slice(0, 4)];
       if (l) {
         datos.push(['Tipo de factura', d.tipo === 'emitida' ? 'Emitida' : 'Recibida'], [d.tipo === 'emitida' ? 'Cliente' : 'Proveedor', t.nombre || ''], ['NIF', t.nif || ''],
           ['Número', d.numero || ''], ['Fecha', fecha(d.fecha)], ['Base', eur(d.base)], ['IVA', eur(d.cuota_iva)],
@@ -227,7 +232,7 @@ export const prerender = true;
         if (l.error_cegid) datos.push(['Error de Cegid', l.error_cegid]);
         if (l.cegid) datos.push(['Registro en Cegid', String((l.cegid as Record<string, unknown>).registro ?? '')]);
       }
-      return { clave: 'f' + s.id, cliente: s.cliente_id, anio: anioIso(d.fecha) || anioIso(s.fecha_subida), estado: sit, doc: { tipo: 'subida', subida: s }, num: [6],
+      return { clave: 'f' + s.id, cliente: s.cliente_id, anio: anioIso(d.fecha) || anioIso(s.fecha_subida), estado: sit, color, doc: { tipo: 'subida', subida: s }, num: [6],
         celdas: [punto, s.referencia || '', nombreDe.get(s.cliente_id) || s.cliente_id, d.tipo === 'emitida' ? 'Emitida' : l ? 'Recibida' : '', t.nombre || t.nif || '', d.numero || '', eur(d.total), fecha(d.fecha)],
         datos, revision: l ? s.id : undefined };
     });
@@ -246,6 +251,11 @@ export const prerender = true;
     modelos: ['Modelo', 'Periodo', 'Cliente', 'Estado', 'Resultado', 'Forma de pago', 'Importe', 'Presentado el', 'Just.'],
   };
   const items = (): Item[] => modulo === 'documentos' ? itemsDocumentos(false) : modulo === 'bancos' ? itemsDocumentos(true) : modulo === 'facturas' ? itemsFacturas() : itemsModelos();
+  // En «Por contabilizar»: cuántas rojas, naranjas y verdes hay, con su punto
+  function colores(base: Item[]): string {
+    const pc = base.filter((i) => i.estado === 'porcontabilizar');
+    return '<span class="eq-colores">' + ['roja', 'naranja', 'verde'].map((c) => { const n = pc.filter((i) => i.color === c).length; return n ? `<span><span class="punto p-${c}"></span>${n}</span>` : ''; }).join('') + '</span>';
+  }
   function estadosDelModulo(todos: Item[]): [string, string][] {
     if (modulo === 'documentos') return TIPOS_DOC.map(([k, n]) => [k, n]);
     if (modulo === 'facturas') return SITUACIONES;
@@ -288,7 +298,7 @@ export const prerender = true;
     const estados = estadosDelModulo(base);
     $('eq-estados-titulo').textContent = modulo === 'facturas' ? 'Situación' : modulo === 'modelos' ? 'Estado' : 'Tipo';
     $('eq-estados').innerHTML = [['', 'Todos'] as [string, string], ...estados].map(([k, n]) =>
-      `<li><button type="button" data-estado="${esc(k)}" class="${f.estado === k ? 'sel' : ''}"><span>${esc(n)}</span><span class="eq-cuenta">${k ? base.filter((i) => i.estado === k).length : base.length}</span></button></li>`).join('');
+      `<li><button type="button" data-estado="${esc(k)}" class="${f.estado === k ? 'sel' : ''}"><span>${esc(n)}${k === 'porcontabilizar' ? colores(base) : ''}</span><span class="eq-cuenta">${k ? base.filter((i) => i.estado === k).length : base.length}</span></button></li>`).join('');
     $('eq-nota-modulo').textContent = NOTAS[modulo];
 
     // Lista central
