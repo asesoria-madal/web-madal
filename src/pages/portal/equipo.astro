@@ -13,7 +13,7 @@ import Layout from '../../layouts/Layout.astro';
 export const prerender = true;
 ---
 
-<Layout noindex lang="es" path="/portal/equipo" active="none" title="Panel del equipo · Asesoría Madal" description="Panel interno del equipo." showCtaFinal={false} hideWhatsapp>
+<Layout noindex lang="es" path="/portal/equipo" active="none" title="Panel del equipo · Asesoría Madal" description="Panel interno del equipo." showCtaFinal={false} hideWhatsapp hideHeader>
   <div class="eq">
     <div id="eq-cargando"><p>Cargando…</p></div>
     <div id="eq-sin-sesion" hidden><p>Entra primero en el <a href="/portal" data-astro-reload>área de clientes</a> con tu cuenta de administrador y vuelve aquí.</p></div>
