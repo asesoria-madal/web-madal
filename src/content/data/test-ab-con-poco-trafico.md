@@ -7,40 +7,40 @@ seoDescription: 'Cuántas visitas necesita un test A/B para detectar mejoras rea
 pilar: experimentacion
 tipo: guia
 interactivo: poco-trafico
-resumen: 'Con pocos miles de visitas a la semana, un test A/B sobre las compras solo detecta mejoras del 30 % o más, que casi nunca ocurren. Antes de lanzarlo, calcula tu mejora mínima detectable; si es demasiado alta, mide un paso anterior más frecuente, prueba cambios grandes o decide sin test.'
+resumen: 'Con pocos miles de visitas a la semana, un test A/B sobre las compras solo detecta mejoras del 30 % o más, y eso casi nunca ocurre. Antes de lanzarlo, calcula tu mejora mínima detectable. Si sale demasiado alta, mide un paso anterior más frecuente, prueba cambios grandes o decide sin test.'
 date: 2026-12-12
 ---
 
-Muchas tiendas online lanzan tests A/B con la misma ilusión que las grandes plataformas, pero con una fracción de su tráfico. El test dura semanas, termina «sin resultado concluyente» y la conclusión suele ser que los tests no funcionan. En realidad funcionaban; lo que faltaba era tráfico para detectar el cambio que se estaba probando.
+Muchas tiendas online lanzan tests A/B con la misma ilusión que las grandes plataformas, pero con una fracción de su tráfico. El test dura semanas, termina «sin resultado concluyente» y la conclusión habitual es que los tests no sirven. Lo que faltaba era tráfico para detectar el cambio que se estaba probando.
 
-## La pregunta que hay que hacerse antes
+## La pregunta de antes de empezar
 
-No es «¿cuánto tiempo dura el test?», sino **«¿qué mejora puedo detectar con mi tráfico?»**. A esa cifra se le llama **mejora mínima detectable**. Si tu test solo puede detectar mejoras del 40 % y tu cambio, como casi todos, mejora un 3 % o un 5 %, el test saldrá «sin diferencias» aunque el cambio sea bueno.
+La pregunta útil no es cuánto dura el test, sino qué mejora se puede detectar con ese tráfico. A esa cifra se le llama mejora mínima detectable. Si el test solo puede ver mejoras del 40 % y el cambio, como casi todos, mejora un 3 % o un 5 %, el resultado saldrá «sin diferencias» aunque el cambio sea bueno.
 
-Tres cosas deciden esa cifra:
+Esa cifra depende de las visitas que entran en el test, de la conversión de partida y de cuánta seguridad se exige. Cuanto más rara es la conversión, más visitas hacen falta: detectar cambios en un 1 % de compra cuesta mucho más que en un 10 % de «añadir al carrito». Lo habitual es pedir un 95 % de confianza y un 80 % de potencia, es decir, un 80 % de probabilidad de ver la mejora si existe.
 
-- **Las visitas** que entran en el test.
-- **La conversión de partida.** Cuanto más rara es la conversión, más visitas hacen falta. Detectar cambios en un 1 % de compra cuesta mucho más que en un 10 % de añadir al carrito.
-- **La confianza y la potencia** que exiges. Lo habitual es un 95 % de confianza y un 80 % de potencia: un 80 % de probabilidad de detectar la mejora si de verdad existe.
+## Con números típicos
 
-## Lo que sale con números típicos
+Con 3.000 visitas a la semana y un 1,5 % de compra, en 4 semanas cada versión recibe unas 6.000 visitas y unas 90 compras. La mejora mínima detectable en compras ronda entonces el +45 %. Que un cambio en la ficha de producto lleve la conversión del 1,5 % al 2,2 % es muy poco probable.
 
-Con **3.000 visitas a la semana** y un **1,5 % de compra**, en 4 semanas cada versión recibe unas 6.000 visitas y unas 90 compras. Con eso, la mejora mínima detectable en compras ronda el **+45 %**. Pasar del 1,5 % al 2,2 % de conversión con un cambio en la ficha de producto no va a pasar.
+Con las mismas visitas y un 8 % de «añadir al carrito», la mejora detectable baja a un +18 % más o menos. Sigue siendo mucho, pero ya entra en lo posible con un cambio grande.
 
-Las mismas visitas con un **8 % de «añadir al carrito»** dan una mejora detectable de alrededor del **+18 %**. Sigue siendo mucho, pero ya entra en lo posible con un cambio grande.
+La calculadora de más abajo hace la tabla con tus números para 2, 4, 6 y 8 semanas.
 
-En la calculadora de más abajo puedes poner tus números y ver la tabla para 2, 4, 6 y 8 semanas.
+## Si el tráfico no da
 
-## Qué hacer si tu tráfico no da
+Medir un paso anterior es lo primero que suele funcionar. Añadir al carrito, empezar el pago o pulsar «ver precio» pasan más a menudo que la compra y necesitan menos visitas. Es una aproximación, porque no todo lo que mejora el carrito mejora la compra, pero es mucho mejor que no medir.
 
-1. **Mide un paso anterior.** Añadir al carrito, empezar el pago o pulsar «ver precio» son más frecuentes que la compra y necesitan menos visitas. Es una aproximación, porque no todo lo que mejora el carrito mejora la compra, pero es mucho mejor que no medir.
-2. **Prueba cambios grandes.** Con poco tráfico no tiene sentido probar el color de un botón. Prueba cosas que puedan mover mucho la conversión: la oferta, el precio, los gastos de envío, la estructura de la página o el mensaje principal.
-3. **Junta tráfico.** Si tienes muchas fichas de producto con la misma plantilla, prueba el cambio en la plantilla y no en un producto concreto.
-4. **No pares antes ni alargues sin plan.** Alargar el test «hasta que salga» es el mismo problema que [mirarlo cada día](/data/guias/por-que-no-mirar-test-ab-cada-dia), con otro nombre.
-5. **A veces, no hagas test.** Si el cambio es claramente bueno (una página más rápida o un error corregido), publícalo. Si es arriesgado y no puedes medirlo, haz un antes y después con cuidado: compara las mismas semanas, vigila las campañas y acepta que la conclusión será más débil.
+También ayuda probar cambios grandes. Con poco tráfico no tiene sentido probar el color de un botón; sí lo tiene probar la oferta, el precio, los gastos de envío, la estructura de la página o el mensaje principal.
+
+Otra opción es juntar tráfico. Si muchas fichas de producto comparten plantilla, el cambio se prueba en la plantilla y no en un producto suelto.
+
+Lo que no funciona es alargar el test sin plan «hasta que salga». Es el mismo problema que [mirarlo cada día](/data/guias/por-que-no-mirar-test-ab-cada-dia), con otro nombre.
+
+Y a veces lo sensato es no hacer test. Un cambio claramente bueno (una página más rápida, un error corregido) se publica y ya. Para uno arriesgado que no se puede medir queda el antes y después: mismas semanas del año, campañas vigiladas y la conciencia de que la conclusión será más débil.
 
 ## Una regla rápida
 
-Si la tabla dice que en 4 semanas solo detectas mejoras de más del 30 % en compras, el test sobre compras no te va a decir nada útil. Cambia la métrica, el tamaño del cambio o la decisión de hacer test.
+Si la tabla dice que en 4 semanas solo se detectan mejoras de más del 30 % en compras, el test sobre compras no va a decir nada útil. Toca cambiar la métrica, el tamaño del cambio o la decisión de hacer test.
 
-Para planificar el test con tus datos exactos, usa la [calculadora de tests A/B](/data/herramientas/test-ab). Si quieres que veamos qué tests tienen sentido en tu tienda, está el [servicio de experimentación](/data/servicios#experimentacion).
+Para planificarlo con datos exactos está la [calculadora de tests A/B](/data/herramientas/test-ab). Elegir qué tests tienen sentido con un tráfico concreto es parte del [servicio de experimentación](/data/servicios#experimentacion).

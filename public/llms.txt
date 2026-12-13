@@ -63,7 +63,7 @@ Línea de la misma marca para tiendas online y negocios con varios locales, sepa
 - [Madal Data](https://asesoriamadal.es/data): analítica de clientes y márgenes, experimentación, estudios de ubicación y automatización con IA.
 - [Servicios](https://asesoriamadal.es/data/servicios) y [precios de partida](https://asesoriamadal.es/data/precios): clientes y margen desde 690 €, experimentación desde 1.200 €, ubicación desde 1.490 € y automatización desde 2.000 € por flujo (sin IVA).
 - [Calculadora de tests A/B](https://asesoriamadal.es/data/herramientas/test-ab): tamaño de muestra, duración y significancia. Gratis, en el navegador.
-- [Casos](https://asesoriamadal.es/data/casos): automatizaciones reales de la propia gestoría (facturación, altas de clientes, publicación con IA).
+- [Ejemplos de automatización](https://asesoriamadal.es/data/casos): facturas y cobros, altas de clientes y publicación en LinkedIn con IA, cómo se montan y qué vigilar.
 - [Guías](https://asesoriamadal.es/data/guias): guías prácticas por pilar, varias con calculadora o simulación en el navegador:
   - [Por qué no mirar un test A/B cada día](https://asesoriamadal.es/data/guias/por-que-no-mirar-test-ab-cada-dia)
   - [Test A/B con poco tráfico](https://asesoriamadal.es/data/guias/test-ab-con-poco-trafico)

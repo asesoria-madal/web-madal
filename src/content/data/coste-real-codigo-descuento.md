@@ -7,58 +7,52 @@ seoDescription: 'Calcula si tu código de descuento gana o pierde margen: el lí
 pilar: clientes
 tipo: guia
 interactivo: coste-descuento
-resumen: 'Un código de descuento regala dinero a quien habría comprado igual y solo lo recupera con los pedidos que trae de verdad. Con un margen del 40 % y un 15 % de descuento, el código pierde dinero en cuanto más del 62,5 % de quienes lo usan ya iban a comprar. Mide ese porcentaje antes de lanzar más códigos.'
+resumen: 'Un código de descuento regala dinero a quien habría comprado igual y solo lo recupera con los pedidos que trae de verdad. Con un margen del 40 % y un 15 % de descuento, el código pierde dinero en cuanto más del 62,5 % de quienes lo usan ya iban a comprar.'
 date: 2026-12-12
 ---
 
-Los informes de las tiendas online suelen decir cuántos pedidos ha llevado cada código y cuánto han facturado. Es una cifra que siempre sale bien, y por eso engaña: cuenta todos los pedidos con código, incluidos los de clientes que iban a comprar de todas formas y que, al ver un campo de «código promocional», buscaron uno en internet.
+Los informes de las tiendas online cuentan cuántos pedidos ha llevado cada código y cuánto han facturado. Esa cifra siempre sale bien, y por eso engaña: incluye a los clientes que iban a comprar de todas formas y que, al ver el campo de «código promocional», buscaron uno en internet.
 
-## Las dos partes de un código
+## Dos tipos de pedido con código
 
-Cada pedido con código pertenece a uno de dos grupos:
+Unos pedidos son de clientes que habrían comprado igual. Para ellos el código es dinero regalado: pagan menos por lo mismo. Otros son de clientes que compran por el código. Esas son ventas nuevas y dejan margen, aunque menos que sin descuento.
 
-- **Clientes que habrían comprado igual.** Para ellos el código es dinero regalado: les cobras menos por lo mismo.
-- **Clientes que compran por el código.** Son ventas nuevas y te dejan margen, aunque menos que sin descuento.
-
-El código gana dinero solo si el margen de las ventas nuevas supera lo que regalas a los demás.
+El código gana dinero solo si el margen de las ventas nuevas supera lo que se regala a los demás.
 
 ## La cuenta
 
-Con un pedido medio de **60 €** (sin IVA), un margen bruto del **40 %** y un código del **15 %**:
+Con un pedido medio de 60 € (sin IVA), un margen bruto del 40 % y un código del 15 %:
 
-- Sin descuento, cada pedido te deja 24 €.
-- Con descuento, cada pedido te deja 60 × (40 % − 15 %) = **15 €**.
-- A quien habría comprado igual le regalas 60 × 15 % = **9 €** por pedido.
+- Sin descuento, cada pedido deja 24 €.
+- Con descuento, deja 60 × (40 % − 15 %) = 15 €.
+- A quien habría comprado igual se le regalan 60 × 15 % = 9 € por pedido.
 
-Si la mitad de los pedidos con código son de clientes que iban a comprar igual, por cada 100 pedidos regalas 50 × 9 = 450 € y ganas 50 × 15 = 750 € con los nuevos. El código deja **300 €** más que no tenerlo. Va bien.
+Si la mitad de los pedidos con código son de gente que iba a comprar igual, por cada 100 pedidos se regalan 50 × 9 = 450 € y se ganan 50 × 15 = 750 € con los nuevos. El código deja 300 € más que no tenerlo.
 
-Si son el 70 %, regalas 630 € y ganas 450 €: **pierdes 180 €** por cada 100 pedidos, aunque el informe diga que el código «ha vendido mucho».
+Si son el 70 %, se regalan 630 € y se ganan 450 €. Son 180 € perdidos por cada 100 pedidos, aunque el informe diga que el código «ha vendido mucho».
 
-## El límite
-
-Hay una fórmula sencilla para saber dónde está el límite:
+## Dónde está el límite
 
 **Porcentaje máximo de clientes que habrían comprado igual = (margen − descuento) / margen**
 
-Con un 40 % de margen y un 15 % de descuento: (40 − 15) / 40 = **62,5 %**. Si más de 6 de cada 10 personas que usan el código ya iban a comprar, el código pierde dinero.
+Con un 40 % de margen y un 15 % de descuento sale (40 − 15) / 40 = 62,5 %. Si más de 6 de cada 10 personas que usan el código ya iban a comprar, el código pierde dinero.
 
-Fíjate en dos cosas:
+Cuando el descuento se acerca al margen, el límite se hunde. Con un 40 % de margen y un 30 % de descuento baja al 25 %, y casi todos los compradores tienen que ser nuevos. Por eso los descuentos grandes en productos de margen bajo rara vez salen a cuenta, traigan los pedidos que traigan.
 
-- **Si el descuento se acerca a tu margen, el límite se hunde.** Con un 40 % de margen y un 30 % de descuento, el límite baja al 25 %: casi todos los compradores tienen que ser nuevos.
-- **Los descuentos grandes en productos de margen bajo casi nunca salen a cuenta**, por muchos pedidos que traigan.
+En la calculadora de más abajo se puede mover cada cifra y ver el resultado por cada 100 pedidos.
 
-La calculadora de más abajo te deja mover cada cifra y ver el resultado por cada 100 pedidos.
+## Cómo estimar cuántos habrían comprado igual
 
-## Cómo saber cuántos habrían comprado igual
+Es la cifra difícil y la que importa. Hay pistas.
 
-Es la cifra difícil, y es la que importa. Algunas pistas:
+El origen del código dice mucho. Los que circulan en webs de cupones los usa sobre todo gente que ya estaba en el carrito; los de una campaña dirigida a quien no conocía la tienda traen más clientes nuevos.
 
-- **De dónde viene el código.** Los códigos que circulan en webs de cupones los usan sobre todo clientes que ya estaban en el carrito. Los de una campaña a gente que no te conocía traen más clientes nuevos.
-- **Quién lo usa.** Si la mayoría de pedidos con código son de clientes que ya habían comprado antes, sospecha.
-- **Qué pasa cuando no hay código.** Compara semanas con y sin campaña, o deja una parte de tu lista de correo sin el código y compara cuánto compra cada grupo. Esa es la forma limpia de medirlo, y es un test A/B como cualquier otro (mira [cuánto tráfico necesitas](/data/guias/test-ab-con-poco-trafico)).
+También quién lo usa. Si la mayoría de pedidos con código son de clientes que ya habían comprado antes, hay motivos para sospechar.
+
+La forma limpia de medirlo es comparar con un grupo sin código: dejar una parte de la lista de correo sin él y ver cuánto compra cada grupo. Es un test A/B como cualquier otro (aquí está [cuánto tráfico necesita](/data/guias/test-ab-con-poco-trafico)).
 
 ## Lo que no entra en la cuenta
 
-Hemos dejado fuera los gastos de envío, las devoluciones y el efecto a largo plazo: un cliente nuevo que llega con descuento puede repetir sin él y valer mucho más que su primer pedido, o acostumbrarse a comprar solo con código. Esa parte se ve con un [análisis de cohortes](/data/guias/analisis-cohortes-tienda-online).
+Quedan fuera los gastos de envío, las devoluciones y el largo plazo. Un cliente que llega con descuento puede repetir sin él y valer mucho más que su primer pedido, o acostumbrarse a comprar solo con código. Eso se ve con un [análisis de cohortes](/data/guias/analisis-cohortes-tienda-online).
 
-Medir qué códigos dejan margen y cuáles solo regalan dinero es parte del [servicio de clientes y margen](/data/servicios#clientes).
+Medir qué códigos dejan margen forma parte del [servicio de clientes y margen](/data/servicios#clientes).

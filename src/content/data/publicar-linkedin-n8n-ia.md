@@ -1,58 +1,51 @@
 ---
 slug: publicar-linkedin-n8n-ia
-title: 'Cómo publicamos en LinkedIn con n8n e IA sin que se invente nada'
-description: 'Una cola de posts generados por IA a partir de nuestros artículos, que se publica sola dos días por semana. Cómo está hecha y qué falló por el camino.'
-seoTitle: 'Publicar en LinkedIn con n8n e IA: nuestro caso real'
-seoDescription: 'Cola de posts generados con IA a partir del blog y publicados solos en LinkedIn con n8n: API, permisos, cómo evitar duplicados y los errores que tuvimos.'
+title: 'Cómo publicar en LinkedIn con n8n e IA sin que se invente nada'
+description: 'Una cola de posts generados por IA a partir de los artículos de un blog, que se publica sola. Cómo se monta con n8n y qué suele fallar.'
+seoTitle: 'Publicar en LinkedIn con n8n e IA, paso a paso'
+seoDescription: 'Cola de posts generados con IA a partir de un blog y publicados solos en LinkedIn con n8n: API, permisos, cómo evitar duplicados y errores frecuentes.'
 pilar: automatizacion
-tipo: caso
-resumen: 'Publicamos en la página de empresa de LinkedIn sin tocar nada: cada semana un modelo de IA escribe 4 posts a partir del texto de nuestros artículos, con la prohibición de añadir datos, y n8n los publica dos días por semana con un comentario que enlaza al artículo. Lo que más trabajo dio fueron los permisos de la API, los duplicados y un formato de texto que cortaba los posts.'
+tipo: guia
+resumen: 'Se puede publicar en una página de empresa de LinkedIn sin tocar nada: un modelo de IA escribe posts a partir del texto de los artículos de un blog, con la prohibición de añadir datos, y n8n los publica desde una cola con un comentario que enlaza al artículo. Lo que más guerra da son los permisos de la API, los duplicados y un formato de texto que corta los posts.'
 date: 2026-12-12
 ---
 
-Queríamos publicar en LinkedIn con regularidad a partir de los artículos del blog, sin dedicarle horas cada semana y sin el riesgo de siempre con la IA: que se invente una cifra, una norma o un cliente. Este es el flujo que tenemos funcionando, con lo que salió mal.
+Publicar en LinkedIn con regularidad a partir de los artículos de un blog lleva tiempo, y delegarlo en una IA tiene un riesgo conocido: que se invente una cifra, una norma o un cliente. Con n8n se puede montar un flujo que evita las dos cosas. Así suele quedar, y esto es lo que suele fallar.
 
-## Cómo funciona
+## Cómo se organiza
 
-El sistema tiene dos partes, las dos en n8n:
+Son dos flujos.
 
-**1. El generador (los lunes por la mañana).**
+El generador se ejecuta una vez por semana. Busca los artículos del blog que todavía no tienen posts y coge el texto completo de uno o dos, no solo el título. Se los pasa a un modelo de IA con una instrucción clara: escribir varios posts usando solo la información del artículo, sin añadir cifras, normas ni ejemplos que no estén en él. Los posts se guardan en una cola (una Data Table de n8n basta) con su estado: pendiente, publicando o publicado.
 
-- Busca los artículos del blog que todavía no tienen posts.
-- Coge el **texto completo** de hasta dos de ellos, no solo el título.
-- Se lo pasa a un modelo de IA con una instrucción clara: escribir 4 posts **usando solo la información del artículo**, sin añadir cifras, normas ni ejemplos que no estén en él.
-- Guarda los posts en una **cola**, una tabla de n8n con su estado: pendiente, publicando o publicado.
+El publicador sale los días que se elijan. Coge el post pendiente más antiguo, lo publica en la página de empresa y añade un comentario con el enlace al artículo. El enlace va en el comentario y no en el texto para que el post se lea entero dentro de LinkedIn.
 
-**2. El publicador (martes y jueves a las 8:00).**
+La cola se puede revisar en cualquier momento para quitar un post, cambiarle el texto o reordenarlos.
 
-- Coge el post pendiente más antiguo.
-- Lo publica en la página de empresa.
-- Añade un **comentario con el enlace** al artículo, en lugar de ponerlo en el texto, porque así el post se lee entero en LinkedIn.
+## Los permisos de LinkedIn
 
-La cola se puede revisar en cualquier momento: quitar un post, cambiarle el texto o cambiar el orden.
+Publicar en una página de empresa exige una aplicación en LinkedIn Developers con acceso a la Community Management API.
 
-## Lo que costó: los permisos de LinkedIn
+La aplicación arranca en el nivel Development, que basta para publicar en la página propia. El nivel Standard exige, entre otras cosas, un vídeo de demostración, y una solicitud rechazada puede dejar la aplicación inservible, así que no conviene pedirlo si no hace falta.
 
-Publicar en una página de empresa exige una aplicación en LinkedIn Developers con acceso a la **Community Management API**.
+En n8n, la credencial es un OAuth2 genérico con los permisos de publicar en la organización (`w_organization_social` y `w_organization_social_feed`) y sin OpenID: una aplicación con la Community Management API no puede tener también el producto de inicio de sesión, y si se piden los dos la autorización falla.
 
-- Arranca en el nivel **Development**, que basta para publicar en tu propia página. Para pasar al nivel Standard LinkedIn pide, entre otras cosas, un vídeo de demostración, y una solicitud rechazada puede dejar la aplicación inservible. No lo hemos pedido porque no lo necesitamos.
-- La credencial es un **OAuth2 genérico** en n8n con los permisos de publicar en la organización (`w_organization_social` y `w_organization_social_feed`). **Sin OpenID**: una aplicación con la Community Management API no puede tener a la vez el producto de inicio de sesión, y al pedirlo la autorización fallaba.
-- El token caduca a los **60 días**. Tenemos apuntado en el propio flujo cuándo renovarlo.
+El token caduca a los 60 días. Lo práctico es dejar la fecha de renovación apuntada en las notas del propio flujo.
 
-## Lo que salió mal
+## Lo que suele fallar
 
-**Los posts se cortaban en el primer paréntesis.** La API de publicaciones de LinkedIn usa un formato de texto propio en el que algunos caracteres, como paréntesis, corchetes o asteriscos, tienen significado. Si no se escapan, el post se publica cortado justo ahí, sin dar error. Ahora el flujo los escapa antes de enviar.
+**Posts cortados en el primer paréntesis.** La API de publicaciones usa un formato de texto propio en el que paréntesis, corchetes, asteriscos y otros caracteres tienen significado. Sin escaparlos, el post se publica cortado justo ahí y sin dar error. El flujo tiene que escaparlos antes de enviar.
 
-**El modelo de IA dejaba de responder.** Usábamos el alias del modelo «más reciente» en el plan gratuito y, en horas de mucha demanda, la API devolvía errores de sobrecarga y el generador fallaba entero. Ahora usa un **modelo fijo** y, si falla tras tres intentos, pasa a un **modelo de reserva** más ligero. Si fallan los dos, la cola tiene posts de sobra para semanas, así que nadie lo nota.
+**Un modelo de IA que deja de responder.** Los alias del tipo «el modelo más reciente» en planes gratuitos devuelven errores de sobrecarga en horas de mucha demanda, y el generador falla entero. Funciona mejor un modelo fijo con reintentos y un modelo de reserva más ligero si fallan. Con la cola bien llena, una semana sin posts nuevos no se nota.
 
-**El riesgo de publicar dos veces.** Si el flujo publica el post y falla justo después, antes de marcarlo como publicado, la siguiente ejecución lo publicaría otra vez. Para evitarlo, el post se marca como **«publicando» antes de llamar a LinkedIn**. Si algo falla a mitad, se queda en ese estado y se revisa a mano, pero nunca se duplica.
+**Publicar dos veces.** Si el flujo publica y falla justo después, antes de marcar el post como publicado, la siguiente ejecución lo vuelve a publicar. Se evita marcándolo como «publicando» antes de llamar a LinkedIn. Si algo falla a mitad, el post se queda en ese estado para revisarlo a mano, pero no se duplica.
 
 ## Por qué la IA no se inventa nada
 
-No hay truco: el modelo recibe el artículo entero y la instrucción explícita de no añadir información. Como los artículos de la gestoría ya están revisados contra las fuentes oficiales, si el post solo reformula el artículo, hereda esa revisión. Y como todo pasa por una cola, cualquiera del equipo puede leer los posts antes de que salgan.
+No hay truco. El modelo recibe el artículo entero y la instrucción explícita de no añadir información, así que el post solo reformula lo que ya estaba escrito. Si el artículo estaba revisado, el post hereda esa revisión. Y como todo pasa por la cola, se puede leer antes de que salga.
 
-## Lo que cuesta mantenerlo
+## Lo que cuesta
 
-No pagamos nada: el modelo es del plan gratuito, la API de LinkedIn no tiene coste en el nivel Development y n8n corre en nuestro propio servidor. El mantenimiento es renovar el token cada 60 días y echar un vistazo a la cola de vez en cuando.
+Con un modelo de plan gratuito, la API de LinkedIn en nivel Development y n8n en un servidor propio, el coste es el del servidor. El mantenimiento se reduce a renovar el token cada 60 días y vigilar la cola de vez en cuando.
 
-Si quieres algo parecido para tu empresa, ya sea en LinkedIn u otro canal, es el tipo de flujo que montamos en el [servicio de automatización e IA](/data/servicios#automatizacion). Y si usas n8n, puede que te ahorre tiempo nuestra lista de [errores que fallan sin avisar](/data/guias/errores-n8n-que-fallan-sin-avisar).
+Flujos como este forman parte del [servicio de automatización e IA](/data/servicios#automatizacion). Para quien ya use n8n, está también la lista de [errores que fallan sin avisar](/data/guias/errores-n8n-que-fallan-sin-avisar).
