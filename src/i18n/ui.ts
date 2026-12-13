@@ -651,7 +651,8 @@ export const ui = {
       },
       resumen: {
         title: 'Resumen',
-        intro: 'Cómo va tu negocio de un vistazo, comparado con el mismo periodo del año pasado. Sale de tu contabilidad en Cegid en el momento.',
+        intro: 'Aquí ves cómo va tu negocio en lo que llevamos de año o de trimestre: cuánto has vendido, cuánto has gastado y qué resultado te queda, junto a las mismas cifras del año pasado para que veas si vas mejor o peor. Debajo, unos indicadores con semáforo te dicen de un vistazo qué va bien y qué conviene vigilar: el margen que te queda de cada venta y, si tienes sociedad, también la liquidez, las deudas y el dinero que tienes en el banco.',
+        util: 'Te sirve para detectar a tiempo si las ventas bajan o los gastos se disparan, para decidir con números si puedes invertir, contratar o revisar tus precios, y para llegar al cierre del año sin sorpresas. Las cifras se actualizan cada vez que contabilizamos tus facturas.',
         anio: 'Este año', trimestre: 'Este trimestre',
         cargando: 'Calculando el resumen… puede tardar unos segundos.',
         error: 'No se ha podido calcular el resumen. Inténtalo de nuevo en unos minutos.',
@@ -1415,7 +1416,8 @@ export const ui = {
       },
       resumen: {
         title: 'Resum',
-        intro: "Com va el teu negoci d'un cop d'ull, comparat amb el mateix període de l'any passat. Surt de la teva comptabilitat a Cegid en el moment.",
+        intro: "Aquí veus com va el teu negoci en el que portem d'any o de trimestre: quant has venut, quant has gastat i quin resultat et queda, al costat de les mateixes xifres de l'any passat perquè vegis si vas millor o pitjor. A sota, uns indicadors amb semàfor et diuen d'un cop d'ull què va bé i què convé vigilar: el marge que et queda de cada venda i, si tens societat, també la liquiditat, els deutes i els diners que tens al banc.",
+        util: "Et serveix per detectar a temps si les vendes baixen o les despeses es disparen, per decidir amb números si pots invertir, contractar o revisar els teus preus, i per arribar al tancament de l'any sense sorpreses. Les xifres s'actualitzen cada vegada que comptabilitzem les teves factures.",
         anio: 'Aquest any', trimestre: 'Aquest trimestre',
         cargando: 'Calculant el resum… pot trigar uns segons.',
         error: "No s'ha pogut calcular el resum. Torna-ho a provar d'aquí a uns minuts.",
@@ -2181,7 +2183,8 @@ export const ui = {
       },
       resumen: {
         title: 'Overview',
-        intro: 'How your business is doing at a glance, compared with the same period last year. It comes from your accounts in Cegid, in real time.',
+        intro: 'Here you can see how your business is doing so far this year or this quarter: how much you have sold, how much you have spent and what result is left, next to the same figures from last year so you can see whether you are doing better or worse. Below, a set of traffic-light indicators shows at a glance what is going well and what to keep an eye on: the margin you keep from each sale and, if you have a company, also liquidity, debt and the money you have in the bank.',
+        util: 'It helps you spot early if sales are falling or expenses are rising too fast, decide with real figures whether you can invest, hire or review your prices, and reach the year-end close with no surprises. The figures are updated every time we book your invoices.',
         anio: 'This year', trimestre: 'This quarter',
         cargando: 'Calculating the overview… it may take a few seconds.',
         error: 'The overview could not be calculated. Please try again in a few minutes.',
