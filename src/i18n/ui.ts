@@ -398,6 +398,18 @@ export const ui = {
       eyebrow: 'Nuestros servicios',
       heroTitle: 'Gestoría online: mucho más que presentar impuestos',
       heroDek: 'Nos encargamos de tus impuestos y de tu contabilidad, como cualquier gestoría. Lo que hacemos alrededor de eso es lo que nos diferencia: acompañarte para que entiendas tu negocio, tomes mejores decisiones y tengas la tecnología de tu lado para que gestionarlo sea más fácil.',
+      // «Cómo trabajamos» (2026-12-13, Edurne): el día a día con un cliente. Solo lo que ya funciona hoy.
+      comoTrabajamos: {
+        eyebrow: 'Cómo trabajamos',
+        title: 'Tu gestoría, sin papeles y sin sorpresas',
+        sub: 'Trabajamos online, así que no tienes que desplazarte ni llevar papeles a ningún sitio. Si en algún momento prefieres vernos, nos reunimos en persona en un coworking de Barcelona.',
+        steps: [
+          { title: 'Subes tus facturas', desc: 'A tu área de cliente, en la carpeta que toque o con una foto desde el móvil.' },
+          { title: 'Las revisamos una a una', desc: 'Leemos cada factura antes de contabilizarla. Si falta una retención, lleva un IVA que no toca o hay algo que no cuadra, te escribimos en ese momento, no cuando ya es tarde.' },
+          { title: 'Sabes lo que vas a pagar y presentamos a tiempo', desc: 'En tu área ves cuánto te tocará pagar este trimestre de IVA, IRPF y retenciones, actualizado con tu contabilidad. Presentamos tus impuestos en plazo y tienes los justificantes siempre a mano.' },
+          { title: 'Te avisamos y te explicamos tus números', desc: 'Te avisamos de lo que se suele pasar por alto (el fin de la tarifa plana, el tramo de la cuota, la caducidad del certificado digital, las ayudas que te pueden encajar) y te explicamos cómo va tu negocio comparado con el año anterior.' },
+        ],
+      },
       acompanamiento: {
         eyebrow: 'Gestoría + acompañamiento',
         title: 'No desaparecemos en cuanto presentamos tus impuestos',
@@ -420,7 +432,7 @@ export const ui = {
           { strong: 'Cobros y pagos pendientes', rest: ', para saber qué te deben y qué debes.' },
           { strong: 'Informes y modelos presentados', rest: ', listos para consultar y descargar cuando los necesites.' },
           { strong: 'Información a medida', rest: ': si necesitas de forma recurrente algún dato contable, laboral o fiscal que no ves en el programa, nos lo dices y miramos cómo preparártelo.' },
-          { strong: 'Previsión fiscal (próximamente)', rest: ': cuánto te tocará pagar en tus próximos impuestos, para que puedas apartarlo a tiempo y nada te pille por sorpresa.' },
+          { strong: 'Previsión fiscal', rest: ': cuánto te tocará pagar en tus próximos impuestos, para que puedas apartarlo a tiempo y nada te pille por sorpresa.' },
         ],
         detail: 'Tener tus números a la vista es el punto de partida. Lo que marca la diferencia es tener a alguien que te los explique y te ayude a decidir con ellos: para eso estamos.',
         exampleCaption: 'Ejemplo ilustrativo, no son datos reales de ningún cliente.',
@@ -1148,6 +1160,17 @@ export const ui = {
       eyebrow: 'Els nostres serveis',
       heroTitle: 'Gestoria en línia: molt més que presentar impostos',
       heroDek: 'Ens encarreguem dels teus impostos i de la teva comptabilitat, com qualsevol gestoria. El que fem al voltant d’això és el que ens diferencia: acompanyar-te perquè entenguis el teu negoci, prenguis millors decisions i tinguis la tecnologia al teu costat perquè gestionar-lo sigui més fàcil.',
+      comoTrabajamos: {
+        eyebrow: 'Com treballem',
+        title: 'La teva gestoria, sense papers i sense sorpreses',
+        sub: 'Treballem en línia, així que no t’has de desplaçar ni portar papers enlloc. Si en algun moment prefereixes veure’ns, ens reunim en persona en un coworking de Barcelona.',
+        steps: [
+          { title: 'Puges les teves factures', desc: 'A la teva àrea de client, a la carpeta que toqui o amb una foto des del mòbil.' },
+          { title: 'Les revisem una per una', desc: 'Llegim cada factura abans de comptabilitzar-la. Si hi falta una retenció, porta un IVA que no toca o hi ha alguna cosa que no quadra, t’escrivim en aquell moment, no quan ja és tard.' },
+          { title: 'Saps el que pagaràs i presentem a temps', desc: 'A la teva àrea veus quant et tocarà pagar aquest trimestre d’IVA, IRPF i retencions, actualitzat amb la teva comptabilitat. Presentem els teus impostos dins de termini i tens els justificants sempre a mà.' },
+          { title: 'T’avisem i t’expliquem els teus números', desc: 'T’avisem del que se sol passar per alt (el final de la tarifa plana, el tram de la quota, la caducitat del certificat digital, els ajuts que et poden encaixar) i t’expliquem com va el teu negoci comparat amb l’any anterior.' },
+        ],
+      },
       acompanamiento: {
         eyebrow: 'Gestoria + acompanyament',
         title: 'No desapareixem quan presentem els teus impostos',
@@ -1170,7 +1193,7 @@ export const ui = {
           { strong: 'Cobraments i pagaments pendents', rest: ', per saber què et deuen i què deus.' },
           { strong: 'Informes i models presentats', rest: ', a punt per consultar i descarregar quan els necessitis.' },
           { strong: 'Informació a mida', rest: ': si necessites de manera recurrent alguna dada comptable, laboral o fiscal que no veus al programa, ens ho dius i mirem com preparar-te-la.' },
-          { strong: 'Previsió fiscal (properament)', rest: ': quant et tocarà pagar en els teus propers impostos, perquè ho puguis apartar a temps i res no t’agafi per sorpresa.' },
+          { strong: 'Previsió fiscal', rest: ': quant et tocarà pagar en els teus propers impostos, perquè ho puguis apartar a temps i res no t’agafi per sorpresa.' },
         ],
         detail: 'Tenir els teus números a la vista és el punt de partida. El que marca la diferència és tenir algú que te’ls expliqui i t’ajudi a decidir amb ells: per això hi som.',
         exampleCaption: 'Exemple il·lustratiu, no són dades reals de cap client.',
@@ -1901,6 +1924,17 @@ export const ui = {
       eyebrow: 'Our services',
       heroTitle: 'Online accountants: much more than filing your taxes',
       heroDek: 'We handle your taxes and your accounting, like any accounting firm. What sets us apart is what we do around that: helping you understand your business, make better decisions, and have technology on your side so running it is easier.',
+      comoTrabajamos: {
+        eyebrow: 'How we work',
+        title: 'Your accountant, paperless and with no surprises',
+        sub: 'We work online, so you don’t need to travel or carry paperwork anywhere. If you ever prefer to see us, we can meet in person at a coworking space in Barcelona.',
+        steps: [
+          { title: 'You upload your invoices', desc: 'To your client area, in the right folder or with a photo from your phone.' },
+          { title: 'We check them one by one', desc: 'We read every invoice before booking it. If a withholding is missing, VAT is charged when it should not be or something doesn’t add up, we write to you there and then, not when it’s too late.' },
+          { title: 'You know what you will pay and we file on time', desc: 'In your area you see how much VAT, income tax and withholding you will pay this quarter, updated from your accounts. We file your taxes on time and you always have the receipts at hand.' },
+          { title: 'We warn you and explain your numbers', desc: 'We warn you about what is easy to miss (the end of the flat rate, your contribution bracket, your digital certificate expiring, grants that may fit you) and explain how your business is doing compared with last year.' },
+        ],
+      },
       acompanamiento: {
         eyebrow: 'Accounting + ongoing support',
         title: 'We don’t disappear once we’ve filed your taxes',
@@ -1923,7 +1957,7 @@ export const ui = {
           { strong: 'Outstanding receipts and payments', rest: ', so you know what you are owed and what you owe.' },
           { strong: 'Reports and filed tax returns', rest: ', ready to view and download whenever you need them.' },
           { strong: 'Tailored information', rest: ': if you regularly need any accounting, payroll or tax figure that you can’t see in the software, tell us and we’ll look at how to prepare it for you.' },
-          { strong: 'Tax forecast (coming soon)', rest: ': how much you’ll need to pay in your upcoming taxes, so you can set it aside in time and nothing catches you by surprise.' },
+          { strong: 'Tax forecast', rest: ': how much you’ll need to pay in your upcoming taxes, so you can set it aside in time and nothing catches you by surprise.' },
         ],
         detail: 'Having your numbers in view is the starting point. What makes the difference is having someone who explains them and helps you decide with them: that’s what we’re here for.',
         exampleCaption: 'Illustrative example - not real data from any client.',

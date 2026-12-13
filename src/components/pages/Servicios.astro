@@ -50,6 +50,23 @@ const evoSeries = [
     <p class="section-sub">{s.heroDek}</p>
   </div>
 
+  <section class="section" id="como-trabajamos">
+    <div class="label-col"><p class="eyebrow">{s.comoTrabajamos.eyebrow}</p></div>
+    <div>
+      <h2 class="section-title">{s.comoTrabajamos.title}</h2>
+      <p class="section-sub">{s.comoTrabajamos.sub}</p>
+      <div class="feature-grid">
+        {s.comoTrabajamos.steps.map((p, i) => (
+          <div class="feature-card">
+            <p class="servicios-paso">{String(i + 1).padStart(2, '0')}</p>
+            <h3>{p.title}</h3>
+            <p>{p.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="acompanamiento">
     <div class="label-col"><p class="eyebrow">{s.acompanamiento.eyebrow}</p></div>
     <div>
