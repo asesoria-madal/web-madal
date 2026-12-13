@@ -24,7 +24,7 @@ export const INICIO = {
       title: 'Precio de gestoría online, trato de gestoría de las de siempre',
       sub: 'Una gestoría presenta tus impuestos. Nosotros, además, vigilamos tus números todo el año y te avisamos antes de que algo se convierta en un problema.',
       items: [
-        { title: 'Hablas con personas, siempre las mismas', desc: 'Sin centralitas ni bots: te atienden las mismas personas que llevan tu contabilidad. Respondemos en menos de 24 horas y, si estás en Barcelona, también nos vemos en persona.' },
+        { title: 'Hablas con personas, siempre las mismas', desc: 'Sin centralitas ni bots: te atienden las mismas personas que llevan tu contabilidad. Respondemos en menos de 24 horas y, si lo prefieres, nos reunimos en persona en un coworking de Barcelona.' },
         { title: 'Tus impuestos, previstos', desc: 'En tu área de cliente ves cuánto te tocará pagar este trimestre de IVA, IRPF y retenciones. Se actualiza cada hora con tu contabilidad.' },
         { title: 'Revisamos cada factura', desc: 'Leemos cada factura que subes. Si falta una retención, lleva un IVA que no toca o un NIF europeo no está en el VIES, te escribimos antes de contabilizarla.' },
         { title: 'Ayudas y subvenciones', desc: 'Seguimos las ayudas y subvenciones que se publican y te avisamos de las que pueden encajar con tu negocio.' },
@@ -96,7 +96,7 @@ export const INICIO = {
       title: 'Preu de gestoria en línia, tracte de gestoria de les de sempre',
       sub: 'Una gestoria presenta els teus impostos. Nosaltres, a més, vigilem els teus números tot l’any i t’avisem abans que res es converteixi en un problema.',
       items: [
-        { title: 'Parles amb persones, sempre les mateixes', desc: 'Sense centraletes ni bots: t’atenen les mateixes persones que porten la teva comptabilitat. Responem en menys de 24 hores i, si ets a Barcelona, també ens veiem en persona.' },
+        { title: 'Parles amb persones, sempre les mateixes', desc: 'Sense centraletes ni bots: t’atenen les mateixes persones que porten la teva comptabilitat. Responem en menys de 24 hores i, si ho prefereixes, ens reunim en persona en un coworking de Barcelona.' },
         { title: 'Els teus impostos, previstos', desc: 'A la teva àrea de client veus quant et tocarà pagar aquest trimestre d’IVA, IRPF i retencions. S’actualitza cada hora amb la teva comptabilitat.' },
         { title: 'Revisem cada factura', desc: 'Llegim cada factura que puges. Si hi falta una retenció, porta un IVA que no toca o un NIF europeu no és al VIES, t’escrivim abans de comptabilitzar-la.' },
         { title: 'Ajuts i subvencions', desc: 'Seguim els ajuts i subvencions que es publiquen i t’avisem dels que poden encaixar amb el teu negoci.' },
@@ -168,7 +168,7 @@ export const INICIO = {
       title: 'Online accountant prices, old-school personal service',
       sub: 'Any accountant files your taxes. We also keep an eye on your numbers all year and warn you before something turns into a problem.',
       items: [
-        { title: 'You talk to people, always the same ones', desc: 'No call centres or bots: you deal with the same people who keep your books. We reply in under 24 hours and, if you are in Barcelona, we can also meet in person.' },
+        { title: 'You talk to people, always the same ones', desc: 'No call centres or bots: you deal with the same people who keep your books. We reply in under 24 hours and, if you prefer, we can meet in person at a coworking space in Barcelona.' },
         { title: 'Your taxes, forecast', desc: 'In your client area you see how much VAT, income tax and withholding you will pay this quarter. It updates every hour from your accounts.' },
         { title: 'We check every invoice', desc: 'We read every invoice you upload. If a withholding is missing, VAT is charged when it should not be, or an EU VAT number is not in VIES, we write to you before booking it.' },
         { title: 'Grants and subsidies', desc: 'We follow the grants and subsidies that are published and let you know about the ones that may fit your business.' },
