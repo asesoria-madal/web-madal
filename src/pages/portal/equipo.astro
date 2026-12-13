@@ -183,6 +183,7 @@ export const prerender = true;
   // Filtros de más, en desplegables encima de la tabla (Edurne, 12-12-2026: «en modelos, varios filtros»).
   // Cada uno lee item.extra[clave]; se combinan entre sí y con cliente, año y la lista de la izquierda.
   const FILTROS_EXTRA: Partial<Record<Modulo, [string, string][]>> = {
+    facturas: [['trimestre', 'Trimestre'], ['tipo', 'Tipo']],
     modelos: [['periodo', 'Periodo'], ['estado', 'Estado'], ['resultado', 'Resultado'], ['pago', 'Forma de pago']],
   };
   // «3T 2026» → «3T»; «Anual 2026» → «Anual»; «Noviembre 2026» → «Noviembre»
@@ -259,6 +260,9 @@ export const prerender = true;
         if (l.cegid) datos.push(['Registro en Cegid', String((l.cegid as Record<string, unknown>).registro ?? '')]);
       }
       return { clave: 'f' + s.id, cliente: s.cliente_id, anio: anioIso(d.fecha) || anioIso(s.fecha_subida), estado: sit, color, doc: { tipo: 'subida', subida: s }, num: [6],
+        // Trimestre por la fecha de la factura (sin leer todavía: no hay fecha). Tipo: emitida si la lectura lo dice; si no, la carpeta donde se subió.
+        extra: { trimestre: d.fecha && /^\d{4}-\d{2}/.test(d.fecha) ? Math.ceil(Number(d.fecha.slice(5, 7)) / 3) + 'T' : 'Sin fecha',
+          tipo: d.tipo === 'emitida' ? 'Emitida' : ({ emitidas: 'Emitida', simplificadas: 'Simplificada', tickets: 'Ticket' } as Record<string, string>)[s.carpeta || ''] || 'Recibida' },
         celdas: [punto, s.referencia || '', nombreDe.get(s.cliente_id) || s.cliente_id, d.tipo === 'emitida' ? 'Emitida' : l ? 'Recibida' : '', t.nombre || t.nif || '', d.numero || '', eur(d.total), fecha(d.fecha)],
         datos, revision: l ? s.id : undefined };
     });
@@ -337,7 +341,7 @@ export const prerender = true;
       const cuenta = new Map<string, number>();
       for (const i of delClienteYAnio.filter((x) => pasaExtras(x, k))) { const v = (i.extra || {})[k] || ''; cuenta.set(v, (cuenta.get(v) || 0) + 1); }
       if (f.extra[k] && !cuenta.has(f.extra[k])) cuenta.set(f.extra[k], 0);
-      const vals = [...cuenta.keys()].sort(k === 'periodo' ? ordenPeriodo : (a, b) => a.localeCompare(b, 'es'));
+      const vals = [...cuenta.keys()].sort(k === 'periodo' || k === 'trimestre' ? ordenPeriodo : (a, b) => a.localeCompare(b, 'es'));
       return `<label>${esc(n)}<select data-extra="${esc(k)}" class="${f.extra[k] ? 'activo' : ''}"><option value="">Todos</option>${vals.map((v) => `<option value="${esc(v)}" ${f.extra[k] === v ? 'selected' : ''}>${esc(v)} (${cuenta.get(v)})</option>`).join('')}</select></label>`;
     }).join('') + (extras.some(([k]) => f.extra[k]) ? '<button type="button" data-quitar-extras>Quitar filtros</button>' : '');
     const estados = estadosDelModulo(base);
