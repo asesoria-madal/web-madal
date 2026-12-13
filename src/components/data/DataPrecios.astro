@@ -3,7 +3,8 @@
 // Precios «desde» en dataServicios.ts. Los planes de pago de Madal Pricing para
 // autónomos se retiraron ese día (hoja de ruta, apartado 2). Desde el 2026-12-12 la
 // asesoría de precios para autónomos es un servicio de la gestoría
-// (/asesoria-de-precios) y Data no la menciona.
+// (/asesoria-de-precios) y Data no la menciona. El «precio fundador» (50 % en los tres
+// primeros proyectos) se quitó el 2026-12-13 por decisión de Hugo.
 import DataFrame from './DataFrame.astro';
 import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS } from './dataServicios';
 ---
@@ -71,12 +72,12 @@ import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS } from './dat
     </div>
   </section>
 
-  <section id="fundador">
+  <section id="empezar">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="fig">PRECIO FUNDADOR</div>
-        <h2>La mitad de precio para los tres primeros proyectos</h2>
-        <p>Estamos abriendo esta línea. Los tres primeros proyectos tienen un 50 % de descuento a cambio de dejarnos contar el caso, con los datos que nos autoricéis a publicar y sin vuestro nombre si así lo preferís.</p>
+        <div class="fig">SIGUIENTE PASO</div>
+        <h2>Cuéntanos qué quieres saber</h2>
+        <p>Con una muestra de tus datos o una descripción del proceso se ve qué se puede hacer y desde cuánto, antes de pagar nada.</p>
       </div>
       <div class="cta-row reveal">
         <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_precios_revision">Pedir revisión gratis →</a>
