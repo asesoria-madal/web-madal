@@ -2163,3 +2163,9 @@ a.hr-eyebrow:hover { background: rgba(166, 227, 216, 0.28); }
 .rs-ambar { border-left-color: #d97706; } .rs-ambar .rs-punto { background: #d97706; }
 .rs-rojo { border-left-color: #b42318; } .rs-rojo .rs-punto { background: #b42318; }
 .rs-enlace { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+
+/* Portal, Facturas: aviso y selector de actividad (2026-12-13), solo para clientes con más de una actividad. */
+.fa-actividad { border: 1px solid #d97706; background: color-mix(in srgb, #d97706 8%, transparent); border-radius: 10px; padding: 0.9rem 1rem; margin: 0 0 1rem; }
+.fa-actividad p { margin: 0 0 0.6rem; }
+.fa-actividad label { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-weight: 600; }
+.fa-actividad select { max-width: 100%; }

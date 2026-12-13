@@ -1926,3 +1926,31 @@ drop policy if exists "admin gestiona proveedores extranjeros" on proveedores_ex
 create policy "admin gestiona proveedores extranjeros" on proveedores_extranjeros for all
   using (auth.uid() in (select auth_user_id from portal_admins))
   with check (auth.uid() in (select auth_user_id from portal_admins));
+
+-- 2026-12-13 (Edurne): actividades de cada cliente (EJECUTADO el 13-12-2026) (las de Cegid). Las copia n8n («Actividades de Cegid», cada noche) sin tocar
+-- «exenta», que el equipo marca UNA vez en la pantalla de revisión y vale para todas las facturas de esa actividad.
+-- principal = la de código más bajo; es la que se usa si el cliente no elige otra al subir la factura.
+create table if not exists actividades_cliente (
+  cliente_id text not null references clientes(id) on update cascade on delete cascade,
+  codigo integer not null,
+  nombre text,
+  epigrafe text,
+  principal boolean not null default false,
+  exenta boolean not null default false,
+  exenta_marcada_at timestamptz,
+  exenta_marcada_por text,
+  actualizado_at timestamptz not null default now(),
+  primary key (cliente_id, codigo)
+);
+alter table actividades_cliente enable row level security;
+grant all on actividades_cliente to service_role;
+grant select, update on actividades_cliente to authenticated;
+drop policy if exists "cliente ve sus actividades" on actividades_cliente;
+create policy "cliente ve sus actividades" on actividades_cliente for select
+  using (cliente_id in (select c.id from clientes c where c.auth_user_id = auth.uid()));
+drop policy if exists "admin gestiona actividades" on actividades_cliente;
+create policy "admin gestiona actividades" on actividades_cliente for all
+  using (auth.uid() in (select auth_user_id from portal_admins))
+  with check (auth.uid() in (select auth_user_id from portal_admins));
+-- Actividad que el cliente elige al subir la factura (null = la principal).
+alter table facturas_subidas add column if not exists actividad integer;

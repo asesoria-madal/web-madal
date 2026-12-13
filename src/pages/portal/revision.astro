@@ -94,7 +94,9 @@ export const prerender = true;
             <label>Fecha de la factura<input id="f-fecha" type="date"></label>
             <label>Fecha contable<input id="f-fecha-cont" type="date"></label>
             <label class="ancho">Sin IVA porque…<select id="f-sin-iva"><option value="">Lleva IVA</option><option value="inversion_sujeto_pasivo">Inversión del sujeto pasivo (se autoliquida al 21 %)</option><option value="exenta">Exenta o no sujeta</option></select></label>
-            <label class="rev-check ancho"><input id="f-rect" type="checkbox"> Factura rectificativa o abono (va a las casillas 14/15 o 40/41 del 303)</label>
+            <label id="l-actividad" class="ancho" hidden>Actividad<select id="f-actividad"></select></label>
+            <label id="l-exenta" class="rev-check ancho" hidden><input id="f-exenta" type="checkbox"> <span id="t-exenta">Esta actividad está exenta de IVA (se guarda para todas sus facturas)</span></label>
+            <label class="rev-check ancho"><input id="f-rect" type="checkbox"> Factura rectificativa o abono (de momento se contabiliza a mano en Cegid, marcándola como rectificativa)</label>
             <label id="l-rect-num" hidden>Nº de la factura que rectifica<input id="f-rect-num" autocomplete="off"></label>
             <label id="l-rect-fecha" hidden>Fecha de la factura que rectifica<input id="f-rect-fecha" type="date"></label>
           </div>
@@ -263,11 +265,13 @@ export const prerender = true;
     duplicada_ok?: boolean; plantilla?: string;
     // Rectificativa o abono (2026-12-13): número y fecha de la factura que rectifica. Contabilizar en Cegid la marca como tal.
     rectificativa?: { numero?: string | null; fecha?: string | null };
+    // Actividad de Cegid (2026-12-13), si el equipo la cambia aquí; si no, la que eligió el cliente o la principal.
+    actividad?: number;
   };
   type Fila = {
     factura_id: number; estado: string; motivos: string[]; datos: Datos; datos_revisados: Datos | null; grupo: string | null; decision: string | null;
     motivo_no: string | null; motivo_detalle: string | null; contabilizado_at: string | null; cegid: Record<string, unknown> | null; error_cegid: string | null; leido_at: string;
-    facturas_subidas: { id: number; referencia: string; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null; cliente_id: string; comentario: string | null;
+    facturas_subidas: { id: number; referencia: string; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null; cliente_id: string; comentario: string | null; actividad: number | null;
       clientes: { nombre: string; tipo_persona: string | null; cegid_empresa_codigo: string | null; idioma: string | null; modelos: string[] | null; email: string | null } | null } | null;
   };
 
@@ -404,6 +408,7 @@ export const prerender = true;
       retencion: retCuota ? { pct: retPct || 0, cuota: Math.abs(retCuota) } : null, total: num(($('f-total') as HTMLInputElement).value),
       sin_iva: ($('f-sin-iva') as HTMLSelectElement).value || undefined,
       duplicada_ok: ($('f-dup-ok') as HTMLInputElement).checked || undefined,
+      actividad: actsDe(actual).length > 1 ? Number(($('f-actividad') as HTMLSelectElement).value) || undefined : undefined,
       rectificativa: ($('f-rect') as HTMLInputElement).checked
         ? { numero: ($('f-rect-num') as HTMLInputElement).value.trim() || null, fecha: ($('f-rect-fecha') as HTMLInputElement).value || null }
         : undefined,
@@ -418,7 +423,7 @@ export const prerender = true;
   // Comprobaciones fiscales (IVA intracomunitario, tipos, retenciones): las mismas que la lectura nocturna y
   // "Contabilizar en Cegid" (src/lib/revisarIva.ts). Los bloqueos impiden pulsar "Contabilizar en Cegid".
   function fiscal(d: Datos) {
-    return revisarIva(d, { tipoPersona: actual?.facturas_subidas?.clientes?.tipo_persona, grupo: ($('f-grupo') as HTMLSelectElement).value });
+    return revisarIva(d, { tipoPersona: actual?.facturas_subidas?.clientes?.tipo_persona, grupo: ($('f-grupo') as HTMLSelectElement).value, actividadExenta: !!actividadSeleccionada()?.exenta });
   }
   function pintarFiscal(d: Datos) {
     const r = fiscal(d);
@@ -644,6 +649,7 @@ export const prerender = true;
     ($('f-rect-num') as HTMLInputElement).value = d.rectificativa?.numero || '';
     ($('f-rect-fecha') as HTMLInputElement).value = d.rectificativa?.fecha || '';
     mostrarRect();
+    pintarActividad(f, d);
     ($('f-ret-pct') as HTMLInputElement).value = txtNum(d.retencion?.pct);
     ($('f-ret-cuota') as HTMLInputElement).value = txtNum(d.retencion?.cuota);
     ($('f-total') as HTMLInputElement).value = txtNum(d.total);
@@ -914,15 +920,53 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     }
   }
 
+  // Actividades de cada cliente (tabla actividades_cliente, la copia n8n «Actividades de Cegid»). «exenta» se marca una vez
+  // por actividad y vale para todas sus facturas (Edurne, 2026-12-13).
+  type Actividad = { cliente_id: string; codigo: number; nombre: string | null; epigrafe: string | null; principal: boolean; exenta: boolean };
+  const actividades = new Map<string, Actividad[]>();
+  const actsDe = (f: Fila | null) => (f && actividades.get(f.facturas_subidas?.cliente_id || '')) || [];
+  function actividadDe(f: Fila, d: Datos): Actividad | null {
+    const acts = actsDe(f); if (!acts.length) return null;
+    const cod = d.actividad ?? f.facturas_subidas?.actividad ?? null;
+    return acts.find((a) => a.codigo === cod) || acts.find((a) => a.principal) || acts[0];
+  }
+  function actividadSeleccionada(): Actividad | null {
+    const acts = actsDe(actual); if (!acts.length) return null;
+    const v = Number(($('f-actividad') as HTMLSelectElement).value);
+    return acts.find((a) => a.codigo === v) || acts.find((a) => a.principal) || acts[0];
+  }
+  function pintarActividad(f: Fila, d: Datos) {
+    const acts = actsDe(f), a = actividadDe(f, d);
+    $('l-actividad').hidden = acts.length < 2;
+    $('l-exenta').hidden = !acts.length;
+    ($('f-actividad') as HTMLSelectElement).innerHTML = acts.map((x) => `<option value="${x.codigo}">${esc([x.epigrafe, x.nombre].filter(Boolean).join(' · ') || String(x.codigo))}${x.principal ? ' (principal)' : ''}${x.exenta ? ' · exenta' : ''}</option>`).join('');
+    if (a) ($('f-actividad') as HTMLSelectElement).value = String(a.codigo);
+    ($('f-exenta') as HTMLInputElement).checked = !!(a && a.exenta);
+    $('t-exenta').textContent = acts.length > 1 ? 'Esta actividad está exenta de IVA (se guarda para todas sus facturas)' : 'La actividad del cliente está exenta de IVA (se guarda para todas sus facturas)';
+  }
+  async function guardarExenta() {
+    const a = actividadSeleccionada(); if (!a) return;
+    const exenta = ($('f-exenta') as HTMLInputElement).checked;
+    const { error } = await supabase!.from('actividades_cliente').update({ exenta, exenta_marcada_at: new Date().toISOString(), exenta_marcada_por: emailAdmin || null }).eq('cliente_id', a.cliente_id).eq('codigo', a.codigo);
+    if (error) { ($('f-exenta') as HTMLInputElement).checked = a.exenta; mensaje('No se ha podido guardar: ' + error.message, false); return; }
+    a.exenta = exenta;
+    if (actual) pintarActividad(actual, leerFormulario());
+    comprobarCuadre();
+    mensaje(exenta ? 'Guardado: la actividad queda como exenta para todas sus facturas.' : 'Guardado: la actividad ya no está marcada como exenta.', true);
+  }
+
   async function cargar() {
     const { data, error } = await supabase!.from('facturas_lectura')
-      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, comentario, clientes(nombre, tipo_persona, cegid_empresa_codigo, idioma, modelos, email))')
+      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, comentario, actividad, clientes(nombre, tipo_persona, cegid_empresa_codigo, idioma, modelos, email))')
       .order('leido_at', { ascending: false }).limit(500);
     if (error) { $('rev-resumen').textContent = 'No se han podido cargar las facturas: ' + error.message; return; }
     filas = (data || []) as unknown as Fila[];
     const { data: pls } = await supabase!.from('lectura_plantillas').select('nif');
     const { data: ext } = await supabase!.from('proveedores_extranjeros').select('cliente_id, nif, tipo, retiene, decidido_at, decidido_por');
     extranjeros.clear();
+    const { data: acts } = await supabase!.from('actividades_cliente').select('cliente_id, codigo, nombre, epigrafe, principal, exenta').order('codigo');
+    actividades.clear();
+    for (const a of (acts || []) as Actividad[]) actividades.set(a.cliente_id, [...(actividades.get(a.cliente_id) || []), a]);
     for (const x of (ext || []) as Extranjero[]) extranjeros.set(`${x.cliente_id}|${x.nif}`, x);
     const { data: avs } = await supabase!.from('avisos_fiscales').select('factura_id, tipo, asunto, enviado_a, enviado_at, enviado_por').not('enviado_at', 'is', null).order('enviado_at', { ascending: false }).limit(1000);
     enviados = (avs || []) as Enviado[];
@@ -950,6 +994,8 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     for (const id of ['f-total', 'f-ret-cuota', 'f-ret-pct']) $(id).addEventListener('input', comprobarCuadre);
     $('f-sin-iva').addEventListener('change', comprobarCuadre);
     $('f-rect').addEventListener('change', () => { mostrarRect(); pintarEstado(); });
+    $('f-actividad').addEventListener('change', () => { const a = actividadSeleccionada(); ($('f-exenta') as HTMLInputElement).checked = !!a?.exenta; comprobarCuadre(); });
+    $('f-exenta').addEventListener('change', () => void guardarExenta());
     $('f-nif').addEventListener('input', comprobarCuadre);
     for (const id of ['f-numero', 'f-fecha', 'f-nombre']) $(id).addEventListener('input', pintarEstado);
     for (const id of ['f-tipo', 'f-grupo']) $(id).addEventListener('change', comprobarCuadre);
