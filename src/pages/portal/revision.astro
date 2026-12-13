@@ -96,7 +96,7 @@ export const prerender = true;
             <label class="ancho">Sin IVA porque…<select id="f-sin-iva"><option value="">Lleva IVA</option><option value="inversion_sujeto_pasivo">Inversión del sujeto pasivo (se autoliquida al 21 %)</option><option value="exenta">Exenta o no sujeta</option></select></label>
             <label id="l-actividad" class="ancho" hidden>Actividad<select id="f-actividad"></select></label>
             <label id="l-exenta" class="rev-check ancho" hidden><input id="f-exenta" type="checkbox"> <span id="t-exenta">Esta actividad está exenta de IVA (se guarda para todas sus facturas)</span></label>
-            <label class="rev-check ancho"><input id="f-rect" type="checkbox"> Factura rectificativa o abono (va a las casillas 14/15 o 40/41 del 303)</label>
+            <label class="rev-check ancho"><input id="f-rect" type="checkbox"> Factura rectificativa o abono (de momento se contabiliza a mano en Cegid, marcándola como rectificativa)</label>
             <label id="l-rect-num" hidden>Nº de la factura que rectifica<input id="f-rect-num" autocomplete="off"></label>
             <label id="l-rect-fecha" hidden>Fecha de la factura que rectifica<input id="f-rect-fecha" type="date"></label>
           </div>

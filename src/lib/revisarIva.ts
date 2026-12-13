@@ -52,7 +52,7 @@ export function revisarIva(d: DatosIva | null | undefined, ctx?: { tipoPersona?:
   // todas sus facturas. Sus emitidas van sin IVA sin tener que marcar «Sin IVA»; si llevan IVA, o es un gasto con IVA, se avisa.
   const exentaAct = !!ctx && !!ctx.actividadExenta;
   if (exentaAct && emitida && conIva) avisos.push('La actividad de esta factura está marcada como exenta de IVA y la factura lleva IVA: si la operación es de esa actividad, tiene que ir sin IVA (y rectificarse).');
-  if (exentaAct && !emitida && conIva) avisos.push('La actividad de esta factura está marcada como exenta de IVA: el IVA de este gasto no se deduce. Si el cliente tiene también actividades con IVA y el gasto es común, se aplica la prorrata.');
+  if (exentaAct && !emitida && conIva) avisos.push('La actividad de esta factura está marcada como exenta de IVA: el IVA de este gasto no se deduce: al contabilizarla se suma al gasto y la factura va con IVA 0. Si el gasto es común con una actividad con IVA, ponla en esa actividad.');
   if (espanol && !conIva && !isp && d.sin_iva !== 'exenta' && !(emitida && exentaAct) && lineas.length) avisos.push('Factura de un ' + quien + ' español sin IVA: si está exenta, márcalo en "Sin IVA" (y comprueba que la factura diga por qué); si no, revisa el IVA.');
 
   // Tipos y cuotas
