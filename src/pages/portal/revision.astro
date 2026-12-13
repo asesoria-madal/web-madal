@@ -94,6 +94,9 @@ export const prerender = true;
             <label>Fecha de la factura<input id="f-fecha" type="date"></label>
             <label>Fecha contable<input id="f-fecha-cont" type="date"></label>
             <label class="ancho">Sin IVA porque…<select id="f-sin-iva"><option value="">Lleva IVA</option><option value="inversion_sujeto_pasivo">Inversión del sujeto pasivo (se autoliquida al 21 %)</option><option value="exenta">Exenta o no sujeta</option></select></label>
+            <label class="rev-check ancho"><input id="f-rect" type="checkbox"> Factura rectificativa o abono (va a las casillas 14/15 o 40/41 del 303)</label>
+            <label id="l-rect-num" hidden>Nº de la factura que rectifica<input id="f-rect-num" autocomplete="off"></label>
+            <label id="l-rect-fecha" hidden>Fecha de la factura que rectifica<input id="f-rect-fecha" type="date"></label>
           </div>
 
           <fieldset class="rev-importes">
@@ -258,6 +261,8 @@ export const prerender = true;
     numero?: string | null; fecha?: string | null; fecha_contable?: string | null; nota_fecha?: string; aviso?: string; lineas?: Linea[];
     base?: number | null; cuota_iva?: number | null; retencion?: { pct: number; cuota: number } | null; total?: number | null; sin_iva?: string; vies?: { valido: boolean; nombre?: string | null };
     duplicada_ok?: boolean; plantilla?: string;
+    // Rectificativa o abono (2026-12-13): número y fecha de la factura que rectifica. Contabilizar en Cegid la marca como tal.
+    rectificativa?: { numero?: string | null; fecha?: string | null };
   };
   type Fila = {
     factura_id: number; estado: string; motivos: string[]; datos: Datos; datos_revisados: Datos | null; grupo: string | null; decision: string | null;
@@ -399,6 +404,9 @@ export const prerender = true;
       retencion: retCuota ? { pct: retPct || 0, cuota: Math.abs(retCuota) } : null, total: num(($('f-total') as HTMLInputElement).value),
       sin_iva: ($('f-sin-iva') as HTMLSelectElement).value || undefined,
       duplicada_ok: ($('f-dup-ok') as HTMLInputElement).checked || undefined,
+      rectificativa: ($('f-rect') as HTMLInputElement).checked
+        ? { numero: ($('f-rect-num') as HTMLInputElement).value.trim() || null, fecha: ($('f-rect-fecha') as HTMLInputElement).value || null }
+        : undefined,
     };
     // Si se movió de trimestre, conserva la nota del mes; si ya no se mueve, la quita.
     if (fecha && fechaCont && fecha < fechaCont) d.nota_fecha = '(' + new Date(fecha).toLocaleDateString('es-ES', { month: 'long' }) + ')'; else delete d.nota_fecha;
@@ -632,6 +640,10 @@ export const prerender = true;
     ($('f-fecha') as HTMLInputElement).value = d.fecha || '';
     ($('f-fecha-cont') as HTMLInputElement).value = d.fecha_contable || d.fecha || '';
     ($('f-sin-iva') as HTMLSelectElement).value = d.sin_iva || '';
+    ($('f-rect') as HTMLInputElement).checked = !!d.rectificativa;
+    ($('f-rect-num') as HTMLInputElement).value = d.rectificativa?.numero || '';
+    ($('f-rect-fecha') as HTMLInputElement).value = d.rectificativa?.fecha || '';
+    mostrarRect();
     ($('f-ret-pct') as HTMLInputElement).value = txtNum(d.retencion?.pct);
     ($('f-ret-cuota') as HTMLInputElement).value = txtNum(d.retencion?.cuota);
     ($('f-total') as HTMLInputElement).value = txtNum(d.total);
@@ -665,6 +677,11 @@ export const prerender = true;
   //  - dentro: se contabiliza con su fecha, aunque la lectura la hubiera movido al trimestre abierto.
   const CLAVE_INTERVALO = 'rev-intervalo';
   const intervalo = () => ({ desde: ($('i-desde') as HTMLInputElement).value, hasta: ($('i-hasta') as HTMLInputElement).value, accion: ($('i-accion') as HTMLSelectElement).value });
+  // Rectificativa: el número y la fecha de la original solo se piden si está marcada.
+  function mostrarRect() {
+    const on = ($('f-rect') as HTMLInputElement).checked;
+    $('l-rect-num').hidden = !on; $('l-rect-fecha').hidden = !on;
+  }
   function guardarIntervalo() { try { localStorage.setItem(CLAVE_INTERVALO, JSON.stringify(intervalo())); } catch { /* sin almacenamiento: se olvida al recargar */ } }
   function cargarIntervalo() {
     try {
@@ -932,6 +949,7 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     ($('f-tipo') as HTMLSelectElement).addEventListener('change', (e) => opcionesGrupo((e.target as HTMLSelectElement).value, null));
     for (const id of ['f-total', 'f-ret-cuota', 'f-ret-pct']) $(id).addEventListener('input', comprobarCuadre);
     $('f-sin-iva').addEventListener('change', comprobarCuadre);
+    $('f-rect').addEventListener('change', () => { mostrarRect(); pintarEstado(); });
     $('f-nif').addEventListener('input', comprobarCuadre);
     for (const id of ['f-numero', 'f-fecha', 'f-nombre']) $(id).addEventListener('input', pintarEstado);
     for (const id of ['f-tipo', 'f-grupo']) $(id).addEventListener('change', comprobarCuadre);
