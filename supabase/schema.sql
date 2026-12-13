@@ -1954,3 +1954,8 @@ create policy "admin gestiona actividades" on actividades_cliente for all
   with check (auth.uid() in (select auth_user_id from portal_admins));
 -- Actividad que el cliente elige al subir la factura (null = la principal).
 alter table facturas_subidas add column if not exists actividad integer;
+
+-- 2026-12-13 (Edurne, EJECUTADO el 13-12-2026): ejercicio elegido al subir una factura arrastrándola en el panel del equipo
+-- (/portal/equipo → Documentos: cliente, año y tipo). Null = lo de siempre (el año sale de fecha_subida). Lo usan el panel
+-- (año del documento) y n8n «Descarga de facturas» (carpeta 1-contabilidad/<año> de Drive: un año anterior va a su 4T).
+alter table facturas_subidas add column if not exists ejercicio integer;
