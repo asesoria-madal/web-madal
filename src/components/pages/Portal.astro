@@ -829,6 +829,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     function anioDe(r: Record<string, unknown>): number {
       const { d } = mfDatos(r);
       if (/^\d{4}-/.test(String(d.fecha || ''))) return Number(String(d.fecha).slice(0, 4));
+      // Ejercicio elegido por el equipo al subirla arrastrando en /portal/equipo (2026-12-13)
+      if (r.ejercicio) return Math.min(Number(r.ejercicio), anioAbierto);
       const subida = new Date(String(r.fecha_subida));
       if (ES_EXTRACTO(String(r.carpeta))) {
         if (r.periodo_hasta) return Number(String(r.periodo_hasta).slice(0, 4));
@@ -841,7 +843,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       const [{ data, error }, { data: config }] = await Promise.all([
         supabase!
           .from('facturas_subidas')
-          .select('id, referencia, nombre_archivo, storage_path, drive_file_id, fecha_subida, fecha_contabilizado, carpeta, cuenta_digitos, periodo_desde, periodo_hasta, comentario, facturas_lectura(estado, datos, datos_revisados, decision, motivo_no, motivo_detalle, contabilizado_at)')
+          .select('id, referencia, nombre_archivo, storage_path, drive_file_id, fecha_subida, fecha_contabilizado, carpeta, cuenta_digitos, periodo_desde, periodo_hasta, comentario, ejercicio, facturas_lectura(estado, datos, datos_revisados, decision, motivo_no, motivo_detalle, contabilizado_at)')
           .eq('cliente_id', clienteId)
           .order('fecha_subida', { ascending: false }),
         supabase!.from('portal_config').select('valor').eq('clave', 'anio_abierto').maybeSingle(),

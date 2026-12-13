@@ -7,7 +7,7 @@
 //                Para corregir y decidir se abre la pantalla de revisión de siempre (/portal/revision?factura=<id>).
 //   Bancos     → de momento, los extractos subidos (la conciliación con las facturas es la fase 2).
 //   Modelos    → modelos presentados o pendientes (modelos_fiscales), agrupados por modelo, con el estado como columna y el justificante.
-// Fase 1: solo lee. Todo lo protege RLS (políticas de admin en facturas_subidas, facturas_lectura, modelos_fiscales y clientes).
+// Solo lee, salvo subir facturas arrastrándolas a la lista de Documentos (2026-12-13). Todo lo protege RLS (políticas de admin en facturas_subidas, facturas_lectura, modelos_fiscales y clientes).
 // Solo en castellano: es una pantalla interna.
 import Layout from '../../layouts/Layout.astro';
 export const prerender = true;
@@ -51,11 +51,13 @@ export const prerender = true;
         <div class="eq-sep" data-sep="2" role="separator" aria-orientation="vertical" title="Arrastra para cambiar el ancho (doble clic: como al principio)"></div>
 
         <section class="eq-col eq-centro" aria-label="Lista">
+          <div id="eq-soltar" class="eq-soltar" hidden><p id="eq-soltar-txt"></p></div>
           <div class="eq-centro-cab">
             <h2 id="eq-centro-titulo">Documentos</h2>
             <span id="eq-contador" class="eq-sub"></span>
           </div>
           <div id="eq-filtros" class="eq-filtros" hidden></div>
+          <p id="eq-subida" class="eq-subida" hidden></p>
           <div class="eq-tabla-caja">
             <table class="eq-tabla">
               <thead id="eq-thead"></thead>
@@ -116,7 +118,14 @@ export const prerender = true;
   .eq-arbol .anios button { font-size: 0.84rem; color: var(--ink-soft); }
   .eq-arbol .anios button.sel { color: var(--ink); }
   .eq-cuenta { color: var(--ink-soft); font-variant-numeric: tabular-nums; font-weight: 400; }
-  .eq-centro { display: flex; flex-direction: column; }
+  .eq-centro { display: flex; flex-direction: column; position: relative; }
+  /* Subir arrastrando (2026-12-13): capa que tapa la lista mientras se arrastran archivos encima */
+  .eq-soltar { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; border-radius: 10px;
+    border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--paper)); pointer-events: none; }
+  .eq-soltar.no { border-color: #c0392b; background: color-mix(in srgb, #c0392b 8%, var(--paper)); }
+  .eq-soltar p { font-weight: 600; text-align: center; max-width: 80%; }
+  .eq-subida { font-size: 0.85rem; margin: 0 0 0.5rem; padding: 0.45rem 0.6rem; border-radius: 6px; background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
+  .eq-subida.error { background: color-mix(in srgb, #c0392b 10%, var(--paper)); }
   .eq-centro-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
   .eq-tabla-caja { overflow: auto; flex: 1; }
   .eq-tabla { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -149,7 +158,8 @@ export const prerender = true;
 
   type Cliente = { id: string; nombre: string | null; tipo_persona: string | null };
   type Subida = { id: number; referencia: string | null; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null;
-    cliente_id: string; fecha_subida: string; subido_por_equipo: boolean | null; comentario: string | null; fecha_contabilizado: string | null };
+    cliente_id: string; fecha_subida: string; subido_por_equipo: boolean | null; comentario: string | null; fecha_contabilizado: string | null;
+    ejercicio: number | null };
   type Datos = { tipo?: string; numero?: string; fecha?: string; total?: number | null; base?: number | null; cuota_iva?: number | null;
     retencion?: { pct?: number | null; cuota?: number | null } | null; emisor?: { nif?: string; nombre?: string }; receptor?: { nif?: string; nombre?: string } };
   type Lectura = { factura_id: number; estado: string; motivos: string[] | null; datos: Datos | null; datos_revisados: Datos | null; grupo: string | null;
@@ -234,14 +244,16 @@ export const prerender = true;
   function datosSubida(s: Subida): [string, string][] {
     return [['Referencia', s.referencia || ''], ['Cliente', `${nombreDe.get(s.cliente_id) || ''} (${s.cliente_id})`], ['Archivo', s.nombre_archivo],
       ['Tipo', CARPETA_TXT[s.carpeta || 'recibidas'] || s.carpeta || ''], ['Subido el', fecha(s.fecha_subida)], ['Subido por', s.subido_por_equipo ? 'Equipo' : 'Cliente'],
-      ['Comentario del cliente', s.comentario || ''], ['En Drive', s.drive_file_id ? 'Sí' : 'Todavía no']];
+      ['Ejercicio', s.ejercicio ? String(s.ejercicio) : ''], ['Comentario del cliente', s.comentario || ''], ['En Drive', s.drive_file_id ? 'Sí' : 'Todavía no']];
   }
+  // Año de un documento: el ejercicio elegido al subirlo desde aquí, si lo tiene; si no, el de la fecha de subida.
+  const anioSubida = (s: Subida) => s.ejercicio || anioIso(s.fecha_subida);
   function itemsDocumentos(soloBancos: boolean): Item[] {
     return subidas.filter((s) => !soloBancos || s.carpeta === 'banco' || s.carpeta === 'tarjeta').map((s) => {
       const tipo = (TIPOS_DOC.find((t) => t[2](s.carpeta)) || ['documentacion'])[0];
       const est = soloBancos ? (s.carpeta || 'banco') : tipo;
       const lect = esFactura(s.carpeta) ? textoSituacion(situacion(s)) : '';
-      return { clave: 's' + s.id, cliente: s.cliente_id, anio: anioIso(s.fecha_subida), estado: est, doc: { tipo: 'subida', subida: s }, num: [],
+      return { clave: 's' + s.id, cliente: s.cliente_id, anio: anioSubida(s), estado: est, doc: { tipo: 'subida', subida: s }, num: [],
         celdas: [s.referencia || '', nombreDe.get(s.cliente_id) || s.cliente_id, CARPETA_TXT[s.carpeta || 'recibidas'] || s.carpeta || '', s.nombre_archivo, fecha(s.fecha_subida), lect],
         datos: datosSubida(s), revision: lecturas.has(s.id) ? s.id : undefined };
     });
@@ -259,7 +271,7 @@ export const prerender = true;
         if (l.error_cegid) datos.push(['Error de Cegid', l.error_cegid]);
         if (l.cegid) datos.push(['Registro en Cegid', String((l.cegid as Record<string, unknown>).registro ?? '')]);
       }
-      return { clave: 'f' + s.id, cliente: s.cliente_id, anio: anioIso(d.fecha) || anioIso(s.fecha_subida), estado: sit, color, doc: { tipo: 'subida', subida: s }, num: [6],
+      return { clave: 'f' + s.id, cliente: s.cliente_id, anio: anioIso(d.fecha) || anioSubida(s), estado: sit, color, doc: { tipo: 'subida', subida: s }, num: [6],
         // Trimestre por la fecha de la factura (sin leer todavía: no hay fecha). Tipo: emitida si la lectura lo dice; si no, la carpeta donde se subió.
         extra: { trimestre: d.fecha && /^\d{4}-\d{2}/.test(d.fecha) ? Math.ceil(Number(d.fecha.slice(5, 7)) / 3) + 'T' : 'Sin fecha',
           tipo: d.tipo === 'emitida' ? 'Emitida' : ({ emitidas: 'Emitida', simplificadas: 'Simplificada', tickets: 'Ticket' } as Record<string, string>)[s.carpeta || ''] || 'Recibida' },
@@ -301,7 +313,7 @@ export const prerender = true;
     return vistos.map((e) => [e, /^\d+$/.test(e) ? 'Modelo ' + e : e]);
   }
   const NOTAS: Record<Modulo, string> = {
-    documentos: 'Todo lo que suben los clientes o vosotras al portal. Para subir en nombre de un cliente: área de clientes, eligiendo el cliente arriba.',
+    documentos: 'Todo lo que suben los clientes o vosotras al portal. Para subir en nombre de un cliente: elige cliente, año y tipo de factura (emitidas, recibidas, simplificadas o tickets) y arrastra los archivos a la lista.',
     facturas: 'Facturas y tickets con su lectura. Para corregir, decidir o contabilizar: «Abrir en la revisión».',
     bancos: 'De momento, los extractos subidos. La conciliación con las facturas vendrá en la fase 2.',
     modelos: 'Modelos presentados o pendientes de cada cliente: los de Notion y los PDF de 6-modelos-presentados. Más adelante, también RLC, RNT y nóminas.',
@@ -315,7 +327,9 @@ export const prerender = true;
     const busca = ($('eq-buscar') as HTMLInputElement).value.trim().toLowerCase();
     const porCliente = new Map<string, Item[]>();
     for (const i of todos) { const l = porCliente.get(i.cliente) || []; l.push(i); porCliente.set(i.cliente, l); }
-    const anios = (lista: Item[]) => [...new Set(lista.map((i) => i.anio).filter((a): a is number => !!a))].sort((a, b) => b - a);
+    // En Documentos salen siempre el año en curso y el anterior, aunque estén vacíos, para poder subir a ellos arrastrando.
+    const hoy = new Date().getFullYear();
+    const anios = (lista: Item[]) => [...new Set([...lista.map((i) => i.anio).filter((a): a is number => !!a), ...(modulo === 'documentos' ? [hoy, hoy - 1] : [])])].sort((a, b) => b - a);
     const ramas: string[] = [];
     const rama = (id: string, nombre: string, lista: Item[]) => {
       const abierto = f.cliente === id;
@@ -414,7 +428,7 @@ export const prerender = true;
     const db = supabase!;
     const [cs, ss, ls, ms] = await Promise.all([
       todasLasFilas<Cliente>((a, b) => db.from('clientes').select('id, nombre, tipo_persona').order('nombre').range(a, b)),
-      todasLasFilas<Subida>((a, b) => db.from('facturas_subidas').select('id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, fecha_subida, subido_por_equipo, comentario, fecha_contabilizado').order('fecha_subida', { ascending: false }).range(a, b)),
+      todasLasFilas<Subida>((a, b) => db.from('facturas_subidas').select('id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, fecha_subida, subido_por_equipo, comentario, fecha_contabilizado, ejercicio').order('fecha_subida', { ascending: false }).range(a, b)),
       todasLasFilas<Lectura>((a, b) => db.from('facturas_lectura').select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, contabilizado_at, error_cegid, cegid, leido_at').range(a, b)),
       todasLasFilas<Modelo>((a, b) => db.from('modelos_fiscales').select('id, cliente_id, modelo, periodo, anio, trimestre, estado, resultado, forma_pago, importe, importe_texto, presentado_el, justificante_drive_id, hoja').order('anio', { ascending: false }).order('modelo').range(a, b)),
     ]);
@@ -450,6 +464,82 @@ export const prerender = true;
       filtro[modulo].extra = {}; pintar();
     });
     separadores();
+    arrastrar();
+  }
+
+  // --- Subir arrastrando (Edurne, 13-12-2026: «como Ubyquo»). En Documentos, con cliente, año y tipo de factura elegidos,
+  // los archivos que se sueltan sobre la lista se suben a ese cliente, en esa carpeta y con ese ejercicio
+  // (facturas_subidas.ejercicio: el año del panel y la carpeta de Drive). Mismo camino que el portal del cliente:
+  // Storage (bucket facturas, carpeta = NIF) + fila en facturas_subidas; el trigger marca subido_por_equipo y n8n la baja a
+  // Drive y la lee como cualquier otra. Solo facturas y tickets: la documentación y los extractos tienen más opciones
+  // (subtipo, cuenta) y se siguen subiendo desde el área de clientes.
+  const SUBIBLES: Record<string, string> = { emitidas: 'Facturas emitidas', recibidas: 'Facturas recibidas', simplificadas: 'Simplificadas', tickets: 'Tickets' };
+  const TIPOS_ARCHIVO = /\.(pdf|jpe?g|png)$/i;
+  const nombreStorage = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').slice(-80);
+  // Por qué no se puede subir ahora (null = se puede)
+  function motivoNoSubir(): string | null {
+    const f = filtro.documentos;
+    if (modulo !== 'documentos') return 'Para subir, ve a la pestaña Documentos.';
+    if (!f.cliente) return 'Elige primero un cliente a la izquierda.';
+    if (!f.anio) return 'Elige el año dentro del cliente.';
+    if (!SUBIBLES[f.estado]) return 'Elige el tipo: emitidas, recibidas, simplificadas o tickets.';
+    return null;
+  }
+  function avisoSubida(txt: string, error = false) {
+    const p = $('eq-subida'); p.textContent = txt; p.hidden = !txt; p.classList.toggle('error', error);
+  }
+  async function subir(archivos: File[]) {
+    const f = filtro.documentos;
+    const no = motivoNoSubir(); if (no) { avisoSubida(no, true); return; }
+    const cliente = f.cliente, anio = f.anio!, carpeta = f.estado;
+    const validos = archivos.filter((a) => TIPOS_ARCHIVO.test(a.name));
+    const raros = archivos.length - validos.length;
+    if (!validos.length) { avisoSubida('Solo se pueden subir PDF, JPG o PNG.', true); return; }
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let ok = 0; const fallos: string[] = [];
+    for (const [n, a] of validos.entries()) {
+      avisoSubida(`Subiendo ${n + 1} de ${validos.length} a ${SUBIBLES[carpeta].toLowerCase()} de ${nombreDe.get(cliente) || cliente} (${anio})…`);
+      const d = new Date();
+      const path = `${cliente}/${cliente}-${pad(d.getDate())}${pad(d.getMonth() + 1)}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${crypto.randomUUID().slice(0, 4)}-${nombreStorage(a.name)}`;
+      const { error } = await supabase!.storage.from('facturas').upload(path, a, { contentType: a.type || undefined });
+      if (error) { fallos.push(`${a.name}: ${error.message}`); continue; }
+      const { error: e2 } = await supabase!.from('facturas_subidas').insert({ cliente_id: cliente, nombre_archivo: a.name, storage_path: path, carpeta, ejercicio: anio });
+      if (e2) { fallos.push(`${a.name}: ${e2.message}`); continue; }
+      ok++;
+    }
+    // Volver a leer las subidas para que salgan en la lista con su referencia
+    try {
+      const db = supabase!;
+      subidas = await todasLasFilas<Subida>((x, y) => db.from('facturas_subidas').select('id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, fecha_subida, subido_por_equipo, comentario, fecha_contabilizado, ejercicio').order('fecha_subida', { ascending: false }).range(x, y));
+    } catch { /* si falla, se verán al recargar */ }
+    pintar();
+    const partes = [`${ok} ${ok === 1 ? 'archivo subido' : 'archivos subidos'} a ${SUBIBLES[carpeta].toLowerCase()} de ${nombreDe.get(cliente) || cliente} (${anio}).`];
+    if (raros) partes.push(`${raros} ${raros === 1 ? 'no era' : 'no eran'} PDF, JPG o PNG y no se ${raros === 1 ? 'ha' : 'han'} subido.`);
+    if (fallos.length) partes.push('Han fallado: ' + fallos.join(' · '));
+    avisoSubida(partes.join(' '), fallos.length > 0 || ok === 0);
+  }
+  function arrastrar() {
+    const zona = document.querySelector('.eq-centro') as HTMLElement;
+    const capa = $('eq-soltar'), txt = $('eq-soltar-txt');
+    let dentro = 0;
+    const conArchivos = (e: DragEvent) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    zona.addEventListener('dragenter', (e) => {
+      if (!conArchivos(e)) return;
+      e.preventDefault(); dentro++;
+      const no = motivoNoSubir(); const f = filtro.documentos;
+      txt.textContent = no || `Suelta aquí para subir a ${SUBIBLES[f.estado].toLowerCase()} de ${nombreDe.get(f.cliente) || f.cliente} (${f.anio})`;
+      capa.classList.toggle('no', !!no); capa.hidden = false;
+    });
+    zona.addEventListener('dragover', (e) => { if (!conArchivos(e)) return; e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = motivoNoSubir() ? 'none' : 'copy'; });
+    zona.addEventListener('dragleave', () => { dentro = Math.max(0, dentro - 1); if (!dentro) capa.hidden = true; });
+    zona.addEventListener('drop', (e) => {
+      if (!conArchivos(e)) return;
+      e.preventDefault(); dentro = 0; capa.hidden = true;
+      void subir([...(e.dataTransfer?.files || [])]);
+    });
+    // Que un archivo soltado fuera de la lista no abra el PDF en la pestaña y saque al usuario del panel
+    window.addEventListener('dragover', (e) => { if (conArchivos(e)) e.preventDefault(); });
+    window.addEventListener('drop', (e) => { if (conArchivos(e)) e.preventDefault(); });
   }
 
   // --- Anchos de las columnas: se arrastran los separadores (Edurne, 12-12-2026), en todos los módulos.
