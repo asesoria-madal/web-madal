@@ -404,7 +404,7 @@ export const ui = {
         title: 'Tu gestoría, sin papeles y sin sorpresas',
         sub: 'Trabajamos online, así que no tienes que desplazarte ni llevar papeles a ningún sitio. Si en algún momento prefieres vernos, nos reunimos en persona en un coworking de Barcelona.',
         steps: [
-          { title: 'Subes tus facturas', desc: 'A tu área de cliente, en la carpeta que toque o con una foto desde el móvil. Cada mes te recordamos lo que falta.' },
+          { title: 'Subes tus facturas', desc: 'A tu área de cliente, en la carpeta que toque o con una foto desde el móvil.' },
           { title: 'Las revisamos una a una', desc: 'Leemos cada factura antes de contabilizarla. Si falta una retención, lleva un IVA que no toca o hay algo que no cuadra, te escribimos en ese momento, no cuando ya es tarde.' },
           { title: 'Sabes lo que vas a pagar y presentamos a tiempo', desc: 'En tu área ves cuánto te tocará pagar este trimestre de IVA, IRPF y retenciones, actualizado con tu contabilidad. Presentamos tus impuestos en plazo y tienes los justificantes siempre a mano.' },
           { title: 'Te avisamos y te explicamos tus números', desc: 'Te avisamos de lo que se suele pasar por alto (el fin de la tarifa plana, el tramo de la cuota, la caducidad del certificado digital, las ayudas que te pueden encajar) y te explicamos cómo va tu negocio comparado con el año anterior.' },
@@ -1165,7 +1165,7 @@ export const ui = {
         title: 'La teva gestoria, sense papers i sense sorpreses',
         sub: 'Treballem en línia, així que no t’has de desplaçar ni portar papers enlloc. Si en algun moment prefereixes veure’ns, ens reunim en persona en un coworking de Barcelona.',
         steps: [
-          { title: 'Puges les teves factures', desc: 'A la teva àrea de client, a la carpeta que toqui o amb una foto des del mòbil. Cada mes et recordem el que falta.' },
+          { title: 'Puges les teves factures', desc: 'A la teva àrea de client, a la carpeta que toqui o amb una foto des del mòbil.' },
           { title: 'Les revisem una per una', desc: 'Llegim cada factura abans de comptabilitzar-la. Si hi falta una retenció, porta un IVA que no toca o hi ha alguna cosa que no quadra, t’escrivim en aquell moment, no quan ja és tard.' },
           { title: 'Saps el que pagaràs i presentem a temps', desc: 'A la teva àrea veus quant et tocarà pagar aquest trimestre d’IVA, IRPF i retencions, actualitzat amb la teva comptabilitat. Presentem els teus impostos dins de termini i tens els justificants sempre a mà.' },
           { title: 'T’avisem i t’expliquem els teus números', desc: 'T’avisem del que se sol passar per alt (el final de la tarifa plana, el tram de la quota, la caducitat del certificat digital, els ajuts que et poden encaixar) i t’expliquem com va el teu negoci comparat amb l’any anterior.' },
@@ -1929,7 +1929,7 @@ export const ui = {
         title: 'Your accountant, paperless and with no surprises',
         sub: 'We work online, so you don’t need to travel or carry paperwork anywhere. If you ever prefer to see us, we can meet in person at a coworking space in Barcelona.',
         steps: [
-          { title: 'You upload your invoices', desc: 'To your client area, in the right folder or with a photo from your phone. Every month we remind you of what is missing.' },
+          { title: 'You upload your invoices', desc: 'To your client area, in the right folder or with a photo from your phone.' },
           { title: 'We check them one by one', desc: 'We read every invoice before booking it. If a withholding is missing, VAT is charged when it should not be or something doesn’t add up, we write to you there and then, not when it’s too late.' },
           { title: 'You know what you will pay and we file on time', desc: 'In your area you see how much VAT, income tax and withholding you will pay this quarter, updated from your accounts. We file your taxes on time and you always have the receipts at hand.' },
           { title: 'We warn you and explain your numbers', desc: 'We warn you about what is easy to miss (the end of the flat rate, your contribution bracket, your digital certificate expiring, grants that may fit you) and explain how your business is doing compared with last year.' },
