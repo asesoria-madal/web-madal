@@ -1,5 +1,5 @@
 // ---------- comprobaciones fiscales (2026-11-20) ----------
-// revisarIva(datos, ctx) -> { bloqueos: [..], avisos: [..] }. ctx: { tipoPersona: 'autonomo'|'sl', grupo }.
+// revisarIva(datos, ctx) -> { bloqueos: [..], avisos: [..] }. ctx: { tipoPersona: 'autonomo'|'sl', grupo, actividadExenta }.
 // Bloqueos: errores claros que no se pueden contabilizar así (la pantalla de revisión y "Contabilizar en Cegid"
 // no los dejan pasar). Avisos: cosas raras que hay que mirar; dejan la factura en naranja.
 // Copia de revisarIva de n8n-workflows/workflows/lector-facturas.js, que también usan la lectura nocturna y
@@ -7,7 +7,7 @@
 export type LineaIva = { base: number | null; pct: number | null; cuota: number | null };
 export type DatosIva = { tipo?: string | null; emisor?: { nif?: string | null } | null; receptor?: { nif?: string | null } | null; lineas?: LineaIva[] | null; sin_iva?: string | null; vies?: { valido: boolean } | null; retencion?: { pct: number; cuota: number } | null };
 
-export function revisarIva(d: DatosIva | null | undefined, ctx?: { tipoPersona?: string | null; grupo?: string | null }): { bloqueos: string[]; avisos: string[] } {
+export function revisarIva(d: DatosIva | null | undefined, ctx?: { tipoPersona?: string | null; grupo?: string | null; actividadExenta?: boolean }): { bloqueos: string[]; avisos: string[] } {
   const TIPOS_IVA = [0, 2, 4, 5, 7.5, 10, 21]; // 21, 10 y 4 generales; 5, 7,5 y 2 temporales de 2022-2024
   const TIPOS_RET = [1, 2, 7, 15, 19];
   const UE_ = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'FI', 'FR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
@@ -48,7 +48,12 @@ export function revisarIva(d: DatosIva | null | undefined, ctx?: { tipoPersona?:
     if (fuera && conIva) avisos.push('Cliente de fuera de la UE (' + nif + ') con IVA: los servicios a empresas de fuera de la UE normalmente no llevan IVA español y las exportaciones de bienes van exentas. Compruébalo (es correcto, por ejemplo, si el cliente es un particular o el servicio es sobre un inmueble en España).');
     if (intra && !conIva && !(d.vies && d.vies.valido === false)) avisos.push('Operación intracomunitaria: la factura tiene que indicar "inversión del sujeto pasivo" (servicios) o "entrega exenta art. 25 LIVA" (bienes), y va en el modelo 349.');
   }
-  if (espanol && !conIva && !isp && d.sin_iva !== 'exenta' && lineas.length) avisos.push('Factura de un ' + quien + ' español sin IVA: si está exenta, márcalo en "Sin IVA" (y comprueba que la factura diga por qué); si no, revisa el IVA.');
+  // Actividad exenta (Edurne, 2026-12-13): se marca una vez por actividad del cliente (actividades_cliente.exenta) y vale para
+  // todas sus facturas. Sus emitidas van sin IVA sin tener que marcar «Sin IVA»; si llevan IVA, o es un gasto con IVA, se avisa.
+  const exentaAct = !!ctx && !!ctx.actividadExenta;
+  if (exentaAct && emitida && conIva) avisos.push('La actividad de esta factura está marcada como exenta de IVA y la factura lleva IVA: si la operación es de esa actividad, tiene que ir sin IVA (y rectificarse).');
+  if (exentaAct && !emitida && conIva) avisos.push('La actividad de esta factura está marcada como exenta de IVA: el IVA de este gasto no se deduce. Si el cliente tiene también actividades con IVA y el gasto es común, se aplica la prorrata.');
+  if (espanol && !conIva && !isp && d.sin_iva !== 'exenta' && !(emitida && exentaAct) && lineas.length) avisos.push('Factura de un ' + quien + ' español sin IVA: si está exenta, márcalo en "Sin IVA" (y comprueba que la factura diga por qué); si no, revisa el IVA.');
 
   // Tipos y cuotas
   if (!(isp && !emitida)) for (const l of lineas) {

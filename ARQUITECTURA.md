@@ -110,6 +110,10 @@ No es una ficha de cliente: es solo el registro de qué avisos ya se mandaron pa
 
 **`clientes.sin_acceso_portal`** (2026-12-03): sin acceso al área de clientes. Lo cambia el equipo en el portal (modo administrador) vía `api/acceso-portal`, que al quitarlo borra también su usuario de Auth (`auth_user_id` pasa a null). n8n «Accesos del portal» no manda enlaces a quien la tenga y «Responden formulario» la marca a quien solo quiere el alta.
 
+### `actividades_cliente` — actividades de Cegid de cada autónomo (2026-12-13)
+
+Una fila por cliente y actividad (`cliente_id`, `codigo`, `nombre`, `epigrafe`, `principal`). La copia cada noche n8n («Actividades de Cegid») sin tocar `exenta`, que el equipo marca **una vez** en `/portal/revision` y vale para todas las facturas de esa actividad (`exenta_marcada_at`, `exenta_marcada_por`). RLS: el cliente ve las suyas; los admins las ven y las cambian. `facturas_subidas.actividad` guarda la que elige el cliente al subir (solo se le pregunta si tiene más de una; si no elige, la principal).
+
 ### `facturas_subidas` — registro de facturas (la tabla clave para n8n)
 
 - El cliente sube su PDF al bucket `facturas` desde el portal, y eso crea también una fila aquí con los metadatos (`nombre_archivo`, `storage_path`, `fecha_subida`).

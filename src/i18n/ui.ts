@@ -608,6 +608,9 @@ export const ui = {
         confirmAbrir: '¿Abrir {anio}? Todos los clientes verán la pestaña {anio} en Facturas, con lo que ya hayan subido de ese año. No se puede deshacer desde el portal.',
         abrirError: 'No se ha podido abrir el año.',
         subidoHint: 'La verás en la lista de abajo, donde también puedes añadirle un comentario.',
+        actividadAviso: 'Tienes {n} actividades dadas de alta. Antes de subir facturas, elige a cuál corresponden para que las contabilicemos bien. Si no eliges, irán a la principal ({principal}).',
+        actividadLabel: 'Actividad de las facturas que subes',
+        actividadPrincipal: 'principal',
       },
       misFacturas: {
         title: 'Tus facturas',
@@ -1373,6 +1376,9 @@ export const ui = {
         confirmAbrir: '¿Abrir {anio}? Todos los clientes verán la pestaña {anio} en Facturas, con lo que ya hayan subido de ese año. No se puede deshacer desde el portal.',
         abrirError: 'No s’ha pogut obrir l’any.',
         subidoHint: 'La veuràs a la llista de sota, on també hi pots afegir un comentari.',
+        actividadAviso: 'Tens {n} activitats donades d’alta. Abans de pujar factures, tria a quina corresponen perquè les comptabilitzem bé. Si no en tries cap, aniran a la principal ({principal}).',
+        actividadLabel: 'Activitat de les factures que puges',
+        actividadPrincipal: 'principal',
       },
       misFacturas: {
         title: 'Les teves factures',
@@ -2140,6 +2146,9 @@ export const ui = {
         confirmAbrir: '¿Abrir {anio}? Todos los clientes verán la pestaña {anio} en Facturas, con lo que ya hayan subido de ese año. No se puede deshacer desde el portal.',
         abrirError: 'The year could not be opened.',
         subidoHint: 'You will see it in the list below, where you can also add a comment.',
+        actividadAviso: 'You have {n} registered business activities. Before uploading invoices, choose which one they belong to so we can book them correctly. If you do not choose, they will go to the main one ({principal}).',
+        actividadLabel: 'Activity of the invoices you upload',
+        actividadPrincipal: 'main',
       },
       misFacturas: {
         title: 'Your invoices',
