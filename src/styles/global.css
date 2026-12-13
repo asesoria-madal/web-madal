@@ -2145,3 +2145,21 @@ a.hr-eyebrow:hover { background: rgba(166, 227, 216, 0.28); }
 .pp-explica p { color: var(--ink-soft); margin-top: 1rem; line-height: 1.6; }
 .pp-explica p a { color: var(--accent); font-weight: 600; }
 .pp-botones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; }
+/* Resumen del portal (2026-12-13): cifras del periodo e indicadores con semáforo. */
+.rs-tab { border: 1px solid var(--line); background: transparent; padding: 0.35rem 0.8rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.85rem; color: var(--ink-soft); }
+.rs-tab.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.rs-cifras { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+.rs-negativo .pf-importe { color: #b42318; }
+.rs-subtitulo { margin: 1.6rem 0 0; font-size: 1rem; }
+.rs-indicadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.9rem; margin-top: 0.8rem; }
+.rs-ind { border-left-width: 4px; }
+.rs-ind-cab { display: flex; align-items: center; gap: 0.5rem; }
+.rs-ind-cab h3 { flex: 1; }
+.rs-punto { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--ink-soft); flex: none; }
+.rs-etiqueta { font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); }
+.rs-valor { font-size: 1.4rem; font-weight: 650; margin: 0.4rem 0 0; font-variant-numeric: tabular-nums; }
+.rs-frase { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.4; }
+.rs-verde { border-left-color: #2e7d32; } .rs-verde .rs-punto { background: #2e7d32; }
+.rs-ambar { border-left-color: #d97706; } .rs-ambar .rs-punto { background: #d97706; }
+.rs-rojo { border-left-color: #b42318; } .rs-rojo .rs-punto { background: #b42318; }
+.rs-enlace { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }

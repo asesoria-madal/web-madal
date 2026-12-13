@@ -101,7 +101,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         <aside class="app-sidebar">
           <a href="/" class="wordmark">Asesoría<span>Madal</span></a>
           <nav class="app-nav">
-            <button type="button" class="app-nav-link active" data-panel="prevision">{t.nav.prevision}</button>
+            <!-- Resumen (Edurne, 2026-12-13): primera pestaña, incluida para todos los clientes. -->
+            <button type="button" class="app-nav-link active" data-panel="resumen">{t.nav.resumen}</button>
+            <button type="button" class="app-nav-link" data-panel="prevision">{t.nav.prevision}</button>
             <button type="button" class="app-nav-link" data-panel="informes">{t.nav.informes}</button>
             <!-- Edurne, 2026-12-04: «Facturas» junta la subida de facturas, tickets y extractos con la lista de lo subido
                  (antes «Mis documentos» > Contabilidad y «Mis facturas»), por años. «Mis documentos» queda para el resto. -->
@@ -241,6 +243,26 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             <iframe id="cegid-frame" class="portal-externo-frame" data-src="https://portal.portaldespacho.com/acceso/frame" width="220" height="180" title={t.portalExterno.title}></iframe>
           </section>
 
+          <!-- Resumen (2026-12-13): cifras del periodo frente al mismo periodo del año anterior e indicadores con semáforo.
+               Lo calcula n8n ("Informes del portal", informe=resumen; workflows/resumen-cliente-calculo.js) al abrirlo. -->
+          <section class="app-panel app-panel-ancho" data-panel="resumen">
+            <h2>{t.resumen.title}</h2>
+            <p>{t.resumen.intro}</p>
+            <div class="mf-tabs" role="tablist">
+              <button type="button" class="rs-tab is-active" data-rs-periodo="anio" role="tab">{t.resumen.anio}</button>
+              <button type="button" class="rs-tab" data-rs-periodo="trimestre" role="tab">{t.resumen.trimestre}</button>
+            </div>
+            <p id="rs-estado" class="pf-estado" aria-live="polite"></p>
+            <div id="rs-contenido" hidden>
+              <div id="rs-cifras" class="rs-cifras"></div>
+              <h3 class="rs-subtitulo">{t.resumen.indicadores}</h3>
+              <div id="rs-indicadores" class="rs-indicadores"></div>
+              <p class="pf-aviso">{t.resumen.impuestos} <button type="button" class="rs-enlace" id="rs-ver-prevision">{t.resumen.verPrevision}</button>.</p>
+              <p id="rs-notas" class="pf-aviso"></p>
+              <p class="pf-aviso">{t.resumen.aviso}</p>
+            </div>
+          </section>
+
           <!-- Informes (2026-11-21): los calcula n8n ("Informes del portal") con los datos de Cegid al pedirlos. -->
           <section class="app-panel app-panel-ancho" data-panel="informes" hidden>
             <h2>{t.informes.title}</h2>
@@ -267,7 +289,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
           <!-- Previsión fiscal (2026-11-20): la calcula cada noche n8n ("Previsión fiscal") con los datos de
                Cegid y la guarda en prevision_fiscal; aquí solo se lee el trimestre en curso. -->
-          <section class="app-panel app-panel-ancho" data-panel="prevision">
+          <section class="app-panel app-panel-ancho" data-panel="prevision" hidden>
             <h2>{t.prevision.title}</h2>
             <div class="pf-layout">
             <div class="pf-main">
@@ -1263,6 +1285,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       void renderPrevision(cliente.id);
       void renderModelosPresentados(cliente.id);
       prepararInformes(cliente.tipo_persona ?? null);
+      void renderResumen(cliente.id);
       renderDudaRapida(Boolean(cliente.contacto_whatsapp), cliente.nombre ?? '', String(cliente.id));
       void renderAvisos(supabase!, { id: String(cliente.id), tipo_persona: cliente.tipo_persona ?? null, inicio: [cliente.created_at, cliente.fecha_alta_actividad].map((f) => (f ? String(f).slice(0, 10) : '')).sort().pop() || '' }, LOCALE.slice(0, 2) as 'es' | 'ca' | 'en');
       mostrarCegid(Boolean(cliente.facturacion_cegid));
@@ -1275,7 +1298,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       const frame = document.getElementById('cegid-frame') as HTMLIFrameElement | null;
       if (nav) nav.hidden = !activo;
       if (activo && frame && !frame.src) frame.src = frame.dataset.src || '';
-      if (!activo && nav && nav.classList.contains('active')) navLinks.find((l) => l.dataset.panel === 'prevision')?.click();
+      if (!activo && nav && nav.classList.contains('active')) navLinks.find((l) => l.dataset.panel === 'resumen')?.click();
     }
 
     // --- Previsión fiscal (2026-11-20) ---
@@ -1424,6 +1447,67 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         tbody.appendChild(tr);
       }
     }
+
+    // --- Resumen (2026-12-13) ---
+    // Pide a "Informes del portal" el informe «resumen» del año (1 de enero a hoy) o del trimestre en curso, en el idioma de
+    // la página. La respuesta: { cifras: { ventas, gastos, resultado, ant }, indicadores: [{ id, titulo, valor, estado, frase }], notas }.
+    let rsPeriodo: 'anio' | 'trimestre' = 'anio';
+    let rsPeticion = 0;
+    async function renderResumen(clienteId: string) {
+      const R = I18N.resumen;
+      const estado = document.getElementById('rs-estado') as HTMLElement;
+      const contenido = document.getElementById('rs-contenido') as HTMLElement;
+      const n = ++rsPeticion;
+      contenido.hidden = true; estado.textContent = R.cargando;
+      const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      const mes = Number(hoy.slice(5, 7));
+      const desde = rsPeriodo === 'anio' ? hoy.slice(0, 4) + '-01-01' : hoy.slice(0, 4) + '-' + String((Math.ceil(mes / 3) - 1) * 3 + 1).padStart(2, '0') + '-01';
+      const params = new URLSearchParams({ informe: 'resumen', desde, hasta: hoy, cliente: clienteId, idioma: LOCALE.slice(0, 2) });
+      try {
+        const { data: { session } } = await supabase!.auth.getSession();
+        if (!session) throw new Error('sesión');
+        const r = await fetch(INFORMES_URL + '?' + params.toString(), { headers: { Authorization: `Bearer ${session.access_token}` } });
+        const j = await r.json().catch(() => ({}));
+        if (n !== rsPeticion || clienteId !== currentClienteId) return;
+        if (r.status === 404) { estado.textContent = R.sinConta; return; }
+        if (!r.ok || j.error || !j.cifras) { estado.textContent = j.error || R.error; return; }
+        pintarResumen(j);
+        estado.textContent = ''; contenido.hidden = false;
+      } catch { if (n === rsPeticion) estado.textContent = R.error; }
+    }
+    function pintarResumen(j: { cifras: { ventas: number; gastos: number; resultado: number; ant: { ventas: number; gastos: number; resultado: number } | null }; indicadores: { id: string; titulo: string; valor: string; estado: string; frase: string }[]; notas: string[]; periodo?: { anioAnterior?: number } }) {
+      const R = I18N.resumen;
+      const eur = (v: number) => Math.round(v).toLocaleString(LOCALE, { useGrouping: 'always' } as Intl.NumberFormatOptions) + ' €';
+      const cifras = document.getElementById('rs-cifras') as HTMLElement;
+      cifras.innerHTML = '';
+      for (const k of ['ventas', 'gastos', 'resultado'] as const) {
+        const card = document.createElement('article'); card.className = 'pf-tarjeta rs-cifra' + (k === 'resultado' && j.cifras.resultado < 0 ? ' rs-negativo' : '');
+        const h = document.createElement('h3'); h.textContent = R[k]; card.appendChild(h);
+        const v = document.createElement('p'); v.className = 'pf-importe'; v.textContent = eur(j.cifras[k]); card.appendChild(v);
+        if (j.cifras.ant) { const a = document.createElement('p'); a.className = 'pf-plazo'; a.textContent = tpl(R.antes, { y: String(j.periodo?.anioAnterior ?? ''), v: eur(j.cifras.ant[k]) }); card.appendChild(a); }
+        cifras.appendChild(card);
+      }
+      const inds = document.getElementById('rs-indicadores') as HTMLElement;
+      inds.innerHTML = '';
+      for (const i of j.indicadores) {
+        const card = document.createElement('article'); card.className = 'pf-tarjeta rs-ind rs-' + i.estado;
+        const cab = document.createElement('div'); cab.className = 'rs-ind-cab';
+        const punto = document.createElement('span'); punto.className = 'rs-punto'; punto.setAttribute('aria-hidden', 'true');
+        const h = document.createElement('h3'); h.textContent = i.titulo;
+        const et = document.createElement('span'); et.className = 'rs-etiqueta'; et.textContent = R.estados[i.estado] || '';
+        cab.append(punto, h, et); card.appendChild(cab);
+        const v = document.createElement('p'); v.className = 'rs-valor'; v.textContent = i.valor; card.appendChild(v);
+        const fr = document.createElement('p'); fr.className = 'rs-frase'; fr.textContent = i.frase; card.appendChild(fr);
+        inds.appendChild(card);
+      }
+      (document.getElementById('rs-notas') as HTMLElement).textContent = (j.notas || []).join(' ');
+    }
+    document.querySelectorAll<HTMLButtonElement>('.rs-tab').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.rs-tab').forEach((x) => x.classList.toggle('is-active', x === b));
+      rsPeriodo = b.dataset.rsPeriodo === 'trimestre' ? 'trimestre' : 'anio';
+      if (currentClienteId) void renderResumen(currentClienteId);
+    }));
+    (document.getElementById('rs-ver-prevision') as HTMLButtonElement).addEventListener('click', () => navLinks.find((l) => l.dataset.panel === 'prevision')?.click());
 
     // --- Informes (2026-11-21) ---
     const INFORMES_URL = 'https://n8n.asesoriamadal.es/webhook/informes-portal';
