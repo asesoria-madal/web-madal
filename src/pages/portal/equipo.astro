@@ -41,18 +41,21 @@ export const prerender = true;
           <input id="eq-buscar" type="search" placeholder="Buscar cliente o NIF" aria-label="Buscar cliente o NIF" />
           <ul id="eq-arbol" class="eq-arbol"></ul>
         </section>
+        <div class="eq-sep" data-sep="1" role="separator" aria-orientation="vertical" title="Arrastra para cambiar el ancho (doble clic: como al principio)"></div>
 
         <section class="eq-col eq-estados" aria-label="Estados">
           <h2 id="eq-estados-titulo">Tipos</h2>
           <ul id="eq-estados" class="eq-lista-estados"></ul>
           <p id="eq-nota-modulo" class="eq-nota"></p>
         </section>
+        <div class="eq-sep" data-sep="2" role="separator" aria-orientation="vertical" title="Arrastra para cambiar el ancho (doble clic: como al principio)"></div>
 
         <section class="eq-col eq-centro" aria-label="Lista">
           <div class="eq-centro-cab">
             <h2 id="eq-centro-titulo">Documentos</h2>
             <span id="eq-contador" class="eq-sub"></span>
           </div>
+          <div id="eq-filtros" class="eq-filtros" hidden></div>
           <div class="eq-tabla-caja">
             <table class="eq-tabla">
               <thead id="eq-thead"></thead>
@@ -61,6 +64,7 @@ export const prerender = true;
             <p id="eq-vacio" class="eq-vacio" hidden>No hay nada con estos filtros.</p>
           </div>
         </section>
+        <div class="eq-sep" data-sep="4" role="separator" aria-orientation="vertical" title="Arrastra para cambiar el ancho (doble clic: como al principio)"></div>
 
         <section class="eq-col eq-derecha" aria-label="Documento seleccionado">
           <div class="eq-doc-cab">
@@ -90,7 +94,18 @@ export const prerender = true;
   .eq-tab.is-active { color: var(--accent); border-bottom-color: var(--accent); }
   .eq-enlaces { font-size: 0.82rem; color: var(--ink-soft); }
   .eq-enlaces a { color: var(--accent); }
-  .eq-cols { display: grid; grid-template-columns: 220px 210px minmax(0, 1fr) minmax(320px, 34%); gap: 0.8rem; height: calc(100vh - 190px); min-height: 560px; }
+  /* Anchos de las columnas: --c1, --c2 y --c4 los cambian los separadores (se guardan en localStorage, «eq-anchos») */
+  .eq-cols { display: grid; grid-template-columns: var(--c1, 220px) 10px var(--c2, 210px) 10px minmax(0, 1fr) 10px var(--c4, minmax(320px, 34%)); gap: 0; height: calc(100vh - 190px); min-height: 560px; }
+  .eq-sep { cursor: col-resize; position: relative; touch-action: none; }
+  .eq-sep::after { content: ''; position: absolute; top: 30%; bottom: 30%; left: 4px; width: 2px; border-radius: 2px; background: var(--line); }
+  .eq-sep:hover::after, .eq-sep.arrastrando::after { background: var(--accent); top: 0; bottom: 0; }
+  .eq-arrastrando, .eq-arrastrando * { cursor: col-resize !important; user-select: none !important; }
+  .eq-arrastrando iframe { pointer-events: none; }
+  .eq-filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.2rem 0 0.6rem; }
+  .eq-filtros label { display: flex; flex-direction: column; font-size: 0.72rem; color: var(--ink-soft); gap: 0.15rem; }
+  .eq-filtros select { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+  .eq-filtros select.activo { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--paper)); }
+  .eq-filtros button { align-self: flex-end; font: inherit; font-size: 0.8rem; border: 0; background: transparent; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0.35rem 0.2rem; }
   .eq-col { border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem; overflow: auto; background: var(--paper); min-width: 0; }
   .eq input[type='search'] { font: inherit; font-size: 0.88rem; width: 100%; box-sizing: border-box; padding: 0.45rem 0.55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); margin-bottom: 0.5rem; }
   .eq-arbol, .eq-lista-estados { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
@@ -126,7 +141,7 @@ export const prerender = true;
   .eq-datos { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
   .eq-datos th { text-align: left; color: var(--ink-soft); font-weight: 600; padding: 0.25rem 0.5rem 0.25rem 0; white-space: nowrap; vertical-align: top; }
   .eq-datos td { padding: 0.25rem 0; word-break: break-word; }
-  @media (max-width: 1100px) { .eq-cols { grid-template-columns: minmax(0, 1fr); height: auto; } .eq-col { max-height: 60vh; } .eq-visor { min-height: 420px; } }
+  @media (max-width: 1100px) { .eq-cols { grid-template-columns: minmax(0, 1fr); height: auto; gap: 0.8rem; } .eq-sep { display: none; } .eq-col { max-height: 60vh; } .eq-visor { min-height: 420px; } }
 </style>
 
 <script>
@@ -144,7 +159,7 @@ export const prerender = true;
   type Modulo = 'documentos' | 'facturas' | 'bancos' | 'modelos';
   // Un elemento de la lista central, sea del módulo que sea.
   type Item = { clave: string; cliente: string; anio: number | null; estado: string; celdas: string[]; num: number[]; datos: [string, string][];
-    doc: { tipo: 'subida'; subida: Subida } | { tipo: 'modelo'; modelo: Modelo } | null; revision?: number; color?: string };
+    doc: { tipo: 'subida'; subida: Subida } | { tipo: 'modelo'; modelo: Modelo } | null; revision?: number; color?: string; extra?: Record<string, string> };
 
   const ARCHIVO_URL = 'https://n8n.asesoriamadal.es/webhook/archivo-portal';
   const JUSTIFICANTE_URL = 'https://n8n.asesoriamadal.es/webhook/justificante-portal';
@@ -161,9 +176,20 @@ export const prerender = true;
   const nombreDe = new Map<string, string>();
   let modulo: Modulo = 'documentos';
   // Filtros de cada módulo (se conservan al cambiar de pestaña)
-  const filtro: Record<Modulo, { cliente: string; anio: number | null; estado: string }> = {
-    documentos: { cliente: '', anio: null, estado: '' }, facturas: { cliente: '', anio: null, estado: '' },
-    bancos: { cliente: '', anio: null, estado: '' }, modelos: { cliente: '', anio: null, estado: '' },
+  const filtro: Record<Modulo, { cliente: string; anio: number | null; estado: string; extra: Record<string, string> }> = {
+    documentos: { cliente: '', anio: null, estado: '', extra: {} }, facturas: { cliente: '', anio: null, estado: '', extra: {} },
+    bancos: { cliente: '', anio: null, estado: '', extra: {} }, modelos: { cliente: '', anio: null, estado: '', extra: {} },
+  };
+  // Filtros de más, en desplegables encima de la tabla (Edurne, 12-12-2026: «en modelos, varios filtros»).
+  // Cada uno lee item.extra[clave]; se combinan entre sí y con cliente, año y la lista de la izquierda.
+  const FILTROS_EXTRA: Partial<Record<Modulo, [string, string][]>> = {
+    modelos: [['periodo', 'Periodo'], ['estado', 'Estado'], ['resultado', 'Resultado'], ['pago', 'Forma de pago']],
+  };
+  // «3T 2026» → «3T»; «Anual 2026» → «Anual»; «Noviembre 2026» → «Noviembre»
+  const periodoCorto = (p: string) => (p || '').replace(/\s*\b20\d{2}\b\s*/g, ' ').trim() || 'Sin periodo';
+  const ordenPeriodo = (a: string, b: string) => {
+    const r = (x: string) => { const m = x.match(/^([1-4])([TP])$/); return m ? (m[2] === 'T' ? 0 : 10) + Number(m[1]) : 50; };
+    return r(a) - r(b) || a.localeCompare(b, 'es');
   };
   let seleccion = '';
   let urlDoc: string | null = null;
@@ -238,7 +264,8 @@ export const prerender = true;
     });
   }
   function itemsModelos(): Item[] {
-    return modelos.map((m) => ({ clave: 'm' + m.id, cliente: m.cliente_id, anio: m.anio, estado: m.modelo, doc: m.justificante_drive_id ? { tipo: 'modelo', modelo: m } : null, num: [6],
+    return modelos.map((m) => ({ clave: 'm' + m.id, cliente: m.cliente_id, anio: m.anio, estado: m.modelo,
+      extra: { periodo: periodoCorto(m.periodo), estado: m.estado || 'Sin estado', resultado: m.resultado || 'Sin resultado', pago: m.forma_pago || 'Sin forma de pago' }, doc: m.justificante_drive_id ? { tipo: 'modelo', modelo: m } : null, num: [6],
       celdas: [m.modelo, m.periodo, nombreDe.get(m.cliente_id) || m.cliente_id, m.estado || '', m.resultado || '', m.forma_pago || '', m.importe !== null ? eur(m.importe) : (m.importe_texto || ''), fecha(m.presentado_el), m.justificante_drive_id ? '📄' : ''],
       datos: [['Cliente', `${nombreDe.get(m.cliente_id) || ''} (${m.cliente_id})`], ['Modelo', m.modelo], ['Periodo', m.periodo], ['Estado', m.estado || ''], ['Resultado', m.resultado || ''],
         ['Forma de pago', m.forma_pago || ''], ['Importe', m.importe !== null ? eur(m.importe) : (m.importe_texto || '')], ['Presentado el', fecha(m.presentado_el)], ['Origen', m.hoja || ''],
@@ -299,7 +326,20 @@ export const prerender = true;
     $('eq-arbol').innerHTML = ramas.join('');
 
     // Estados o tipos, con cuántos hay para el cliente y año elegidos
-    const base = todos.filter((i) => (!f.cliente || i.cliente === f.cliente) && (f.anio === null || i.anio === f.anio));
+    const delClienteYAnio = todos.filter((i) => (!f.cliente || i.cliente === f.cliente) && (f.anio === null || i.anio === f.anio));
+    const extras = FILTROS_EXTRA[modulo] || [];
+    const pasaExtras = (i: Item, salvo?: string) => extras.every(([k]) => k === salvo || !f.extra[k] || (i.extra || {})[k] === f.extra[k]);
+    const base = delClienteYAnio.filter((i) => pasaExtras(i));
+    // Desplegables: las opciones de cada uno salen de lo que dejan los demás filtros (con cuántos hay)
+    const caja = $('eq-filtros');
+    caja.hidden = !extras.length;
+    caja.innerHTML = extras.map(([k, n]) => {
+      const cuenta = new Map<string, number>();
+      for (const i of delClienteYAnio.filter((x) => pasaExtras(x, k))) { const v = (i.extra || {})[k] || ''; cuenta.set(v, (cuenta.get(v) || 0) + 1); }
+      if (f.extra[k] && !cuenta.has(f.extra[k])) cuenta.set(f.extra[k], 0);
+      const vals = [...cuenta.keys()].sort(k === 'periodo' ? ordenPeriodo : (a, b) => a.localeCompare(b, 'es'));
+      return `<label>${esc(n)}<select data-extra="${esc(k)}" class="${f.extra[k] ? 'activo' : ''}"><option value="">Todos</option>${vals.map((v) => `<option value="${esc(v)}" ${f.extra[k] === v ? 'selected' : ''}>${esc(v)} (${cuenta.get(v)})</option>`).join('')}</select></label>`;
+    }).join('') + (extras.some(([k]) => f.extra[k]) ? '<button type="button" data-quitar-extras>Quitar filtros</button>' : '');
     const estados = estadosDelModulo(base);
     $('eq-estados-titulo').textContent = modulo === 'facturas' ? 'Situación' : modulo === 'modelos' ? 'Modelo' : 'Tipo';
     $('eq-estados').innerHTML = [['', 'Todos'] as [string, string], ...estados].map(([k, n]) =>
@@ -397,6 +437,50 @@ export const prerender = true;
       filtro[modulo].estado = b.dataset.estado || ''; pintar();
     });
     $('eq-buscar').addEventListener('input', pintar);
+    $('eq-filtros').addEventListener('change', (e) => {
+      const s = (e.target as HTMLElement).closest('select'); if (!s) return;
+      filtro[modulo].extra[s.dataset.extra || ''] = s.value; pintar();
+    });
+    $('eq-filtros').addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('[data-quitar-extras]')) return;
+      filtro[modulo].extra = {}; pintar();
+    });
+    separadores();
+  }
+
+  // --- Anchos de las columnas: se arrastran los separadores (Edurne, 12-12-2026), en todos los módulos.
+  // El 1 cambia Clientes, el 2 la lista de la izquierda y el 4 el documento (la tabla central se queda con lo que sobre).
+  // Se guardan en este navegador; doble clic en un separador vuelve al ancho de siempre.
+  function separadores() {
+    const cols = document.querySelector('.eq-cols') as HTMLElement;
+    const CLAVE = 'eq-anchos';
+    const VAR: Record<string, string> = { '1': '--c1', '2': '--c2', '4': '--c4' };
+    let anchos: Record<string, number> = {};
+    try { anchos = JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch { anchos = {}; }
+    const aplicar = () => { for (const [s, v] of Object.entries(VAR)) { if (anchos[s]) cols.style.setProperty(v, anchos[s] + 'px'); else cols.style.removeProperty(v); } };
+    aplicar();
+    for (const sep of document.querySelectorAll<HTMLElement>('.eq-sep')) {
+      const n = sep.dataset.sep || '';
+      const col = (n === '4' ? sep.nextElementSibling : sep.previousElementSibling) as HTMLElement;
+      sep.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const x0 = e.clientX, w0 = col.getBoundingClientRect().width;
+        sep.setPointerCapture(e.pointerId); sep.classList.add('arrastrando'); document.body.classList.add('eq-arrastrando');
+        const mover = (ev: PointerEvent) => {
+          const d = ev.clientX - x0;
+          const max = cols.getBoundingClientRect().width - 520; // que a la tabla central le queden al menos ~250 px
+          anchos[n] = Math.round(Math.min(Math.max(n === '4' ? w0 - d : w0 + d, 140), Math.max(max, 160)));
+          aplicar();
+        };
+        const soltar = () => {
+          sep.removeEventListener('pointermove', mover); sep.removeEventListener('pointerup', soltar); sep.removeEventListener('pointercancel', soltar);
+          sep.classList.remove('arrastrando'); document.body.classList.remove('eq-arrastrando');
+          localStorage.setItem(CLAVE, JSON.stringify(anchos));
+        };
+        sep.addEventListener('pointermove', mover); sep.addEventListener('pointerup', soltar); sep.addEventListener('pointercancel', soltar);
+      });
+      sep.addEventListener('dblclick', () => { delete anchos[n]; aplicar(); localStorage.setItem(CLAVE, JSON.stringify(anchos)); });
+    }
   }
 
   async function iniciar() {
