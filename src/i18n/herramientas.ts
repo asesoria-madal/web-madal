@@ -56,7 +56,7 @@ export const HERRAMIENTAS: Record<Locale, {
     comun: {
       aviso: 'Cálculo orientativo con la normativa vigente en 2026. No sustituye el asesoramiento de tu caso concreto.',
       ctaTitle: '¿Lo revisamos con tus números?',
-      ctaText: 'Te decimos qué te toca de verdad y cómo pagar menos dentro de la ley. Respondemos en menos de 24 horas laborables.',
+      ctaText: 'Te decimos qué te toca de verdad y cómo pagar menos dentro de la ley. Respondemos en menos de 24 horas.',
       ctaBtn: 'Escríbenos',
       ctaLlamada: 'Reservar llamada',
       volver: 'Todas las herramientas',
@@ -178,7 +178,7 @@ export const HERRAMIENTAS: Record<Locale, {
     comun: {
       aviso: 'Càlcul orientatiu amb la normativa vigent el 2026. No substitueix l’assessorament del teu cas concret.',
       ctaTitle: 'Ho revisem amb els teus números?',
-      ctaText: 'Et diem què et toca de veritat i com pagar menys dins de la llei. Responem en menys de 24 hores laborables.',
+      ctaText: 'Et diem què et toca de veritat i com pagar menys dins de la llei. Responem en menys de 24 hores.',
       ctaBtn: 'Escriu-nos',
       ctaLlamada: 'Reservar trucada',
       volver: 'Totes les eines',
@@ -300,7 +300,7 @@ export const HERRAMIENTAS: Record<Locale, {
     comun: {
       aviso: 'Guide figures based on the rules in force in 2026. Not a substitute for advice on your specific case.',
       ctaTitle: 'Shall we check it with your numbers?',
-      ctaText: 'We’ll tell you what really applies to you and how to pay less, legally. We reply in under 24 working hours.',
+      ctaText: 'We’ll tell you what really applies to you and how to pay less, legally. We reply in under 24 hours.',
       ctaBtn: 'Write to us',
       ctaLlamada: 'Book a call',
       volver: 'All tools',

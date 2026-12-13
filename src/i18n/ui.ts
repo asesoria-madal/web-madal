@@ -19,7 +19,7 @@ export const ui = {
       trigger: 'Contacta con nosotros',
       emailLabel: 'Escríbenos por correo:',
       email: 'contacto@asesoriamadal.es',
-      guarantee: 'Te responderemos en menos de 24 horas laborables',
+      guarantee: 'Te responderemos en menos de 24 horas',
       orLabel: 'O si lo prefieres:',
       callLabel: 'Reserva una llamada',
       closing: 'Elige lo que te resulte más cómodo, correo o llamada: te atendemos con la misma cercanía.',
@@ -261,14 +261,14 @@ export const ui = {
       title: 'Habla con nosotros antes de decidir nada',
       ctaCall: 'Reservar llamada de 20 minutos',
       ctaMail: 'Escríbenos por correo',
-      fine: 'Sin compromiso · Respuesta en menos de 24 horas laborables',
+      fine: 'Sin compromiso · Respuesta en menos de 24 horas',
     },
 
     trustBanner: {
       items: [
         'Precios públicos, sin letra pequeña',
         'Te explicamos tus impuestos, no solo los presentamos',
-        'Respuesta en menos de 24 horas laborables',
+        'Respuesta en menos de 24 horas',
         'Primera llamada de 20 minutos, sin compromiso',
       ],
     },
@@ -349,7 +349,7 @@ export const ui = {
         { q: '¿Cómo tributa el coche de empresa que también se usa para fines personales?', a: 'La parte de uso privado se imputa como retribución en especie en la nómina de quien lo usa: 20% anual del coste de adquisición si el coche es de la empresa, o del valor de mercado del vehículo nuevo si es renting o leasing, con hasta un 30% de reducción para vehículos eficientes. Bien imputada, sigue siendo gasto deducible para la SL; el uso privado no declarado, no.', related: 'coche-sl-renting-leasing-compra' },
       ],
       askTitle: '¿No está tu pregunta?',
-      askDesc: 'Escríbenos y te respondemos en menos de 24 horas laborables. Además, la añadimos aquí para que le sirva a más gente.',
+      askDesc: 'Escríbenos y te respondemos en menos de 24 horas. Además, la añadimos aquí para que le sirva a más gente.',
       askSubjectPrefix: 'Nueva FAQ',
       articleNudgeTitle: '¿Tienes dudas sobre esto?',
       articleNudgeDesc: 'Cuéntanos tu caso, sin compromiso.',
@@ -483,7 +483,7 @@ export const ui = {
     },
 
     footer: {
-      tagline: 'Gestoría y asesoría online desde Barcelona, para autónomos y pymes de toda España.',
+      tagline: 'Gestoría y asesoría online desde Barcelona, para autónomos y pymes.',
       navTitle: 'Navegación',
       contactTitle: 'Contacto',
       contactCall: 'Reservar llamada',
@@ -794,7 +794,7 @@ export const ui = {
       trigger: 'Contacta amb nosaltres',
       emailLabel: 'Escriu-nos per correu:',
       email: 'contacto@asesoriamadal.es',
-      guarantee: 'Et respondrem en menys de 24 hores laborables',
+      guarantee: 'Et respondrem en menys de 24 hores',
       orLabel: 'O si ho prefereixes:',
       callLabel: 'Reserva una trucada',
       closing: 'Tria el que et resulti més còmode, correu o trucada: t’atenem amb la mateixa proximitat.',
@@ -1030,14 +1030,14 @@ export const ui = {
       title: 'Parla amb nosaltres abans de decidir res',
       ctaCall: 'Reserva una trucada de 20 minuts',
       ctaMail: 'Escriu-nos per correu',
-      fine: 'Sense compromís · Resposta en menys de 24 hores laborables',
+      fine: 'Sense compromís · Resposta en menys de 24 hores',
     },
 
     trustBanner: {
       items: [
         'Preus públics, sense lletra petita',
         'T’expliquem els teus impostos, no només els presentem',
-        'Resposta en menys de 24 hores laborables',
+        'Resposta en menys de 24 hores',
         'Primera trucada de 20 minuts, sense compromís',
       ],
     },
@@ -1116,7 +1116,7 @@ export const ui = {
         { q: 'Com tributa el cotxe d’empresa que també es fa servir per a fins personals?', a: 'La part d’ús privat s’imputa com a retribució en espècie a la nòmina de qui el fa servir: 20% anual del cost d’adquisició si el cotxe és de l’empresa, o del valor de mercat del vehicle nou si és rènting o lísing, amb fins a un 30% de reducció per a vehicles eficients. Ben imputada, continua sent despesa deduïble per a la SL; l’ús privat no declarat, no.', related: 'coche-sl-renting-leasing-compra' },
       ],
       askTitle: 'No hi és la teva pregunta?',
-      askDesc: 'Escriu-nos i et responem en menys de 24 hores laborables. A més, l’afegim aquí perquè serveixi a més gent.',
+      askDesc: 'Escriu-nos i et responem en menys de 24 hores. A més, l’afegim aquí perquè serveixi a més gent.',
       askSubjectPrefix: 'Nova FAQ',
       articleNudgeTitle: 'Tens dubtes sobre això?',
       articleNudgeDesc: 'Explica\'ns el teu cas, sense compromís.',
@@ -1251,7 +1251,7 @@ export const ui = {
     },
 
     footer: {
-      tagline: 'Gestoria i assessoria online des de Barcelona, per a autònoms i pimes de tot Espanya.',
+      tagline: 'Gestoria i assessoria online des de Barcelona, per a autònoms i pimes.',
       navTitle: 'Navegació',
       contactTitle: 'Contacte',
       contactCall: 'Reserva una trucada',
@@ -1562,7 +1562,7 @@ export const ui = {
       trigger: 'Contact us',
       emailLabel: 'Email us at:',
       email: 'contacto@asesoriamadal.es',
-      guarantee: 'We’ll reply in under 24 working hours',
+      guarantee: 'We’ll reply in under 24 hours',
       orLabel: "Or if you'd rather:",
       callLabel: 'Book a call',
       closing: 'Pick whatever works best for you, email or a call: you get the same personal attention either way.',
@@ -1798,14 +1798,14 @@ export const ui = {
       title: 'Talk to us before deciding anything',
       ctaCall: 'Book a 20-minute call',
       ctaMail: 'Email us',
-      fine: 'No commitment · We reply in under 24 working hours',
+      fine: 'No commitment · We reply in under 24 hours',
     },
 
     trustBanner: {
       items: [
         'Public pricing, no fine print',
         'We explain your taxes, not just file them',
-        'We reply in under 24 working hours',
+        'We reply in under 24 hours',
         'First 20-minute call, no commitment',
       ],
     },
@@ -1886,7 +1886,7 @@ export const ui = {
         { q: 'How is a company car that’s also used for personal purposes taxed?', a: 'The personal-use portion is charged as a benefit in kind on the user’s payroll: 20% per year of the acquisition cost if the company owns the car, or of the new vehicle’s market value if it’s on rental or lease, with a reduction of up to 30% for energy-efficient vehicles. Handled properly, it’s still a deductible expense for the company; undeclared personal use is not.', related: 'coche-sl-renting-leasing-compra' },
       ],
       askTitle: 'Don’t see your question?',
-      askDesc: 'Email us and we’ll reply in under 24 working hours. We’ll also add it here so it helps other people too.',
+      askDesc: 'Email us and we’ll reply in under 24 hours. We’ll also add it here so it helps other people too.',
       askSubjectPrefix: 'New FAQ',
       articleNudgeTitle: 'Questions about this?',
       articleNudgeDesc: 'Tell us about your case, no strings attached.',
@@ -2021,7 +2021,7 @@ export const ui = {
     },
 
     footer: {
-      tagline: 'Online accounting and advisory from Barcelona, for freelancers and small businesses across Spain.',
+      tagline: 'Online accounting and advisory from Barcelona, for freelancers and small businesses.',
       navTitle: 'Navigation',
       contactTitle: 'Contact',
       contactCall: 'Book a call',

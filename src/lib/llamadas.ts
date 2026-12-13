@@ -15,17 +15,17 @@ export const CORREO = 'mailto:contacto@asesoriamadal.es';
 // Frases sin la oferta de llamada, para mientras dure la pausa.
 export const PAUSA: Record<Locale, { inicioContacto: string; cambioFinal: string; leadsAside: string }> = {
   es: {
-    inicioContacto: 'Te respondemos en menos de 24 horas laborables.',
+    inicioContacto: 'Te respondemos en menos de 24 horas.',
     cambioFinal: 'Escríbenos y te contamos cómo sería en tu caso.',
     leadsAside: 'También puedes escribirnos:',
   },
   ca: {
-    inicioContacto: 'Et responem en menys de 24 hores laborables.',
+    inicioContacto: 'Et responem en menys de 24 hores.',
     cambioFinal: 'Escriu-nos i t’expliquem com seria en el teu cas.',
     leadsAside: 'També ens pots escriure:',
   },
   en: {
-    inicioContacto: 'We reply in under 24 working hours.',
+    inicioContacto: 'We reply in under 24 hours.',
     cambioFinal: 'Write to us and we will explain how it would work in your case.',
     leadsAside: 'You can also email us:',
   },
