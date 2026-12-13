@@ -3,7 +3,7 @@ import { LLAMADAS_ACTIVAS, LLAMADA, PAUSA } from '../../lib/llamadas';
 // Portada (rediseño B1, 2026-11-13). Orden: cabecera oscura con titular, botones y precios de
 // entrada → logos de confianza → servicios → cambio de gestoría → cómo empezamos →
 // precios detallados → preguntas frecuentes → formulario de contacto.
-// Textos nuevos en src/i18n/inicio.ts; precios, pasos y comparativa siguen en ui.ts.
+// Textos nuevos en src/i18n/inicio.ts; precios y pasos siguen en ui.ts.
 import { useTranslations, localizedPath } from '../../i18n/utils';
 import type { Locale } from '../../i18n/ui';
 import { INICIO } from '../../i18n/inicio';
@@ -80,6 +80,17 @@ const vozLd = {
   </section>
 
   <EntidadesBanner lang={lang} />
+
+  <section class="page inicio-bloque" id="por-que">
+    <p class="inicio-eyebrow">{h.porque.eyebrow}</p>
+    <h2 class="inicio-h2">{h.porque.title}</h2>
+    <p class="inicio-porque-sub">{h.porque.sub}</p>
+    <ol class="inicio-porque">
+      {h.porque.items.map((p, i) => (
+        <li><span class="inicio-porque-num">{String(i + 1).padStart(2, "0")}</span><h3>{p.title}</h3><p>{p.desc}</p></li>
+      ))}
+    </ol>
+  </section>
 
   <section class="page inicio-bloque">
     <p class="inicio-eyebrow">{h.servicios.eyebrow}</p>
@@ -290,6 +301,14 @@ const vozLd = {
   .inicio-sub { color: var(--ink-soft); margin-top: 0.8rem; max-width: 46rem; }
   .inicio-enlace { display: inline-block; margin-top: 1.2rem; color: var(--accent); font-weight: 600; text-decoration: none; }
 
+  .inicio-porque-sub { max-width: 46rem; margin-top: 0.9rem; color: var(--ink-soft); line-height: 1.6; font-size: 1.05rem; }
+  .inicio-porque { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 2.2rem; }
+  .inicio-porque li { background: var(--paper-raised); border-radius: var(--radius); padding: 1.6rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .inicio-porque li:first-child { background: var(--accent); color: var(--accent-ink); }
+  .inicio-porque li:first-child h3, .inicio-porque li:first-child p, .inicio-porque li:first-child .inicio-porque-num { color: inherit; }
+  .inicio-porque-num { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em; color: var(--accent); }
+  .inicio-porque h3 { font-size: 1.15rem; color: var(--accent-strong); }
+  .inicio-porque p { color: var(--ink-soft); line-height: 1.55; }
   .inicio-servicios { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 2.2rem; }
   .inicio-servicio { background: var(--paper-raised); border-radius: var(--radius); padding: 1.6rem; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 0.6rem; transition: background-color 0.15s ease; }
   .inicio-servicio:hover { background: var(--paper-strong); }

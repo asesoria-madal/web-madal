@@ -33,7 +33,7 @@ export const ui = {
       alta: { title: 'Alta de autónomo', desc: 'Te damos de alta en Hacienda y el RETA. Incluido en tu cuota de autónomo.' },
       sl: { title: 'Constituir una SL', desc: 'Tu SL en menos de una semana, por 175 € + IVA más notaría y Registro. Solicitud del nombre incluida.' },
       gestoria: { title: 'Gestoría mensual', desc: 'Gestoría + acompañamiento: contabilidad, impuestos y trato cercano todo el año.' },
-      dashboard: { title: 'Tus números y previsión', desc: 'Tu negocio siempre a la vista, información a medida y, muy pronto, lo que pagarás en tus próximos impuestos.' },
+      dashboard: { title: 'Tus números y previsión', desc: 'Tu negocio siempre a la vista, información a medida y lo que pagarás en tus próximos impuestos.' },
       estudio: { title: '¿Autónomo o SL?', desc: 'Un estudio que te dice, con cifras, qué estructura te sale más a cuenta.' },
       futuro: { title: 'Próximamente', desc: 'Los próximos servicios que vamos a ofrecer.' },
     },
@@ -50,23 +50,6 @@ export const ui = {
       priceClaim: 'Precios sin IVA. Incluye todas tus consultas y dudas, sin sorpresas ni letra pequeña.',
       ctaCall: 'Reserva una llamada',
       trust: 'Toda España, excepto Canarias, Navarra y País Vasco (tienen regímenes fiscales propios).',
-    },
-
-    diferencia: {
-      eyebrow: 'La diferencia',
-      title: 'Una gestoría que solo presenta impuestos, y otra que te ayuda a crecer',
-      sub: 'Una gestoría cualquiera se limita a presentar tus modelos a tiempo. Nosotros te los presentamos, te los explicamos, y te ayudamos a que tu negocio crezca.',
-      colTraditional: 'Gestoría tradicional',
-      colOnline: 'Gestoría online al uso',
-      colMadal: 'Asesoría Madal',
-      rows: [
-        { trad: 'Poca digitalización', online: '100% digital', madal: 'Todo digital, con trato cercano' },
-        { trad: 'Solo presenta tus impuestos', online: 'Presenta tus impuestos', madal: 'Presentamos tus impuestos y te explicamos qué dicen los números' },
-        { trad: 'Solo se comunica cuando llamas tú', online: 'Solo automatizaciones, sin trato directo con personas', madal: 'Comunicación activa y continuada: somos tu referente fiscal' },
-        { trad: 'Precio elevado', online: '100% digital, 0% personalizado', madal: 'Te enviamos tu balance y PyG explicados cada trimestre' },
-        { trad: '', online: '', madal: 'Tus números siempre a mano, información a medida y previsión fiscal, para que decidas mejor' },
-        { trad: '', online: '', madal: 'Queremos crecer con tu empresa: si a ti te va bien, a nosotros también' },
-      ],
     },
 
     proceso: {
@@ -804,7 +787,7 @@ export const ui = {
       alta: { title: 'Alta d’autònom', desc: 'Et donem d’alta a Hisenda i al RETA. Inclòs a la teva quota d’autònom.' },
       sl: { title: 'Constituir una SL', desc: 'La teva SL en menys d’una setmana, per 175 € + IVA més notaria i Registre. Sol·licitud del nom inclosa.' },
       gestoria: { title: 'Gestoria mensual', desc: 'Gestoria + acompanyament: comptabilitat, impostos i tracte proper tot l’any.' },
-      dashboard: { title: 'Els teus números i previsió', desc: 'El teu negoci sempre a la vista, informació a mida i, molt aviat, el que pagaràs en els teus propers impostos.' },
+      dashboard: { title: 'Els teus números i previsió', desc: 'El teu negoci sempre a la vista, informació a mida i el que pagaràs en els teus propers impostos.' },
       estudio: { title: 'Autònom o SL?', desc: 'Un estudi que et diu, amb xifres, quina estructura et surt més a compte.' },
       futuro: { title: 'Pròximament', desc: 'Els propers serveis que oferirem.' },
     },
@@ -821,23 +804,6 @@ export const ui = {
       priceClaim: 'Preus sense IVA. Inclou totes les teves consultes i dubtes, sense sorpreses ni lletra petita.',
       ctaCall: 'Reserva una trucada',
       trust: 'A tot Espanya, excepte Canàries, Navarra i el País Basc (tenen règims fiscals propis).',
-    },
-
-    diferencia: {
-      eyebrow: 'La diferència',
-      title: 'Una gestoria que només presenta impostos, i una altra que t’ajuda a créixer',
-      sub: 'Una gestoria qualsevol es limita a presentar els teus models a temps. Nosaltres te’ls presentem, te’ls expliquem, i t’ajudem a fer créixer el teu negoci.',
-      colTraditional: 'Gestoria tradicional',
-      colOnline: 'Gestoria online habitual',
-      colMadal: 'Asesoría Madal',
-      rows: [
-        { trad: 'Poca digitalització', online: '100% digital', madal: 'Tot digital, amb tracte proper' },
-        { trad: 'Només presenta els teus impostos', online: 'Presenta els teus impostos', madal: 'Presentem els teus impostos i t’expliquem què diuen els números' },
-        { trad: 'Només es comunica quan truques tu', online: 'Només automatitzacions, sense tracte directe amb persones', madal: 'Comunicació activa i continuada: som el teu referent fiscal' },
-        { trad: 'Preu elevat', online: '100% digital, 0% personalitzat', madal: 'T’enviem el teu balanç i compte de resultats explicats cada trimestre' },
-        { trad: '', online: '', madal: 'Els teus números sempre a mà, informació a mida i previsió fiscal, perquè decideixis millor' },
-        { trad: '', online: '', madal: 'Volem créixer amb la teva empresa: si a tu et va bé, a nosaltres també' },
-      ],
     },
 
     proceso: {
@@ -1572,7 +1538,7 @@ export const ui = {
       alta: { title: 'Freelancer registration', desc: 'We register you with the Tax Agency and Social Security (RETA). Included in your freelancer fee.' },
       sl: { title: 'Set up an SL', desc: 'Your SL in under a week, for €175 + VAT plus notary and Registry fees. Company name application included.' },
       gestoria: { title: 'Monthly accounting', desc: 'Accounting + ongoing support: bookkeeping, taxes and a close relationship all year round.' },
-      dashboard: { title: 'Your numbers and forecast', desc: 'Your business always in view, tailored information and, very soon, what you will pay in your upcoming taxes.' },
+      dashboard: { title: 'Your numbers and forecast', desc: 'Your business always in view, tailored information and what you will pay in your upcoming taxes.' },
       estudio: { title: 'Freelancer or company?', desc: 'A study that tells you, with figures, which structure works out cheaper for you.' },
       futuro: { title: 'Coming soon', desc: 'The next services we’ll be offering.' },
     },
@@ -1589,23 +1555,6 @@ export const ui = {
       priceClaim: 'Prices exclude VAT. Includes every question and call you need, no surprises, no fine print.',
       ctaCall: 'Book a call',
       trust: 'All of Spain, except the Canary Islands, Navarre, and the Basque Country (they have their own regional tax systems).',
-    },
-
-    diferencia: {
-      eyebrow: 'The difference',
-      title: 'One firm just files your taxes. The other helps you grow.',
-      sub: 'A typical accounting firm just files your tax forms on time. We file them, explain them, and help your business grow.',
-      colTraditional: 'Traditional accounting firm',
-      colOnline: 'Typical online accounting firm',
-      colMadal: 'Asesoría Madal',
-      rows: [
-        { trad: 'Little digitalization', online: '100% digital', madal: 'Fully digital, with a personal touch' },
-        { trad: 'Just files your taxes', online: 'Files your taxes', madal: 'Files your taxes and explains what the numbers mean' },
-        { trad: 'Only talks to you when you call', online: 'Automated messages only, no direct contact with a person', madal: 'Active, ongoing communication: we’re your go-to for tax questions' },
-        { trad: 'High fees', online: '100% digital, 0% personalized', madal: 'We send you your balance sheet and P&L, explained, every quarter' },
-        { trad: '', online: '', madal: 'Your numbers always at hand, tailored information and tax forecasts, to help you decide' },
-        { trad: '', online: '', madal: 'We want to grow with your business: if you do well, so do we' },
-      ],
     },
 
     proceso: {
