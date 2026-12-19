@@ -556,7 +556,7 @@ export const ui = {
       // Inicio del área de clientes (Edurne, 2026-12-19): qué se puede hacer y un acceso directo a cada apartado.
       menu: { abrir: 'Abrir el menú', cerrar: 'Cerrar el menú' },
       portada: {
-        title: 'Qué puedes hacer en tu área',
+        title: 'Qué puedes hacer aquí',
         intro: 'Esto es todo lo que tienes en tu área de clientes. Pulsa en un apartado para ir directamente.',
         ir: 'Ir',
         items: {
@@ -1356,7 +1356,7 @@ export const ui = {
       },
       menu: { abrir: 'Obrir el menú', cerrar: 'Tancar el menú' },
       portada: {
-        title: 'Què pots fer a la teva àrea',
+        title: 'Què pots fer aquí',
         intro: 'Això és tot el que tens a la teva àrea de clients. Prem un apartat per anar-hi directament.',
         ir: 'Anar-hi',
         items: {

@@ -1510,6 +1510,13 @@ body.portal-app .portal-box { margin-top: 0; }
 .app-menu-btn span { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--accent); }
 .app-menu-btn:hover, .app-menu-btn:focus-visible { border-color: var(--accent); }
 .app-rail-lang { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin: 0; }
+.app-rail-iconos { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+.app-rail-icono { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--paper); color: var(--accent); cursor: pointer; text-decoration: none; }
+.app-rail-icono:hover, .app-rail-icono:focus-visible { border-color: var(--accent); background: var(--accent-tint); }
+.app-rail-icono[hidden] { display: none; }
+.app-rail-whatsapp { color: #1fa855; }
+.app-rail-salir { margin-top: auto; color: var(--ink-soft); }
 .app-menu-fondo { position: fixed; inset: 0; background: rgba(14, 59, 55, 0.35); z-index: 40; }
 .app-menu-fondo[hidden] { display: none; }
 .app-sidebar-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -1519,7 +1526,11 @@ body.portal-app .portal-box { margin-top: 0; }
 @media (max-width: 760px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .app-rail { position: sticky; top: 0; height: auto; flex-direction: row; justify-content: space-between; padding: 0.6rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
-  .app-rail-lang { flex-direction: row; gap: 0.8rem; }
+  .app-rail-lang { flex-direction: row; gap: 0.8rem; margin-left: auto; }
+  .app-rail { gap: 0.8rem; }
+  .app-rail-iconos { flex-direction: row; border-top: none; padding-top: 0; border-left: 1px solid var(--line); padding-left: 0.8rem; gap: 0.5rem; }
+  .app-rail-icono { width: 36px; height: 36px; }
+  .app-rail-salir { margin-top: 0; }
   .app-shell > .app-main { grid-column: 1; }
 }
 
@@ -1595,6 +1606,11 @@ body.portal-app .portal-box { margin-top: 0; }
 /* Todos los apartados del área de clientes usan el ancho completo (Edurne, 2026-11-21). */
 @media (max-width: 760px) { .app-main { padding: 1.8rem 1.4rem 3rem; } }
 .app-panel h2 { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 1.2rem; }
+/* Espaciado de los apartados (Edurne, 2026-12-19): título pegado a su entradilla y aire entre la entradilla y el contenido. */
+.app-panel h2:has(+ p) { margin-bottom: 0.5rem; }
+.app-panel h2 + p { margin-bottom: 1.5rem; }
+.app-panel h2 + p:has(+ p:not([class])) { margin-bottom: 0.6rem; }
+.app-panel h2 + p + p:not([class]) { margin-bottom: 1.5rem; }
 
 .calendario-fiscal-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .calendario-fiscal-item { display: flex; gap: 0.8rem; align-items: baseline; font-size: 0.85rem; }
