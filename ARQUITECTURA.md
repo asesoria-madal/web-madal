@@ -161,6 +161,11 @@ Avisos del recuadro de arriba del área de clientes. `cliente_id` NULL = general
 - Una fila por cliente, modelo y periodo (`periodo` como en la hoja: `1T 2026`, `Anual 2025`…), con `estado`, `resultado`, `forma_pago`, `importe` (y `importe_texto`), `presentado_el`, `justificante_drive_id` y la `hoja` de origen.
 - Es una copia de las hojas de campaña de "Impuestos trimestrales" (carpeta Impuestos de Drive, pestaña Seguimiento) que mantiene n8n (`Modelos del portal`, cada hora de 7:15 a 21:15). Las hojas mandan. El cliente lee las suyas y los admins todas (RLS de solo lectura). La lee la subpestaña "Modelos presentados" del portal; el justificante lo entrega n8n (`Justificante del portal`, `GET /webhook/justificante-portal?id=…` con la sesión).
 
+### `ayudas_portal` (2026-12-19)
+
+- Una fila por ayuda (`num_bdns`, el número de la BDNS): `titulo` (oficial, en castellano), `organismo`, `plazo`, `fecha_fin`, `descripcion_es|ca|en`, `ficha_url`, `bases_url`, `orden`, `actualizado_at`. Préstamos, avales y ayudas generales (ICO, CERSA…) que valen para casi cualquier autónomo o pyme; no es información de ningún cliente.
+- La escribe n8n (`Ayudas para clientes`, jueves 22:00, con la service role): sustituye todas las filas por las que Gemini pone en «Financiación para cualquier cliente». Si esa semana no devuelve ninguna, se quedan las anteriores. Cualquier usuario con sesión puede leerla (RLS de solo lectura). La lee el apartado «Ayudas y financiación» del portal, que quita las que tienen `fecha_fin` pasada.
+
 ### `prevision_fiscal` (2026-11-20)
 
 - Una fila por cliente, año y trimestre (clave primaria compuesta). `modelos` (jsonb): `[{ modelo, importe, resultado: pagar|compensar|devolver|cero, detalle }]`; `resumen` (jsonb: facturas, última fecha, incompleto); `error`; `calculado_at`, `intentado_at`.

@@ -1959,3 +1959,28 @@ alter table facturas_subidas add column if not exists actividad integer;
 -- (/portal/equipo → Documentos: cliente, año y tipo). Null = lo de siempre (el año sale de fecha_subida). Lo usan el panel
 -- (año del documento) y n8n «Descarga de facturas» (carpeta 1-contabilidad/<año> de Drive: un año anterior va a su 4T).
 alter table facturas_subidas add column if not exists ejercicio integer;
+
+-- 2026-12-19 (Edurne, EJECUTADO el 19-12-2026): «Ayudas y financiación» del área de clientes. Préstamos, avales y ayudas
+-- generales que valen para casi cualquier autónomo o pyme (ICO, CERSA…). Las elige cada jueves n8n «Ayudas para clientes»
+-- (Gemini, el apartado «Financiación para cualquier cliente» del correo interno) y las sustituye todas de una vez.
+-- No es información de ningún cliente: la ven todos los usuarios con sesión. Descripción en los tres idiomas del portal;
+-- el título es el oficial de la BDNS (solo en castellano).
+create table if not exists ayudas_portal (
+  num_bdns text primary key,
+  titulo text not null,
+  organismo text,
+  plazo text,
+  fecha_fin date,
+  descripcion_es text,
+  descripcion_ca text,
+  descripcion_en text,
+  ficha_url text,
+  bases_url text,
+  orden integer not null default 0,
+  actualizado_at timestamptz not null default now()
+);
+alter table ayudas_portal enable row level security;
+grant all on ayudas_portal to service_role;
+grant select on ayudas_portal to authenticated;
+drop policy if exists "usuarios con sesión ven las ayudas" on ayudas_portal;
+create policy "usuarios con sesión ven las ayudas" on ayudas_portal for select to authenticated using (true);

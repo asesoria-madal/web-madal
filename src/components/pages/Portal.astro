@@ -36,6 +36,13 @@ const EMAIL = CONTACT_EMAIL;
 // (los oculta el script, ver SOLO_SL).
 const CARPETAS_CONTABILIDAD = ['emitidas', 'recibidas', 'simplificadas', 'tickets', 'banco', 'tarjeta'] as const;
 const CARPETAS_DOCUMENTACION = ['escrituras', 'contratos', 'prestamos', 'seguros', 'vehiculos', 'subvenciones', 'notificaciones', 'certificados', 'laboral', 'otros'] as const;
+// Inicio (Edurne, 2026-12-19): una tarjeta por apartado con su acceso directo. El script oculta la tarjeta de un apartado
+// cuya pestaña esté oculta (Programa de facturación sin activar, por ejemplo).
+const PORTADA = [
+  { panel: 'resumen', titulo: t.nav.resumen }, { panel: 'prevision', titulo: t.nav.prevision }, { panel: 'informes', titulo: t.nav.informes },
+  { panel: 'facturas', titulo: t.nav.facturasPag }, { panel: 'documentos', titulo: t.nav.documentos }, { panel: 'laboral', titulo: LABORAL[lang].nav },
+  { panel: 'ayudas', titulo: t.nav.ayudas }, { panel: 'documentacion', titulo: t.nav.documentacion }, { panel: 'inicio', titulo: t.nav.inicio },
+] as const;
 const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: t.doc.verArchivos, arrastrar: t.doc.arrastrar, soltar: t.doc.soltar, desde: t.doc.desde, hasta: t.doc.hasta };
 
 ---
@@ -102,7 +109,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <a href="/" class="wordmark">Asesoría<span>Madal</span></a>
           <nav class="app-nav">
             <!-- Resumen (Edurne, 2026-12-13): primera pestaña, incluida para todos los clientes. -->
-            <button type="button" class="app-nav-link active" data-panel="resumen">{t.nav.resumen}</button>
+            <!-- Inicio (Edurne, 2026-12-19): lo primero que se ve al entrar, con un acceso directo a cada apartado. -->
+            <button type="button" class="app-nav-link active" data-panel="portada">{t.nav.portada}</button>
+            <button type="button" class="app-nav-link" data-panel="resumen">{t.nav.resumen}</button>
             <button type="button" class="app-nav-link" data-panel="prevision">{t.nav.prevision}</button>
             <button type="button" class="app-nav-link" data-panel="informes">{t.nav.informes}</button>
             <!-- Edurne, 2026-12-04: «Facturas» junta la subida de facturas, tickets y extractos con la lista de lo subido
@@ -110,6 +119,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             <button type="button" class="app-nav-link" data-panel="facturas">{t.nav.facturasPag}</button>
             <button type="button" class="app-nav-link" data-panel="documentos">{t.nav.documentos}</button>
             <button type="button" class="app-nav-link" data-panel="laboral">{LABORAL[lang].nav}</button>
+            <button type="button" class="app-nav-link" data-panel="ayudas">{t.nav.ayudas}</button>
             <button type="button" class="app-nav-link" data-panel="documentacion">{t.nav.documentacion}</button>
             <button type="button" class="app-nav-link" data-panel="inicio" hidden>{t.nav.inicio}</button>
           </nav>
@@ -245,7 +255,21 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
           <!-- Resumen (2026-12-13): cifras del periodo frente al mismo periodo del año anterior e indicadores con semáforo.
                Lo calcula n8n ("Informes del portal", informe=resumen; workflows/resumen-cliente-calculo.js) al abrirlo. -->
-          <section class="app-panel app-panel-ancho" data-panel="resumen">
+          <section class="app-panel app-panel-ancho" data-panel="portada">
+            <h2>{t.portada.title}</h2>
+            <p>{t.portada.intro}</p>
+            <div class="portada-grid">
+              {PORTADA.map((p) => (
+                <button type="button" class="portada-card" data-ir={p.panel}>
+                  <span class="portada-card-titulo">{p.titulo}</span>
+                  <span class="portada-card-desc" data-sl={t.portada.items[p.panel]} data-autonomo={p.panel === 'informes' ? t.portada.items.informesAutonomo : undefined}>{t.portada.items[p.panel]}</span>
+                  <span class="portada-card-ir" aria-hidden="true">{t.portada.ir} →</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section class="app-panel app-panel-ancho" data-panel="resumen" hidden>
             <h2>{t.resumen.title}</h2>
             <p>{t.resumen.intro}</p>
             <p>{t.resumen.util}</p>
@@ -267,7 +291,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <!-- Informes (2026-11-21): los calcula n8n ("Informes del portal") con los datos de Cegid al pedirlos. -->
           <section class="app-panel app-panel-ancho" data-panel="informes" hidden>
             <h2>{t.informes.title}</h2>
-            <p>{t.informes.intro}</p>
+            <p id="inf-intro" data-sl={t.informes.introSl} data-autonomo={t.informes.introAutonomo}>{t.informes.intro}</p>
+            <!-- Banco (Edurne, 2026-12-19): solo sociedades, si el último movimiento de banco contabilizado tiene más de 2 meses. -->
+            <p id="inf-banco" class="pf-aviso" hidden><span id="inf-banco-txt"></span> <button type="button" id="inf-banco-ir" class="portal-link-btn">{t.informes.bancoBoton}</button></p>
             <p id="inf-sin-conta" class="pf-estado" hidden>{t.informes.sinConta}</p>
             <form id="inf-form" class="inf-form">
               <label>{t.informes.informe}<select id="inf-tipo"></select></label>
@@ -403,6 +429,15 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <!-- Laboral (2026-11-21): incidencias mensuales por plantilla Excel, altas y bajas. Lógica en scripts/portalLaboral.ts. -->
           <section class="app-panel" data-panel="laboral" hidden>
             <PortalLaboral lang={lang} />
+          </section>
+
+          <!-- Ayudas y financiación (2026-12-19): las generales que elige cada jueves n8n «Ayudas para clientes» (tabla ayudas_portal). -->
+          <section class="app-panel" data-panel="ayudas" hidden>
+            <h2>{t.ayudas.title}</h2>
+            <p>{t.ayudas.intro}</p>
+            <p id="ay-estado" class="portal-msg">{t.ayudas.cargando}</p>
+            <ul id="ay-lista" class="ayudas-lista"></ul>
+            <p class="ayudas-nota">{t.ayudas.nota}</p>
           </section>
 
           <!-- Documentos de Asesoría Madal: guía, presentación, apoderamiento y RGPD. Separados
@@ -780,6 +815,15 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       panels.forEach((p) => { p.hidden = p.dataset.panel !== target; });
     });
   });
+
+  // Inicio: cada tarjeta pulsa su pestaña, y se oculta si la pestaña está oculta (se vigila el atributo hidden).
+  const portadaCards = Array.from(document.querySelectorAll<HTMLButtonElement>('.portada-card[data-ir]'));
+  const navDe = (panel: string | undefined) => navLinks.find((l) => l.dataset.panel === panel);
+  function syncPortada() { portadaCards.forEach((c) => { const n = navDe(c.dataset.ir); c.hidden = !n || n.hidden; }); }
+  portadaCards.forEach((c) => c.addEventListener('click', () => { navDe(c.dataset.ir)?.click(); window.scrollTo({ top: 0 }); }));
+  const vigilaNav = new MutationObserver(syncPortada);
+  navLinks.forEach((l) => vigilaNav.observe(l, { attributes: true, attributeFilter: ['hidden'] }));
+  syncPortada();
 
   // El email está siempre disponible; el WhatsApp solo si `clientes.contacto_whatsapp`
   // lo marca (no todos los planes lo incluyen - ver nota en schema.sql).
@@ -1296,6 +1340,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       void renderModelosPresentados(cliente.id);
       prepararInformes(cliente.tipo_persona ?? null);
       void renderResumen(cliente.id);
+      void renderAyudas();
       renderDudaRapida(Boolean(cliente.contacto_whatsapp), cliente.nombre ?? '', String(cliente.id));
       void renderAvisos(supabase!, { id: String(cliente.id), tipo_persona: cliente.tipo_persona ?? null, inicio: [cliente.created_at, cliente.fecha_alta_actividad].map((f) => (f ? String(f).slice(0, 10) : '')).sort().pop() || '' }, LOCALE.slice(0, 2) as 'es' | 'ca' | 'en');
       mostrarCegid(Boolean(cliente.facturacion_cegid));
@@ -1337,7 +1382,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       const frame = document.getElementById('cegid-frame') as HTMLIFrameElement | null;
       if (nav) nav.hidden = !activo;
       if (activo && frame && !frame.src) frame.src = frame.dataset.src || '';
-      if (!activo && nav && nav.classList.contains('active')) navLinks.find((l) => l.dataset.panel === 'resumen')?.click();
+      if (!activo && nav && nav.classList.contains('active')) navLinks.find((l) => l.dataset.panel === 'portada')?.click();
     }
 
     // --- Previsión fiscal (2026-11-20) ---
@@ -1487,6 +1532,44 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       }
     }
 
+    // --- Ayudas y financiación (2026-12-19) ---
+    // Lee ayudas_portal (la rellena n8n «Ayudas para clientes» cada jueves; RLS: cualquier usuario con sesión) y quita las
+    // que ya han cerrado. El título es el oficial de la BDNS (solo en castellano); la descripción va en el idioma de la página.
+    let ayudasCargadas = false;
+    async function renderAyudas() {
+      if (ayudasCargadas) return;
+      const A = I18N.ayudas;
+      const estado = document.getElementById('ay-estado') as HTMLElement;
+      const lista = document.getElementById('ay-lista') as HTMLUListElement;
+      const { data, error } = await supabase!.from('ayudas_portal').select('*').order('orden');
+      if (error) { console.error('ayudas_portal select error:', error); estado.textContent = A.error; estado.hidden = false; return; }
+      ayudasCargadas = true;
+      const hoy = new Date().toISOString().slice(0, 10);
+      const abiertas = (data ?? []).filter((a: { fecha_fin: string | null }) => !a.fecha_fin || a.fecha_fin >= hoy);
+      lista.innerHTML = '';
+      estado.hidden = abiertas.length > 0;
+      estado.textContent = abiertas.length ? '' : A.vacio;
+      const idioma = LOCALE.slice(0, 2);
+      const enlace = (href: string, texto: string) => { const a = document.createElement('a'); a.href = href; a.textContent = texto; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+      for (const a of abiertas) {
+        const li = document.createElement('li'); li.className = 'ayudas-item';
+        const h = document.createElement('h3'); h.textContent = a.titulo; li.appendChild(h);
+        const meta = document.createElement('p'); meta.className = 'ayudas-meta';
+        const fin = a.fecha_fin ? String(a.fecha_fin).split('-').reverse().join('-') : '';
+        meta.textContent = [a.organismo, fin ? tpl(A.plazo, { fecha: fin }) : a.plazo].filter(Boolean).join(' · ');
+        li.appendChild(meta);
+        const d = document.createElement('p'); d.textContent = a['descripcion_' + idioma] || a.descripcion_es || ''; li.appendChild(d);
+        const acc = document.createElement('p'); acc.className = 'ayudas-enlaces';
+        if (a.ficha_url) acc.appendChild(enlace(a.ficha_url, A.ficha));
+        if (a.bases_url) acc.appendChild(enlace(a.bases_url, A.bases));
+        const preg = document.createElement('a'); preg.textContent = A.consultar;
+        preg.href = `mailto:${dudaRapidaEmailEl.dataset.email}?subject=${encodeURIComponent(tpl(A.asunto, { titulo: a.titulo }))}`;
+        acc.appendChild(preg);
+        li.appendChild(acc);
+        lista.appendChild(li);
+      }
+    }
+
     // --- Resumen (2026-12-13) ---
     // Pide a "Informes del portal" el informe «resumen» del año (1 de enero a hoy) o del trimestre en curso, en el idioma de
     // la página. La respuesta: { cifras: { ventas, gastos, resultado, ant }, indicadores: [{ id, titulo, valor, estado, frase }], notas }.
@@ -1556,6 +1639,11 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     function prepararInformes(tipo: string | null) {
       const I = I18N.informes;
       infTipoPersona = tipo;
+      // Entradilla y tarjeta del Inicio según el tipo: los autónomos solo tienen pérdidas y ganancias y libros de facturas.
+      const intro = document.getElementById('inf-intro') as HTMLElement;
+      intro.textContent = (tipo === 'autonomo' ? intro.dataset.autonomo : tipo === 'sl' ? intro.dataset.sl : '') || intro.textContent;
+      document.querySelectorAll<HTMLElement>('.portada-card-desc[data-autonomo]').forEach((d) => { d.textContent = (tipo === 'autonomo' ? d.dataset.autonomo : d.dataset.sl) || d.textContent; });
+      void comprobarBanco(tipo);
       const sel = document.getElementById('inf-tipo') as HTMLSelectElement;
       const lista = tipo === 'sl' ? ['pyg', 'balance', 'sumas', 'mayor', 'diario', 'emitidas', 'recibidas'] : ['pyg', 'emitidas', 'recibidas'];
       sel.innerHTML = lista.map((k) => `<option value="${k}">${I.opciones[k]}</option>`).join('');
@@ -1567,6 +1655,27 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       (document.getElementById('inf-estado') as HTMLElement).textContent = '';
       ajustarFormInformes();
     }
+    // Banco (2026-12-19): "Informes del portal" con informe=banco devuelve la fecha del último apunte en una 572 (solo SL).
+    // Si tiene más de 2 meses, se pide al cliente que mande los extractos que falten. Sin banco contabilizado, no se avisa.
+    async function comprobarBanco(tipo: string | null) {
+      const caja = document.getElementById('inf-banco') as HTMLElement;
+      caja.hidden = true;
+      const id = currentClienteId;
+      if (tipo !== 'sl' || !id) return;
+      try {
+        const { data: { session } } = await supabase!.auth.getSession();
+        if (!session) return;
+        const r = await fetch(INFORMES_URL + '?' + new URLSearchParams({ informe: 'banco', cliente: id }).toString(), { headers: { Authorization: `Bearer ${session.access_token}` } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || id !== currentClienteId || !j.banco) return;
+        const limite = new Date(); limite.setMonth(limite.getMonth() - 2);
+        if (new Date(j.banco + 'T12:00:00') >= limite) return;
+        (document.getElementById('inf-banco-txt') as HTMLElement).textContent = tpl(I18N.informes.bancoAviso, { fecha: String(j.banco).split('-').reverse().join('-') });
+        caja.hidden = false;
+      } catch { /* sin aviso */ }
+    }
+    (document.getElementById('inf-banco-ir') as HTMLButtonElement).addEventListener('click', () => { navLinks.find((l) => l.dataset.panel === 'facturas')?.click(); window.scrollTo({ top: 0 }); });
+
     function ajustarFormInformes() {
       const v = (document.getElementById('inf-tipo') as HTMLSelectElement).value;
       (document.getElementById('inf-l-desde') as HTMLElement).hidden = v === 'balance';

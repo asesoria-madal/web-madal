@@ -2170,3 +2170,21 @@ a.hr-eyebrow:hover { background: rgba(166, 227, 216, 0.28); }
 .fa-actividad p { margin: 0 0 0.6rem; }
 .fa-actividad label { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-weight: 600; }
 .fa-actividad select { max-width: 100%; }
+
+/* Inicio del área de clientes (2026-12-19): una tarjeta por apartado con su acceso directo. */
+.portada-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.portada-card { display: flex; flex-direction: column; gap: 0.5rem; text-align: left; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.portada-card:hover, .portada-card:focus-visible { border-color: var(--accent); background: var(--accent-tint); }
+.portada-card[hidden] { display: none; }
+.portada-card-titulo { font-family: var(--font-display); font-size: 1.1rem; color: var(--accent-strong); }
+.portada-card-desc { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.45; flex: 1; }
+.portada-card-ir { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+
+/* Ayudas y financiación (2026-12-19). */
+.ayudas-lista { list-style: none; display: flex; flex-direction: column; gap: 1rem; margin: 1rem 0; padding: 0; }
+.ayudas-item { padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.ayudas-item h3 { font-size: 1rem; margin: 0 0 0.35rem; }
+.ayudas-item p { margin: 0.35rem 0; }
+.ayudas-meta { color: var(--ink-soft); font-size: 0.88rem; }
+.ayudas-enlaces { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.92rem; }
+.ayudas-nota { color: var(--ink-soft); font-size: 0.9rem; }
