@@ -112,18 +112,22 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <button type="button" id="app-menu-btn" class="app-menu-btn" aria-controls="app-sidebar" aria-expanded="false" aria-label={t.menu.abrir} data-abrir={t.menu.abrir} data-cerrar={t.menu.cerrar}>
             <span></span><span></span><span></span>
           </button>
-          <div class="app-lang app-rail-lang" aria-label={t.langLabel}>
-            <a href="/portal" data-astro-reload class={lang === 'es' ? 'active' : ''} hreflang="es">ES</a>
-            <a href="/ca/portal" data-astro-reload class={lang === 'ca' ? 'active' : ''} hreflang="ca">CA</a>
-            <a href="/en/portal" data-astro-reload class={lang === 'en' ? 'active' : ''} hreflang="en">EN</a>
-          </div>
-          <!-- Duda rápida y cerrar sesión siempre a mano (Edurne, 2026-12-19). El correo lleva el asunto con nombre y NIF
-               (lo pone renderDudaRapida); el WhatsApp solo sale a quien lo tiene (clientes.contacto_whatsapp). -->
+          <div class="app-rail-abajo">
+          <!-- Idioma (Edurne, 2026-12-19): se ve solo el actual; al pulsarlo se abre la lista para elegir. -->
+          <details class="app-rail-idioma" id="app-rail-idioma">
+            <summary class="app-rail-icono" title={t.langLabel} aria-label={t.langLabel}>{lang.toUpperCase()}</summary>
+            <div class="app-rail-idioma-lista" aria-label={t.langLabel}>
+              <a href="/portal" data-astro-reload class={lang === 'es' ? 'active' : ''} hreflang="es" lang="es">Español</a>
+              <a href="/ca/portal" data-astro-reload class={lang === 'ca' ? 'active' : ''} hreflang="ca" lang="ca">Català</a>
+              <a href="/en/portal" data-astro-reload class={lang === 'en' ? 'active' : ''} hreflang="en" lang="en">English</a>
+            </div>
+          </details>
           <div class="app-rail-iconos">
             <a id="rail-duda-email" class="app-rail-icono" href={`mailto:${EMAIL}`} title={t.dudaRapida.label + ' ' + t.dudaRapida.email} aria-label={t.dudaRapida.label + ' ' + t.dudaRapida.email}><Fragment set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6.5 12 13l8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'} /></a>
             <a id="rail-duda-whatsapp" class="app-rail-icono app-rail-whatsapp" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" title={t.dudaRapida.whatsapp} aria-label={t.dudaRapida.whatsapp} hidden><Fragment set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.3 0 .5-.2.7l-.4.5c.4.9 1.2 1.7 2.1 2.1l.5-.4c.2-.2.4-.3.7-.2l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-3-.3a8 8 0 0 1-3.4-3.4c-.7-1.4-.6-2.4-.3-3Z" fill="currentColor"/></svg>'} /></a>
           </div>
           <button type="button" id="portal-logout-3" class="app-rail-icono app-rail-salir" title={t.logout} aria-label={t.logout}><Fragment set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'} /></button>
+          </div>
         </div>
         <div class="app-menu-fondo" id="app-menu-fondo" hidden></div>
         <aside class="app-sidebar" id="app-sidebar">
@@ -838,6 +842,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     menuBtn.setAttribute('aria-label', (abierto ? menuBtn.dataset.cerrar : menuBtn.dataset.abrir) || '');
   }
   menuBtn.addEventListener('click', () => menu(!appShell.classList.contains('menu-abierto')));
+  const railIdioma = document.getElementById('app-rail-idioma') as HTMLDetailsElement;
+  document.addEventListener('click', (e) => { if (railIdioma.open && !railIdioma.contains(e.target as Node)) railIdioma.open = false; });
   menuFondo.addEventListener('click', () => menu(false));
   (document.getElementById('app-menu-cerrar') as HTMLButtonElement).addEventListener('click', () => menu(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && appShell.classList.contains('menu-abierto')) { menu(false); menuBtn.focus(); } });
