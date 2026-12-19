@@ -104,9 +104,26 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     </div>
 
     <div id="portal-dash" class="portal-dash" hidden>
-      <div class="app-shell">
-        <aside class="app-sidebar">
-          <a href="/" class="wordmark">Asesoría<span>Madal</span></a>
+      <div class="app-shell" id="app-shell">
+        <!-- Menú plegable (Edurne, 2026-12-19): la barra lateral está escondida al entrar. Siempre se ve esta franja con el
+             botón de tres rayas y el idioma; la barra se abre encima del contenido y se cierra al elegir un apartado,
+             al pulsar fuera o con Esc. -->
+        <div class="app-rail">
+          <button type="button" id="app-menu-btn" class="app-menu-btn" aria-controls="app-sidebar" aria-expanded="false" aria-label={t.menu.abrir} data-abrir={t.menu.abrir} data-cerrar={t.menu.cerrar}>
+            <span></span><span></span><span></span>
+          </button>
+          <div class="app-lang app-rail-lang" aria-label={t.langLabel}>
+            <a href="/portal" data-astro-reload class={lang === 'es' ? 'active' : ''} hreflang="es">ES</a>
+            <a href="/ca/portal" data-astro-reload class={lang === 'ca' ? 'active' : ''} hreflang="ca">CA</a>
+            <a href="/en/portal" data-astro-reload class={lang === 'en' ? 'active' : ''} hreflang="en">EN</a>
+          </div>
+        </div>
+        <div class="app-menu-fondo" id="app-menu-fondo" hidden></div>
+        <aside class="app-sidebar" id="app-sidebar">
+          <div class="app-sidebar-cabecera">
+            <a href="/" class="wordmark">Asesoría<span>Madal</span></a>
+            <button type="button" id="app-menu-cerrar" class="app-menu-cerrar" aria-label={t.menu.cerrar}>×</button>
+          </div>
           <nav class="app-nav">
             <!-- Resumen (Edurne, 2026-12-13): primera pestaña, incluida para todos los clientes. -->
             <!-- Inicio (Edurne, 2026-12-19): lo primero que se ve al entrar, con un acceso directo a cada apartado. -->
@@ -150,11 +167,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               <a id="duda-rapida-email" class="btn btn-primary duda-rapida-escribenos" href={`mailto:${EMAIL}`} data-email={EMAIL} data-asunto={t.dudaRapida.asunto}>{t.dudaRapida.email}</a>
             </div>
             <span class="app-saludo">{t.greeting} <span id="portal-nombre"></span></span>
-            <div class="app-lang" aria-label={t.langLabel}>
-              <a href="/portal" data-astro-reload class={lang === 'es' ? 'active' : ''} hreflang="es">ES</a>
-              <a href="/ca/portal" data-astro-reload class={lang === 'ca' ? 'active' : ''} hreflang="ca">CA</a>
-              <a href="/en/portal" data-astro-reload class={lang === 'en' ? 'active' : ''} hreflang="en">EN</a>
-            </div>
             <button type="button" id="portal-logout-2" class="portal-logout">{t.logout}</button>
           </div>
         </aside>
@@ -808,8 +820,24 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     document.body.classList.toggle('portal-app', el === dashEl);
   }
 
+  // Menú plegable: abrir y cerrar la barra lateral. Escondida al entrar (no se recuerda).
+  const appShell = document.getElementById('app-shell') as HTMLElement;
+  const menuBtn = document.getElementById('app-menu-btn') as HTMLButtonElement;
+  const menuFondo = document.getElementById('app-menu-fondo') as HTMLElement;
+  function menu(abierto: boolean) {
+    appShell.classList.toggle('menu-abierto', abierto);
+    menuFondo.hidden = !abierto;
+    menuBtn.setAttribute('aria-expanded', String(abierto));
+    menuBtn.setAttribute('aria-label', (abierto ? menuBtn.dataset.cerrar : menuBtn.dataset.abrir) || '');
+  }
+  menuBtn.addEventListener('click', () => menu(!appShell.classList.contains('menu-abierto')));
+  menuFondo.addEventListener('click', () => menu(false));
+  (document.getElementById('app-menu-cerrar') as HTMLButtonElement).addEventListener('click', () => menu(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && appShell.classList.contains('menu-abierto')) { menu(false); menuBtn.focus(); } });
+
   navLinks.forEach((link) => {
     link.addEventListener('click', () => {
+      menu(false);
       const target = link.dataset.panel;
       navLinks.forEach((l) => l.classList.toggle('active', l === link));
       panels.forEach((p) => { p.hidden = p.dataset.panel !== target; });

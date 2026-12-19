@@ -554,6 +554,7 @@ export const ui = {
         documentacion: 'Documentos útiles',
       },
       // Inicio del área de clientes (Edurne, 2026-12-19): qué se puede hacer y un acceso directo a cada apartado.
+      menu: { abrir: 'Abrir el menú', cerrar: 'Cerrar el menú' },
       portada: {
         title: 'Qué puedes hacer en tu área',
         intro: 'Esto es todo lo que tienes en tu área de clientes. Pulsa en un apartado para ir directamente.',
@@ -1353,6 +1354,7 @@ export const ui = {
         facturasPag: 'Factures',
         documentacion: 'Documents útils',
       },
+      menu: { abrir: 'Obrir el menú', cerrar: 'Tancar el menú' },
       portada: {
         title: 'Què pots fer a la teva àrea',
         intro: 'Això és tot el que tens a la teva àrea de clients. Prem un apartat per anar-hi directament.',
@@ -2153,6 +2155,7 @@ export const ui = {
         facturasPag: 'Invoices',
         documentacion: 'Useful documents',
       },
+      menu: { abrir: 'Open menu', cerrar: 'Close menu' },
       portada: {
         title: 'What you can do here',
         intro: 'This is everything in your client area. Click a section to go straight to it.',

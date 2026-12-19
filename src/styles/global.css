@@ -1501,8 +1501,27 @@ body.portal-app .portal-page > h1.section-title {
    margen queda como un hueco del color del fondo antes de la barra lateral. */
 body.portal-app .portal-box { margin-top: 0; }
 
-.app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-@media (max-width: 760px) { .app-shell { grid-template-columns: 1fr; align-content: start; } }
+/* Menú plegable (Edurne, 2026-12-19): franja estrecha fija con el botón y el idioma; la barra lateral se abre encima. */
+.app-shell { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: 100vh; }
+.app-rail { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding: 1.2rem 0;
+  background: var(--paper-raised); border-right: 1px solid var(--line); z-index: 30; }
+.app-menu-btn { width: 42px; height: 42px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; }
+.app-menu-btn span { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--accent); }
+.app-menu-btn:hover, .app-menu-btn:focus-visible { border-color: var(--accent); }
+.app-rail-lang { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin: 0; }
+.app-menu-fondo { position: fixed; inset: 0; background: rgba(14, 59, 55, 0.35); z-index: 40; }
+.app-menu-fondo[hidden] { display: none; }
+.app-sidebar-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.app-menu-cerrar { width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-soft); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.app-menu-cerrar:hover { background: var(--paper-strong); color: var(--ink); }
+.app-shell > .app-main { grid-column: 2; }
+@media (max-width: 760px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .app-rail { position: sticky; top: 0; height: auto; flex-direction: row; justify-content: space-between; padding: 0.6rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .app-rail-lang { flex-direction: row; gap: 0.8rem; }
+  .app-shell > .app-main { grid-column: 1; }
+}
 
 .app-sidebar {
   background: var(--paper-raised);
@@ -1511,7 +1530,12 @@ body.portal-app .portal-box { margin-top: 0; }
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  position: fixed; top: 0; left: 0; bottom: 0; width: min(280px, 85vw); overflow-y: auto; z-index: 50;
+  transform: translateX(-100%); visibility: hidden; transition: transform 0.2s ease, visibility 0.2s;
+  box-shadow: 0 0 24px rgba(14, 59, 55, 0.18);
 }
+.app-shell.menu-abierto .app-sidebar { transform: none; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }
 .app-sidebar .wordmark { font-size: 1.1rem; }
 .app-nav { display: flex; flex-direction: column; gap: 0.4rem; }
 .app-nav-link {
@@ -1564,34 +1588,8 @@ body.portal-app .portal-box { margin-top: 0; }
   background: transparent; color: var(--ink-soft); font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .portal-aviso-cerrar:hover { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink); }
 
-/* Menú del área de clientes en el móvil (Edurne, 2026-11-15). Antes todo iba en una fila que
-   saltaba de línea donde podía. Ahora es una rejilla: logo e idiomas arriba; el saludo y
-   cerrar sesión debajo; las cuatro secciones en 2 x 2, y la duda rápida en una línea al final. El pie
-   de la barra lateral usa display: contents para que sus piezas entren en la rejilla. */
-@media (max-width: 760px) {
-  .app-sidebar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    align-content: start;
-    gap: 0.7rem 0.9rem;
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-    padding: 1rem 1rem 0.9rem;
-  }
-  .app-sidebar .wordmark { grid-column: 1; grid-row: 1; }
-  .app-sidebar-foot { display: contents; }
-  .app-sidebar .app-lang { grid-column: 2; grid-row: 1; margin: 0; }
-  .app-sidebar .portal-logout { grid-column: 2; grid-row: 2; justify-self: end; margin: 0; white-space: nowrap; }
-  .app-saludo { grid-column: 1; grid-row: 2; font-size: 0.88rem; color: var(--ink-soft); }
-  .app-nav { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.4rem; }
-  .app-nav-link { justify-content: center; text-align: center; padding: 0.6rem 0.5rem; font-size: 0.85rem; line-height: 1.25; overflow-wrap: anywhere; border: 1px solid var(--line); background: var(--paper); }
-  .app-nav-link.active { border-color: var(--accent); }
-  .app-nav-equipo { grid-column: 1 / -1; grid-row: 5; padding-top: 0.6rem; }
-  .app-nav-equipo-titulo { grid-column: 1 / -1; padding: 0; }
-  .app-nav-equipo-link { justify-content: center; text-align: center; padding: 0.55rem 0.5rem; font-size: 0.85rem; border: 1px solid var(--line); background: var(--paper); }
-  .duda-rapida { grid-column: 1 / -1; grid-row: 4; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; padding-top: 0.7rem; font-size: 0.85rem; }
-}
+/* Menú del área de clientes en el móvil: desde el 2026-12-19 la barra lateral es un panel plegable también en el móvil
+   (antes, una rejilla fija arriba, 2026-11-15). */
 
 .app-main { padding: 2.4rem 2.2rem 3rem; max-width: 1280px; }
 /* Todos los apartados del área de clientes usan el ancho completo (Edurne, 2026-11-21). */
