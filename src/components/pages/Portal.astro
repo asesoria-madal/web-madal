@@ -262,7 +262,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               {PORTADA.map((p) => (
                 <button type="button" class="portada-card" data-ir={p.panel}>
                   <span class="portada-card-titulo">{p.titulo}</span>
-                  <span class="portada-card-desc">{t.portada.items[p.panel]}</span>
+                  <span class="portada-card-desc" data-sl={t.portada.items[p.panel]} data-autonomo={p.panel === 'informes' ? t.portada.items.informesAutonomo : undefined}>{t.portada.items[p.panel]}</span>
                   <span class="portada-card-ir" aria-hidden="true">{t.portada.ir} →</span>
                 </button>
               ))}
@@ -291,7 +291,9 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <!-- Informes (2026-11-21): los calcula n8n ("Informes del portal") con los datos de Cegid al pedirlos. -->
           <section class="app-panel app-panel-ancho" data-panel="informes" hidden>
             <h2>{t.informes.title}</h2>
-            <p>{t.informes.intro}</p>
+            <p id="inf-intro" data-sl={t.informes.introSl} data-autonomo={t.informes.introAutonomo}>{t.informes.intro}</p>
+            <!-- Banco (Edurne, 2026-12-19): solo sociedades, si el último movimiento de banco contabilizado tiene más de 2 meses. -->
+            <p id="inf-banco" class="pf-aviso" hidden><span id="inf-banco-txt"></span> <button type="button" id="inf-banco-ir" class="portal-link-btn">{t.informes.bancoBoton}</button></p>
             <p id="inf-sin-conta" class="pf-estado" hidden>{t.informes.sinConta}</p>
             <form id="inf-form" class="inf-form">
               <label>{t.informes.informe}<select id="inf-tipo"></select></label>
@@ -1637,6 +1639,11 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     function prepararInformes(tipo: string | null) {
       const I = I18N.informes;
       infTipoPersona = tipo;
+      // Entradilla y tarjeta del Inicio según el tipo: los autónomos solo tienen pérdidas y ganancias y libros de facturas.
+      const intro = document.getElementById('inf-intro') as HTMLElement;
+      intro.textContent = (tipo === 'autonomo' ? intro.dataset.autonomo : tipo === 'sl' ? intro.dataset.sl : '') || intro.textContent;
+      document.querySelectorAll<HTMLElement>('.portada-card-desc[data-autonomo]').forEach((d) => { d.textContent = (tipo === 'autonomo' ? d.dataset.autonomo : d.dataset.sl) || d.textContent; });
+      void comprobarBanco(tipo);
       const sel = document.getElementById('inf-tipo') as HTMLSelectElement;
       const lista = tipo === 'sl' ? ['pyg', 'balance', 'sumas', 'mayor', 'diario', 'emitidas', 'recibidas'] : ['pyg', 'emitidas', 'recibidas'];
       sel.innerHTML = lista.map((k) => `<option value="${k}">${I.opciones[k]}</option>`).join('');
@@ -1648,6 +1655,27 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       (document.getElementById('inf-estado') as HTMLElement).textContent = '';
       ajustarFormInformes();
     }
+    // Banco (2026-12-19): "Informes del portal" con informe=banco devuelve la fecha del último apunte en una 572 (solo SL).
+    // Si tiene más de 2 meses, se pide al cliente que mande los extractos que falten. Sin banco contabilizado, no se avisa.
+    async function comprobarBanco(tipo: string | null) {
+      const caja = document.getElementById('inf-banco') as HTMLElement;
+      caja.hidden = true;
+      const id = currentClienteId;
+      if (tipo !== 'sl' || !id) return;
+      try {
+        const { data: { session } } = await supabase!.auth.getSession();
+        if (!session) return;
+        const r = await fetch(INFORMES_URL + '?' + new URLSearchParams({ informe: 'banco', cliente: id }).toString(), { headers: { Authorization: `Bearer ${session.access_token}` } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || id !== currentClienteId || !j.banco) return;
+        const limite = new Date(); limite.setMonth(limite.getMonth() - 2);
+        if (new Date(j.banco + 'T12:00:00') >= limite) return;
+        (document.getElementById('inf-banco-txt') as HTMLElement).textContent = tpl(I18N.informes.bancoAviso, { fecha: String(j.banco).split('-').reverse().join('-') });
+        caja.hidden = false;
+      } catch { /* sin aviso */ }
+    }
+    (document.getElementById('inf-banco-ir') as HTMLButtonElement).addEventListener('click', () => { navLinks.find((l) => l.dataset.panel === 'facturas')?.click(); window.scrollTo({ top: 0 }); });
+
     function ajustarFormInformes() {
       const v = (document.getElementById('inf-tipo') as HTMLSelectElement).value;
       (document.getElementById('inf-l-desde') as HTMLElement).hidden = v === 'balance';
