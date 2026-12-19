@@ -4,7 +4,7 @@ slug: cartera-virtual-circe
 title: 'Cartera Virtual del CIRCE: què és i com crear-la per constituir la teva SL'
 description: 'Sense Cartera Virtual no es pot constituir una SL pel CIRCE. Què és, qui la crea, quant s’ha de carregar i com recuperar el que sobra.'
 seoTitle: 'Cartera Virtual CIRCE (Registre Mercantil): crear-la i carregar-la'
-seoDescription: 'Com crear la Cartera Virtual del Registre Mercantil per al CIRCE, quant carregar (121 €), com es paga i què passa amb el saldo que sobra. Pas a pas.'
+seoDescription: 'Com crear la Cartera Virtual del Registre Mercantil per al CIRCE, quant carregar (110 €), com es paga i què passa amb el saldo que sobra. Pas a pas.'
 cat: fiscalidad
 date: 2026-11-07
 sources:
@@ -38,7 +38,7 @@ La pàgina de la Generalitat indica dos imports:
 - **110 €** si s’aplica retenció d’IRPF.
 - **121 €** si no s’aplica.
 
-Aconsella carregar sempre 121 €, i és el que et recomanem: així evites que el tràmit s’aturi per falta de saldo. Es paga amb targeta de crèdit o dèbit.
+Et recomanem carregar 110 €, que és el que indica el manual del Registre per a una constitució. Es paga amb targeta de crèdit o dèbit.
 
 El que carregues no es gasta sencer. Es descompta l’aranzel i pots demanar que et retornin la resta.
 

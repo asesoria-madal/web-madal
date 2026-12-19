@@ -26,7 +26,7 @@ El que costa constituir una SL depèn sobretot de la via: pel CIRCE, amb estatut
 | Certificat del nom | Import petit, segons el Registre Mercantil Central | Igual |
 | Gestoria | Segons qui ho porti | Segons qui ho porti |
 
-Per tramitar pel CIRCE, un soci ha de carregar 121 € a la [Cartera Virtual](/ca/blog/cartera-virtual-circe). No és una despesa addicional: d’aquí es descompta l’aranzel del Registre i el que sobra es pot recuperar. Això sí, l’has d’avançar.
+Per tramitar pel CIRCE, un soci ha de carregar 110 € a la [Cartera Virtual](/ca/blog/cartera-virtual-circe). No és una despesa addicional: d’aquí es descompta l’aranzel del Registre i el que sobra es pot recuperar. Això sí, l’has d’avançar.
 
 ### Un exemple amb els nostres preus
 

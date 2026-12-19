@@ -4,7 +4,7 @@ slug: cartera-virtual-circe
 title: 'CIRCE Virtual Wallet: what it is and how to create it to set up your SL'
 description: 'You cannot set up an SL through CIRCE without the Virtual Wallet. What it is, who creates it, how much to top up and how to recover what is left.'
 seoTitle: 'CIRCE Virtual Wallet (Companies Registry): create and top up'
-seoDescription: 'How to create the Companies Registry Virtual Wallet (Cartera Virtual) for CIRCE in Spain, how much to top up (€121), how to pay and what happens to the balance left over.'
+seoDescription: 'How to create the Companies Registry Virtual Wallet (Cartera Virtual) for CIRCE in Spain, how much to top up (€110), how to pay and what happens to the balance left over.'
 cat: fiscalidad
 date: 2026-11-07
 sources:
@@ -38,7 +38,7 @@ The Government of Catalonia’s page gives two amounts:
 - **€110** if income tax (IRPF) withholding applies.
 - **€121** if it does not.
 
-It advises always topping up €121, and so do we: that way the process won’t stop for lack of balance. You pay by credit or debit card.
+We recommend topping up €110, which is what the Registry manual gives for an incorporation. You pay by credit or debit card.
 
 You don’t spend the whole amount. The fee is deducted and you can ask for the rest back.
 

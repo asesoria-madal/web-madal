@@ -26,7 +26,7 @@ Es la vía más habitual y la más barata. Notaría y Registro dependen del capi
 | Certificado del nombre | Importe pequeño, según el Registro Mercantil Central | Igual |
 | Gestoría | Según quién lo lleve | Según quién lo lleve |
 
-Para tramitar por CIRCE, un socio tiene que cargar 121 € en la [Cartera Virtual](/blog/cartera-virtual-circe). No es un gasto adicional: de ahí se descuenta el arancel del Registro y lo que sobra se puede recuperar. Eso sí, tienes que adelantarlo.
+Para tramitar por CIRCE, un socio tiene que cargar 110 € en la [Cartera Virtual](/blog/cartera-virtual-circe). No es un gasto adicional: de ahí se descuenta el arancel del Registro y lo que sobra se puede recuperar. Eso sí, tienes que adelantarlo.
 
 ### Un ejemplo con nuestros precios
 

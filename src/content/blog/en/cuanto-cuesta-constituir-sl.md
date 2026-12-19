@@ -26,7 +26,7 @@ This is the most common and cheapest route. Notary and Registry fees depend on t
 | Name certificate | A small amount, set by the Central Commercial Registry | Same |
 | Accountant | Depends on who handles it | Depends on who handles it |
 
-To file through CIRCE, a partner must top up €121 in the [Virtual Wallet](/en/blog/cartera-virtual-circe). This isn’t an extra expense: the Registry fee is deducted from it and what’s left can be recovered. You do have to pay it up front, though.
+To file through CIRCE, a partner must top up €110 in the [Virtual Wallet](/en/blog/cartera-virtual-circe). This isn’t an extra expense: the Registry fee is deducted from it and what’s left can be recovered. You do have to pay it up front, though.
 
 ### An example with our prices
 
