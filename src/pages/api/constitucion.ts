@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { ibanValido } from '../../lib/iban';
+import { admiteCuotasSS } from '../../lib/bancosSS';
 
 export const prerender = false;
 
@@ -60,6 +61,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     ...(Array.isArray(b.datos?.adminsNuevos) ? b.datos.adminsNuevos : []),
   ];
   if (cotizan.some((p: any) => typeof p?.adm_iban !== 'string' || !ibanValido(p.adm_iban))) return json({ error: 'Datos no válidos', field: 'adm_iban' }, 400);
+  // Quien todavía no es autónomo domiciliará la cuota en esa cuenta: tiene que ser de un banco colaborador de la
+  // Seguridad Social (Edurne, 2026-12-20). Si ya es autónomo, la cuenta ya funciona y no se mira.
+  if (cotizan.some((p: any) => p?.adm_reta === 'No' && !admiteCuotasSS(p.adm_iban))) return json({ error: 'Datos no válidos', field: 'adm_iban' }, 400);
 
   const supabase = getSupabaseAdmin();
   if (!supabase) return json({ persisted: false });

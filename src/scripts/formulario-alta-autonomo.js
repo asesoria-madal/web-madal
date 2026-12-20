@@ -49,6 +49,9 @@ function ibanValido(v){
   for(const ch of s.slice(4) + s.slice(0,4)){ const v2 = /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch; for(const d of v2) m = (m*10 + Number(d)) % 97; }
   return m === 1;
 }
+// Bancos que admiten domiciliar cuotas de la Seguridad Social: copia de src/lib/bancosSS.ts (lista TGSS del 01-12-2026).
+const ENTIDADES_SS = "0003 0019 0030 0049 0061 0073 0075 0078 0081 0108 0128 0133 0149 0159 0162 0182 0184 0186 0198 0211 0225 0233 0234 0235 0238 0240 1465 1474 1485 1491 1525 1550 1563 1567 1590 2000 2045 2056 2080 2085 2095 2100 2103 3001 3005 3007 3008 3009 3016 3017 3018 3020 3023 3025 3029 3035 3045 3058 3059 3060 3067 3070 3076 3080 3081 3085 3089 3095 3096 3098 3102 3104 3105 3110 3111 3112 3113 3115 3117 3118 3119 3121 3123 3127 3130 3134 3135 3138 3140 3144 3150 3152 3157 3159 3160 3162 3165 3166 3174 3179 3183 3187 3190 3191".split(" ");
+const admiteCuotasSS = v => { const s = String(v||"").replace(/\s+/g,"").toUpperCase(); return s.startsWith("ES") && s.length === 24 && ENTIDADES_SS.includes(s.slice(4,8)); };
 function onField(e){
   const el = e.target; if(!el.name || !el.closest("#form")) return;
   if(el.type === "checkbox"){
@@ -109,12 +112,13 @@ function applyIf(){
 /* ---------- Validación ---------- */
 function faltan(){
   const out = [];
-  const add = (el, label) => out.push({el, label, sec: el.closest("section.card")?.id});
+  const add = (el, label, html) => out.push({el, label, html, sec: el.closest("section.card")?.id});
   $$("#form [data-req]").forEach(el => { if(visibleEl(el) && vacio(state.f[el.name])) add(el.closest(".field"), labelOf(el.closest(".field"))); });
   $$("#form [data-req-group]").forEach(el => { if(visibleEl(el) && vacio(state.f[el.dataset.reqGroup])) add(el.closest(".field"), labelOf(el.closest(".field"))); });
   // IBAN: formato y dígito de control (evita domiciliar en una cuenta mal escrita).
   const iban = String(state.f.iban||"").replace(/\s/g,"");
   if(iban && !ibanValido(iban)) add($("[name=iban]").closest(".field"), tr("IBAN (el formato no parece correcto)"));
+  else if(iban && !admiteCuotasSS(iban)) add($("[name=iban]").closest(".field"), tr("IBAN (este banco no permite domiciliar las cuotas de la Seguridad Social: tiene que ser de otro banco)"), `${esc(tr("IBAN (este banco no permite domiciliar las cuotas de la Seguridad Social: tiene que ser de otro banco)"))} <a href="/docs-ss/entidades-colaboradoras-seguridad-social.pdf" target="_blank" rel="noopener">${esc(tr("Ver el listado de bancos"))}</a>`);
   const ibanImp = String(state.f.iban_impuestos||"").replace(/\s/g,"");
   if(state.f.iban_imp_misma === "No" && ibanImp && !ibanValido(ibanImp)) add($("[name=iban_impuestos]").closest(".field"), tr("IBAN de impuestos (el formato no parece correcto)"));
   if(state.f.c_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(state.f.c_email)) add($("[name=c_email]").closest(".field"), tr("Email (el formato no parece correcto)"));
@@ -199,7 +203,7 @@ $("#btn-enviar").onclick = async () => {
   if(miss.length){
     track("formulario_incompleto", { tipo: "alta_autonomo", idioma: LANG, faltan: miss.length, apartado: miss[0].sec || "" });
     marcarFaltan = true; marcar();
-    msg.innerHTML = `<div class="warn" style="margin:0"><strong>${miss.length>1 ? tr("Faltan {n} datos obligatorios", { n: miss.length }) : tr("Falta 1 dato obligatorio")}</strong> ${tr("(marcados en rojo):")}<ul>${miss.slice(0,10).map(m=>`<li>${esc(m.label)}</li>`).join("")}${miss.length>10?`<li>${tr("…y {n} más", { n: miss.length-10 })}</li>`:""}</ul><button type="button" class="btn sec small" style="margin-top:8px" id="ir-falta">${tr("Ir al primero")}</button></div>`;
+    msg.innerHTML = `<div class="warn" style="margin:0"><strong>${miss.length>1 ? tr("Faltan {n} datos obligatorios", { n: miss.length }) : tr("Falta 1 dato obligatorio")}</strong> ${tr("(marcados en rojo):")}<ul>${miss.slice(0,10).map(m=>`<li>${m.html || esc(m.label)}</li>`).join("")}${miss.length>10?`<li>${tr("…y {n} más", { n: miss.length-10 })}</li>`:""}</ul><button type="button" class="btn sec small" style="margin-top:8px" id="ir-falta">${tr("Ir al primero")}</button></div>`;
     $("#ir-falta").onclick = () => miss[0].el.scrollIntoView({behavior:"smooth", block:"center"});
     return;
   }

@@ -206,6 +206,8 @@ const FILAS: [string, string, string][] = [
   ['País de nacimiento *', 'País de naixement *', 'Country of birth *'],
   ['Provincia de nacimiento *', 'Província de naixement *', 'Province of birth *'],
   ['Si nació fuera de España, región o estado', 'Si va néixer fora d’Espanya, regió o estat', 'If born outside Spain, region or state'],
+  ['IBAN (este banco no permite domiciliar las cuotas de la Seguridad Social: tiene que ser de otro banco)', 'IBAN (aquest banc no permet domiciliar les quotes de la Seguretat Social: ha de ser d’un altre banc)', 'IBAN (this bank does not accept Social Security contribution direct debits: please use another bank)'],
+  ['Ver el listado de bancos', 'Veure el llistat de bancs', 'See the list of banks'],
   ['IBAN donde se le domicilian las cuotas de autónomo *', 'IBAN on se li domicilien les quotes d’autònom *', 'IBAN for their self-employed contributions *'],
   ['IBAN donde se domiciliarán sus cuotas de autónomo *', 'IBAN on es domiciliaran les seves quotes d’autònom *', 'IBAN where their self-employed contributions will be debited *'],
   ['Os enviaremos por correo el <strong>mandato de domiciliación</strong> de las cuotas de autónomo ya rellenado con este IBAN: solo tendrá que firmarlo.', 'Us enviarem per correu el <strong>mandat de domiciliació</strong> de les quotes d’autònom ja omplert amb aquest IBAN: només l’haurà de signar.', 'We will email you the <strong>direct debit mandate</strong> for the self-employed contributions, already filled in with this IBAN: they will only need to sign it.'],

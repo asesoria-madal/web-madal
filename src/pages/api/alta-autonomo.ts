@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { limpiarIban, ibanValido } from '../../lib/iban';
+import { admiteCuotasSS } from '../../lib/bancosSS';
 import { nifValido } from '../../lib/nif';
 
 export const prerender = false;
@@ -71,6 +72,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!EMAIL_PATTERN.test(email)) return json({ error: 'Datos no válidos', field: 'c_email' }, 400);
   if (!telefono) return json({ error: 'Datos no válidos', field: 'c_tel' }, 400);
   if (!IBAN_PATTERN.test(iban) || !ibanValido(iban)) return json({ error: 'Datos no válidos', field: 'iban' }, 400);
+  // La cuota de autónomo solo se puede domiciliar en un banco colaborador de la Seguridad Social (Edurne, 2026-12-20).
+  if (!admiteCuotasSS(iban)) return json({ error: 'Datos no válidos', field: 'iban' }, 400);
   if (!['Sí', 'No'].includes(f.iban_imp_misma) || !ibanValido(ibanImpuestos)) return json({ error: 'Datos no válidos', field: 'iban_impuestos' }, 400);
   if (!FECHA_PATTERN.test(inicio)) return json({ error: 'Datos no válidos', field: 'act_inicio' }, 400);
   if (!actividad) return json({ error: 'Datos no válidos', field: 'act_desc' }, 400);
