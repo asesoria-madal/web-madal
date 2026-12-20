@@ -253,6 +253,7 @@ export const prerender = true;
 
 <script>
   import { revisarIva } from '../../lib/revisarIva';
+  import { compararFacturas } from '../../lib/duplicadas';
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
   import { deducirPlantilla } from '../../lib/plantillaLectura';
   import { avisosCliente, TIPOS_EXTRANJERO, type AvisoCliente } from '../../lib/avisoCliente';
@@ -626,7 +627,7 @@ export const prerender = true;
     if (f.decision === 'no_contabilizar') avisos.push(`<div class="rev-aviso info">Marcada como no contabilizada: ${esc(MOTIVOS[f.motivo_no || ''] || '')}${f.motivo_detalle ? '. ' + esc(f.motivo_detalle) : ''}. El cliente lo ve en su área. Puedes cambiar la decisión.</div>`);
     if (f.contabilizado_at && f.cegid && f.cegid.pdf === false && cli?.tipo_persona === 'sl') avisos.push(`<div class="rev-aviso naranja">El PDF no se ha adjuntado en Cegid${f.cegid.errorPdf ? ' (' + esc(String(f.cegid.errorPdf)) + ')' : ''}. Adjúntalo a mano si hace falta.</div>`);
     const dups = f.contabilizado_at ? [] : duplicadas(f, d);
-    if (dups.length) avisos.push(`<div class="rev-aviso ${dups.some((x) => x.segura) ? 'roja' : 'naranja'}"><strong>${dups.some((x) => x.segura) ? 'Duplicada' : 'Posible duplicada'}</strong> (mismo número de factura${dups.some((x) => x.segura) ? ', NIF e importe' : ''}): ${dups.map((x) => esc(x.texto)).join('; ')}.</div>`);
+    if (dups.length) avisos.push(`<div class="rev-aviso ${dups.some((x) => x.segura) ? 'roja' : 'naranja'}"><strong>${dups.some((x) => x.segura) ? 'Duplicada' : 'Posible duplicada'}</strong> : ${dups.map((x) => esc(x.texto)).join('; ')}.</div>`);
     $('rev-avisos').innerHTML = avisos.join('');
     $('l-dup-ok').hidden = !(dups.length || /duplicada/i.test(f.error_cegid || '') || d.duplicada_ok);
     ($('f-dup-ok') as HTMLInputElement).checked = !!d.duplicada_ok;
@@ -710,28 +711,24 @@ export const prerender = true;
     return { d };
   }
 
-  // Duplicadas (Edurne, 2026-11-27): mismo número de factura e importe, sin mirar la fecha. Mismo NIF = segura;
-  // otro NIF, o mismo NIF con otro importe, = dudosa. Aquí se mira lo contabilizado o en cola de esta pantalla del mismo
-  // cliente; "Contabilizar en Cegid" lo vuelve a mirar contra todo lo que hay en Cegid (este año y el anterior),
-  // con la misma normalización del número: mayúsculas, por bloques de letras y de cifras, sin signos y sin ceros a la
-  // izquierda en cada bloque (F-0012 = F12 = f 12; 2026/0012 = 2026-12).
-  const normNum = (s?: string | null) => (String(s || '').toUpperCase().match(/[A-Z]+|\d+/g) || []).map((t) => t.replace(/^0+(?=\d)/, '')).join('·');
+  // Duplicadas (Edurne, 2026-12-20): número, fecha e importe parecidos, al menos dos de los tres con el mismo NIF; con otro
+  // NIF, número parecido y además fecha o importe (criterios en src/lib/duplicadas.ts). Segura = mismo NIF, mismo número
+  // e importe exacto. Aquí se mira lo contabilizado o en cola de esta pantalla del mismo cliente; "Contabilizar en Cegid"
+  // lo vuelve a mirar contra todo lo que hay en Cegid (este año y el anterior) con la misma comparación.
   const normNif = (s?: string | null) => String(s || '').toUpperCase().replace(/[\s-]/g, '');
   function duplicadas(f: Fila, d: Datos): { segura: boolean; texto: string }[] {
-    const n = normNum(d.numero);
-    if (!n) return [];
+    if (!d.numero && typeof d.total !== 'number') return [];
     const tipo = d.tipo === 'emitida' ? 'emitida' : 'recibida';
-    const nif = normNif(tercero(d).nif);
+    const yo = { numero: d.numero, nif: normNif(tercero(d).nif), fechas: [d.fecha, d.fecha_contable], total: typeof d.total === 'number' ? d.total : null };
     const out: { segura: boolean; texto: string }[] = [];
     for (const o of filas) {
       if (o.factura_id === f.factura_id || o.facturas_subidas?.cliente_id !== f.facturas_subidas?.cliente_id) continue;
       if (!o.contabilizado_at && o.decision !== 'contabilizar') continue;
       const od = datosDe(o);
-      if ((od.tipo === 'emitida' ? 'emitida' : 'recibida') !== tipo || normNum(od.numero) !== n) continue;
-      const mismoNif = !!nif && normNif(tercero(od).nif) === nif;
-      const mismoImporte = typeof od.total === 'number' && typeof d.total === 'number' && Math.abs(Math.abs(od.total) - Math.abs(d.total)) <= 0.01;
-      if (!mismoNif && !mismoImporte) continue;
-      out.push({ segura: mismoNif && mismoImporte, texto: `${o.facturas_subidas?.referencia || ''} (${tercero(od).nombre || tercero(od).nif || 'sin nombre'}, ${fechaEs(od.fecha)}, ${eur(od.total)}${mismoNif ? '' : ', otro NIF'}${mismoImporte ? '' : ', otro importe'}, ${o.contabilizado_at ? 'contabilizada' : 'en cola para Cegid'})` });
+      if ((od.tipo === 'emitida' ? 'emitida' : 'recibida') !== tipo) continue;
+      const cmp = compararFacturas(yo, { numero: od.numero, nif: normNif(tercero(od).nif), fechas: [od.fecha, od.fecha_contable], total: typeof od.total === 'number' ? od.total : null });
+      if (!cmp) continue;
+      out.push({ segura: cmp.segura, texto: `${o.facturas_subidas?.referencia || ''} (${tercero(od).nombre || tercero(od).nif || 'sin nombre'}${cmp.mismoNif ? '' : ', otro NIF'}, nº ${od.numero || '?'}, ${fechaEs(od.fecha)}, ${eur(od.total)}, ${o.contabilizado_at ? 'contabilizada' : 'en cola para Cegid'}: ${cmp.coincide.join(', ')})` });
     }
     return out;
   }
