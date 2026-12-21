@@ -1984,3 +1984,12 @@ grant all on ayudas_portal to service_role;
 grant select on ayudas_portal to authenticated;
 drop policy if exists "usuarios con sesión ven las ayudas" on ayudas_portal;
 create policy "usuarios con sesión ven las ayudas" on ayudas_portal for select to authenticated using (true);
+
+-- ---------------------------------------------------------------------------
+-- 2026-12-21 (Edurne) — clientes.datos_hoja: lo que el equipo escribe en la hoja de clientes y solo existe como
+-- columna en los formularios (IBAN, domicilio, epígrafes…), para clientes sin formulario. Antes la hoja lo borraba.
+-- Lo lee y escribe n8n («Clientes a Google Sheets»); si llega un formulario, manda el dato del formulario.
+-- No se crea una fila en traspasos_nuevos porque su webhook manda el correo de bienvenida con el mandato SEPA.
+-- Ejecutado en producción el 2026-12-21.
+-- ---------------------------------------------------------------------------
+alter table clientes add column if not exists datos_hoja jsonb;
