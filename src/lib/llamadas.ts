@@ -2,7 +2,8 @@
 // llamadas [...] vamos de culo». Con LLAMADAS_ACTIVAS = false la web no enseña ningún botón ni enlace de reserva de
 // llamada y las frases que la ofrecen se cambian por las de PAUSA. Desde el 2026-12-10 (Hugo) también se oculta
 // el botón «llamada de constitución» de /constituir-sl, que hasta entonces se había dejado activo.
-// Para reactivar (a partir del 18/12/2026): poner true. (Los 4 artículos de precios que la pausa pasó a mailto
+// Pausa alargada por Edurne el 2026-12-22 hasta el 15/01/2027 («luego ya veremos»).
+// Para reactivar (a partir del 15/01/2027): poner true. (Los 4 artículos de precios que la pausa pasó a mailto
 // están ahora en src/content/blog/es/ y desde el 2026-12-12 enlazan a /asesoria-de-precios: no hay que tocarlos.) Volver a poner
 // también la línea «Reservar una llamada» (Calendly) en public/llms.txt y public/agents.md (quitadas el 2026-12-10). Las páginas son
 // estáticas: hace falta volver a publicar la web.
