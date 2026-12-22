@@ -7,7 +7,7 @@ seoTitle: 'Verifactu postponed to October 2028: now official'
 seoDescription: 'Spain’s BOE of 25 November 2026 postpones Verifactu to 6 October 2028 for companies and freelancers. What Royal Decree-law 43/2026 says and what to do meanwhile.'
 cat: fiscalidad
 date: 2026-10-13
-updatedDate: 2026-11-29
+updatedDate: 2026-12-22
 sources:
   - label: 'Royal Decree-law 43/2026, first final provision - new Verifactu date (BOE 25-11-2026, in Spanish)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -17,7 +17,7 @@ sources:
 
 <aside class="aviso">
 
-**Updated on 29 November 2026.** What was an announcement by the Tax Ministry in October is now law: the BOE (Spain's official gazette) of 25 November published Royal Decree-law 43/2026.
+**Updated on 22 December 2026.** What was an announcement by the Tax Ministry in October is now settled law: the BOE (Spain's official gazette) published Royal Decree-law 43/2026 on 25 November and Congress ratified it on 22 December.
 
 </aside>
 
@@ -33,7 +33,7 @@ Verifactu no longer has a date of its own: it now coincides with the **last dead
 - **It is not mandatory in 2027.** You can keep invoicing as you do now.
 - **Software makers** have nine months from the ministerial order that develops it to offer adapted programs.
 
-**One caveat:** a royal decree-law is in force from publication, but Congress must ratify it within 30 working days. If it does not, it lapses. We will update this article with what happens.
+**It has now been ratified.** Congress ratified the decree-law on 22 December 2026, so the date stands.
 
 ## What does not change
 

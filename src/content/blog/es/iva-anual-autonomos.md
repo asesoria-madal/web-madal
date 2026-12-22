@@ -7,6 +7,7 @@ seoTitle: 'IVA anual para autónomos en 2027: requisitos y si te conviene'
 seoDescription: 'Nuevo régimen especial de declaración anual del IVA para autónomos con hasta 85.000 €: requisitos, pagos a cuenta en abril, julio y octubre, plazo para pedirlo en marzo de 2027 y cuándo conviene.'
 cat: fiscalidad
 date: 2026-12-18
+updatedDate: 2026-12-22
 sources:
   - label: 'Real Decreto-ley 43/2026, artículo de modificación de la Ley del IVA (arts. 163 novovicies a 163 duotricies) y disposición transitoria séptima (BOE 25-11-2026)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -16,7 +17,7 @@ El Real Decreto-ley 43/2026, publicado en el BOE el 25 de noviembre de 2026, cre
 
 <aside class="aviso">
 
-**Pendiente de dos cosas.** El Congreso tiene que convalidar el decreto-ley en un plazo de 30 días hábiles, y Hacienda tiene que aprobar el reglamento que lo desarrolla (el modelo, los plazos exactos y cómo se pide). Actualizaremos este artículo cuando salgan.
+**Ya convalidado, falta el reglamento.** El Congreso convalidó el decreto-ley el 22 de diciembre de 2026. Hacienda todavía tiene que aprobar el reglamento que lo desarrolla (el modelo, los plazos exactos y cómo se pide). Actualizaremos este artículo cuando salga.
 
 </aside>
 
