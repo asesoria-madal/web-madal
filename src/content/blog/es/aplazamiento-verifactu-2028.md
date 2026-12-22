@@ -7,7 +7,7 @@ seoTitle: 'Verifactu se aplaza a octubre de 2028: ya es oficial'
 seoDescription: 'El BOE del 25 de noviembre de 2026 aplaza Verifactu al 6 de octubre de 2028 para sociedades y autónomos. Qué dice el Real Decreto-ley 43/2026 y qué hacer mientras tanto.'
 cat: fiscalidad
 date: 2026-10-13
-updatedDate: 2026-11-29
+updatedDate: 2026-12-22
 sources:
   - label: 'Real Decreto-ley 43/2026, disposición final primera - nueva fecha de Verifactu (BOE 25-11-2026)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -17,7 +17,7 @@ sources:
 
 <aside class="aviso">
 
-**Actualizado el 29 de noviembre de 2026.** Lo que en octubre era un anuncio de Hacienda ya es norma: el BOE del 25 de noviembre publicó el Real Decreto-ley 43/2026.
+**Actualizado el 22 de diciembre de 2026.** Lo que en octubre era un anuncio de Hacienda ya es norma definitiva: el BOE del 25 de noviembre publicó el Real Decreto-ley 43/2026 y el Congreso lo ha convalidado el 22 de diciembre.
 
 </aside>
 
@@ -33,7 +33,7 @@ Ya no hay una fecha propia para Verifactu: ahora coincide con el **último plazo
 - **En 2027 no es obligatorio.** Puedes seguir facturando como ahora.
 - **Los fabricantes de software** tienen nueve meses, desde la orden ministerial que lo desarrolla, para ofrecer sus programas adaptados.
 
-**Un matiz:** un real decreto-ley está en vigor desde que se publica, pero el Congreso tiene que convalidarlo en un plazo de 30 días hábiles. Si no lo convalida, decae. Actualizaremos este artículo con lo que pase.
+**Ya está convalidado.** El Congreso aprobó la convalidación del decreto ley el 22 de diciembre de 2026, así que la fecha se mantiene.
 
 ## Qué no cambia
 

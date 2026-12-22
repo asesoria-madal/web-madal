@@ -7,7 +7,7 @@ seoTitle: 'És obligatori Verifactu? Data, a qui afecta i què fer'
 seoDescription: 'Verifactu serà obligatori el 6 d’octubre de 2028 per a societats i autònoms (Reial decret llei 43/2026). Què és, qui en queda fora, el codi QR, les sancions i què fer ara.'
 cat: fiscalidad
 date: 2026-08-18
-updatedDate: 2026-11-29
+updatedDate: 2026-12-22
 sources:
   - label: 'Reial decret llei 43/2026 - ajorna l’adaptació dels programes de facturació (BOE 25-11-2026)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -26,7 +26,7 @@ El **Reial decret llei 43/2026**, publicat al BOE el 25 de novembre de 2026, ha 
 - **Societats i autònoms:** hauran de tenir adaptat el programa de facturació el **6 d’octubre de 2028**.
 - **El 2027 no és obligatori.** Les dates de l’1 de gener i l’1 de juliol de 2027, que encara surten a moltes guies, ja no valen.
 
-**Un matís:** un reial decret llei és vigent des que es publica, però el Congrés l’ha de convalidar en un termini de 30 dies hàbils. Si no el convalida, decau. Actualitzarem aquest article amb el que passi.
+**Ja està convalidat.** El Congrés va aprovar la convalidació del decret llei el 22 de desembre de 2026, així que la data es manté.
 
 | Data que es va anunciar | Què va passar |
 |---|---|

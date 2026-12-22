@@ -7,7 +7,7 @@ seoTitle: 'Is Verifactu mandatory? Date, who it affects and what to do'
 seoDescription: 'Verifactu becomes mandatory in Spain on 6 October 2028 for companies and freelancers (Royal Decree-law 43/2026). What it is, who is exempt, the QR code, penalties and what to do now.'
 cat: fiscalidad
 date: 2026-08-18
-updatedDate: 2026-11-29
+updatedDate: 2026-12-22
 sources:
   - label: 'Royal Decree-law 43/2026 - postpones the adaptation of invoicing software (BOE 25-11-2026, in Spanish)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -26,7 +26,7 @@ Verifactu has been postponed three times, which is why so many different dates a
 - **Companies and freelancers:** their invoicing software must be adapted by **6 October 2028**.
 - **It is not mandatory in 2027.** The dates of 1 January and 1 July 2027, which still appear in many guides, no longer apply.
 
-**One caveat:** a royal decree-law is in force from publication, but Congress must ratify it within 30 working days. If it does not, it lapses. We will update this article with what happens.
+**It has now been ratified.** Congress ratified the decree-law on 22 December 2026, so the date stands.
 
 | Date announced | What happened |
 |---|---|

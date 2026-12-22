@@ -7,6 +7,7 @@ seoTitle: 'Annual VAT for freelancers in Spain from 2027: rules and pros'
 seoDescription: 'Spain’s new annual VAT return scheme for freelancers with up to €85,000: requirements, payments on account in April, July and October, applying in March 2027 and when it makes sense.'
 cat: fiscalidad
 date: 2026-12-18
+updatedDate: 2026-12-22
 sources:
   - label: 'Royal Decree-law 43/2026, amendment of the VAT Act (arts. 163 novovicies to 163 duotricies) and seventh transitional provision (BOE 25-11-2026, in Spanish)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -16,7 +17,7 @@ Royal Decree-law 43/2026, published in the BOE (Spain's official gazette) on 25 
 
 <aside class="aviso">
 
-**Two things are still pending.** Congress must ratify the decree-law within 30 working days, and the Tax Ministry must approve the regulation that develops it (the form, the exact deadlines and how to apply). We will update this article when they come out.
+**Ratified, regulation still pending.** Congress ratified the decree-law on 22 December 2026. The Tax Ministry still has to approve the regulation that develops it (the form, the exact deadlines and how to apply). We will update this article when it comes out.
 
 </aside>
 

@@ -7,7 +7,7 @@ seoTitle: '¿Es obligatorio Verifactu? Fecha, a quién afecta y qué hacer'
 seoDescription: 'Verifactu será obligatorio el 6 de octubre de 2028 para sociedades y autónomos (Real Decreto-ley 43/2026). Qué es, quién queda fuera, el código QR, las sanciones y qué hacer ahora.'
 cat: fiscalidad
 date: 2026-08-18
-updatedDate: 2026-11-29
+updatedDate: 2026-12-22
 sources:
   - label: 'Real Decreto-ley 43/2026 - aplaza la adaptación de los programas de facturación (BOE 25-11-2026)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -26,7 +26,7 @@ El **Real Decreto-ley 43/2026**, publicado en el BOE el 25 de noviembre de 2026,
 - **Sociedades y autónomos:** tendrán que tener adaptado su programa de facturación el **6 de octubre de 2028**.
 - **En 2027 no es obligatorio.** Las fechas del 1 de enero y el 1 de julio de 2027, que todavía aparecen en muchas guías, ya no valen.
 
-**Un matiz:** un real decreto-ley está en vigor desde que se publica, pero el Congreso tiene que convalidarlo en un plazo de 30 días hábiles. Si no lo convalida, decae. Actualizaremos este artículo con lo que pase.
+**Ya está convalidado.** El Congreso aprobó la convalidación del decreto ley el 22 de diciembre de 2026, así que la fecha se mantiene.
 
 | Fecha que se anunció | Qué pasó |
 |---|---|

@@ -7,6 +7,7 @@ seoTitle: 'IVA anual per a autònoms el 2027: requisits i si et convé'
 seoDescription: 'Nou règim especial de declaració anual de l’IVA per a autònoms amb fins a 85.000 €: requisits, pagaments a compte a l’abril, juliol i octubre, termini per demanar-lo al març del 2027 i quan convé.'
 cat: fiscalidad
 date: 2026-12-18
+updatedDate: 2026-12-22
 sources:
   - label: 'Reial decret llei 43/2026, modificació de la Llei de l’IVA (arts. 163 novovicies a 163 duotricies) i disposició transitòria setena (BOE 25-11-2026)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -16,7 +17,7 @@ El Reial decret llei 43/2026, publicat al BOE el 25 de novembre de 2026, crea un
 
 <aside class="aviso">
 
-**Pendent de dues coses.** El Congrés ha de convalidar el decret llei en un termini de 30 dies hàbils, i Hisenda ha d’aprovar el reglament que el desenvolupa (el model, els terminis exactes i com es demana). Actualitzarem aquest article quan surtin.
+**Ja convalidat, falta el reglament.** El Congrés va convalidar el decret llei el 22 de desembre de 2026. Hisenda encara ha d’aprovar el reglament que el desenvolupa (el model, els terminis exactes i com es demana). Actualitzarem aquest article quan surti.
 
 </aside>
 

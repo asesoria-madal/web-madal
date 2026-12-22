@@ -7,7 +7,7 @@ seoTitle: 'Verifactu s’ajorna a octubre de 2028: ja és oficial'
 seoDescription: 'El BOE del 25 de novembre de 2026 ajorna Verifactu al 6 d’octubre de 2028 per a societats i autònoms. Què diu el Reial decret llei 43/2026 i què fer mentrestant.'
 cat: fiscalidad
 date: 2026-10-13
-updatedDate: 2026-11-29
+updatedDate: 2026-12-22
 sources:
   - label: 'Reial decret llei 43/2026, disposició final primera - nova data de Verifactu (BOE 25-11-2026)'
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
@@ -17,7 +17,7 @@ sources:
 
 <aside class="aviso">
 
-**Actualitzat el 29 de novembre de 2026.** El que a l’octubre era un anunci d’Hisenda ja és norma: el BOE del 25 de novembre va publicar el Reial decret llei 43/2026.
+**Actualitzat el 22 de desembre de 2026.** El que a l’octubre era un anunci d’Hisenda ja és norma definitiva: el BOE del 25 de novembre va publicar el Reial decret llei 43/2026 i el Congrés l’ha convalidat el 22 de desembre.
 
 </aside>
 
@@ -33,7 +33,7 @@ Ja no hi ha una data pròpia per a Verifactu: ara coincideix amb l’**últim te
 - **El 2027 no és obligatori.** Pots continuar facturant com ara.
 - **Els fabricants de programari** tenen nou mesos, des de l’ordre ministerial que ho desenvolupa, per oferir els programes adaptats.
 
-**Un matís:** un reial decret llei és vigent des que es publica, però el Congrés l’ha de convalidar en un termini de 30 dies hàbils. Si no el convalida, decau. Actualitzarem aquest article amb el que passi.
+**Ja està convalidat.** El Congrés va aprovar la convalidació del decret llei el 22 de desembre de 2026, així que la data es manté.
 
 ## Què no canvia
 
