@@ -66,7 +66,7 @@ Decisiones de Hugo, ya en producción:
 - **Textos legales** (aviso legal, privacidad, cookies) editados para quitar el simulador: el aviso legal quedó con 5 secciones. Conviene una revisión con criterio jurídico.
 - Planes de prueba (alta y facturación) y la memoria de Claude viven fuera de este repo; si faltan, pedirlos a Hugo.
 
-## Reserva de llamadas en pausa (del 2026-12-07 al 18/12/2026)
+## Reserva de llamadas en pausa (del 2026-12-07 al 15/01/2027; alargada por Edurne el 2026-12-22)
 
 Interruptor `LLAMADAS_ACTIVAS` en `src/lib/llamadas.ts` (Edurne: «vamos de culo»). Con false no sale ningún enlace a Calendly salvo el de `/constituir-sl`: se ocultan los botones (home, alta, cambiar de gestoría, herramientas, contacto, servicios, pie, modal de contacto, 404), las frases que ofrecen la llamada se cambian por las de `PAUSA` y los botones de Madal Data pasan a «Escríbenos» (mailto) o se ocultan. Los 4 artículos de precios que la pausa pasó a mailto enlazan desde el 2026-12-12 a `/asesoria-de-precios`: al reactivar no hay que tocarlos. Las páginas son estáticas: el cambio necesita publicar la web.
 
