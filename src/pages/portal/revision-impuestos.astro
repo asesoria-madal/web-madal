@@ -124,6 +124,8 @@ export const prerender = true;
   .ri-envio h3 { margin: 0; }
   .ri-envio .ri-msg { flex-basis: 100%; margin: 0; }
   .ri-msg.ok { color: #1f6b4a; }
+  .ri-correo { display: flex; flex-direction: column; gap: 0.5rem; max-width: 640px; margin-top: 0.6rem; }
+  .ri-correo textarea { font: inherit; font-size: 0.92rem; padding: 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
   .ri h2.ri-paso { font-size: 1.1rem; margin-top: 1.6rem; }
   .ri-marca { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; margin-top: 0.8rem; padding: 0.8rem 1rem; border: 1px dashed var(--line); border-radius: 10px; }
   .ri-marca .ri-msg { flex-basis: 100%; margin: 0; }
@@ -137,8 +139,8 @@ export const prerender = true;
 
   type Fila = { estado: string; texto: string; factura?: { libro: string; registro: string; numero: string; fecha: string; tercero: string; nif: string; total: number } };
   type Tabla = { concepto: string; libro: number | null; cuenta: number | null; diferencia: number; ok: boolean };
-  type Seccion = { id: string; titulo: string; explicacion: string; estado: string; resumen: string; filas: Fila[]; tabla?: Tabla[]; columnas?: { libro?: string | null; cuenta?: string | null; diferencia?: string | null } };
-  type Resultado = { error?: string; cliente: { id: string; nombre: string; tipo: string; empresa: number }; secciones: Seccion[];
+  type Seccion = { id: string; titulo: string; explicacion: string; estado: string; resumen: string; filas: Fila[]; faltan?: { proveedor: string; meses: number[] }[]; tabla?: Tabla[]; columnas?: { libro?: string | null; cuenta?: string | null; diferencia?: string | null } };
+  type Resultado = { error?: string; cliente: { id: string; nombre: string; tipo: string; empresa: number; email?: string; idioma?: string }; secciones: Seccion[];
     resumen: { anio: number; trimestre: number; facturas: number; emitidas: number; recibidas: number; revisar: number; avisos: number; ok: number }; incompleto?: boolean; generado: string };
 
   const URL_REVISION = 'https://n8n.asesoriamadal.es/webhook/revision-impuestos';
@@ -155,6 +157,38 @@ export const prerender = true;
   const eur = (n: number | null | undefined) => (n === null || n === undefined) ? '' : n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const chip = (e: string) => `<span class="ri-chip e-${esc(e)}">${esc(ETIQUETA[e] || e)}</span>`;
   function mensaje(t: string, clase: 'mal' | 'info') { const p = $('ri-msg'); p.hidden = !t; p.textContent = t; p.className = 'ri-msg ' + clase; }
+
+  // Correo al cliente, en su idioma, por las facturas de cada mes que no han llegado. No se envía solo: se abre en el
+  // correo de quien revisa, que lo puede cambiar antes.
+  const MES: Record<string, string[]> = {
+    es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    ca: ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  };
+  const CORREO: Record<string, { asunto: string; hola: string; intro: string; final: string; firma: string }> = {
+    es: { asunto: 'Nos falta alguna factura de este trimestre', hola: 'Hola', intro: 'Revisando tu trimestre hemos visto que no nos has subido estas facturas:', final: '¿Puedes revisarlo y subirlas a tu área de clientes? Si ese mes no hubo factura o ya no trabajas con ese proveedor, dínoslo.', firma: 'Gracias,\nAsesoría Madal' },
+    ca: { asunto: "Ens falta alguna factura d'aquest trimestre", hola: 'Hola', intro: 'Revisant el teu trimestre hem vist que no ens has pujat aquestes factures:', final: "Pots revisar-ho i pujar-les a la teva àrea de clients? Si aquell mes no hi va haver factura o ja no treballes amb aquest proveïdor, digues-nos-ho.", firma: 'Gràcies,\nAsesoría Madal' },
+    en: { asunto: 'We are missing some invoices for this quarter', hola: 'Hi', intro: "While reviewing your quarter we noticed you haven't uploaded these invoices:", final: "Could you check and upload them to your client area? If there was no invoice that month or you no longer work with that supplier, please let us know.", firma: 'Thank you,\nAsesoría Madal' },
+  };
+  function correoFaltan(r: Resultado, faltan: { proveedor: string; meses: number[] }[]) {
+    const l = CORREO[r.cliente.idioma || 'es'] ? r.cliente.idioma || 'es' : 'es';
+    const t = CORREO[l];
+    const nombre = r.cliente.tipo === 'sl' ? '' : ' ' + r.cliente.nombre.split(' ')[0];
+    const texto = `${t.hola}${nombre},\n\n${t.intro}\n${faltan.map((f) => `- ${f.proveedor}: ${f.meses.map((m) => MES[l][m - 1]).join(', ')}`).join('\n')}\n\n${t.final}\n\n${t.firma}`;
+    return `<div class="ri-correo">
+      <p class="ri-sub">Correo para ${esc(r.cliente.email || 'el cliente (su ficha no tiene correo)')}, en ${l === 'ca' ? 'catalán' : l === 'en' ? 'inglés' : 'castellano'}. Podéis cambiarlo antes de enviarlo.</p>
+      <input id="ri-asunto" type="text" value="${esc(t.asunto)}">
+      <textarea id="ri-texto" rows="11">${esc(texto)}</textarea>
+      <div class="ri-acciones"><button type="button" class="ri-btn" data-correo="abrir">Abrir en el correo</button><button type="button" class="ri-btn-sec" data-correo="copiar">Copiar texto</button></div>
+    </div>`;
+  }
+  function accionCorreo(e: Event) {
+    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-correo]');
+    if (!boton || !ultimo) return;
+    const asunto = ($('ri-asunto') as HTMLInputElement).value, texto = ($('ri-texto') as HTMLTextAreaElement).value;
+    if (boton.dataset.correo === 'copiar') { void navigator.clipboard.writeText(texto).then(() => { boton.textContent = 'Copiado'; }); return; }
+    location.href = `mailto:${encodeURIComponent(ultimo.cliente.email || '')}?bcc=contacto@asesoriamadal.es&subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}`;
+  }
 
   function pintar() {
     const r = ultimo; if (!r) return;
@@ -178,6 +212,7 @@ export const prerender = true;
             ${s.tabla.map((t) => `<tr><td>${esc(t.concepto)}</td>${col.libro !== null ? `<td class="num">${eur(t.libro)}</td>` : ''}${col.cuenta !== null ? `<td class="num">${eur(t.cuenta)}</td>` : ''}${col.diferencia !== null ? `<td class="num ${t.ok ? '' : 'mal'}">${t.ok ? 'Cuadra' : eur(t.diferencia)}</td>` : ''}</tr>`).join('')}
           </tbody></table></div>`; })() : ''}
           ${s.filas.length ? `<ul class="ri-filas">${s.filas.map((f) => `<li>${chip(f.estado)}<span>${esc(f.texto)}</span></li>`).join('')}</ul>` : ''}
+          ${s.faltan && s.faltan.length ? correoFaltan(r, s.faltan) : ''}
         </div>
       </details>`;
     const conta = secs.filter((s) => s.id !== 'borradores');
@@ -318,6 +353,7 @@ export const prerender = true;
     } catch { /* nada guardado */ }
     $('ri-form').addEventListener('submit', (e) => void revisar(e));
     $('ri-ver-ok').addEventListener('change', pintar);
+    $('ri-secciones').addEventListener('click', accionCorreo);
     $('ri-excel').addEventListener('click', descargarExcel);
     $('ri-enviar').addEventListener('click', () => void enviarBorradores());
     $('ri-ok-conta').addEventListener('change', (e) => void marcar((e.target as HTMLInputElement).checked ? 'contabilidad' : 'quitar-contabilidad'));
