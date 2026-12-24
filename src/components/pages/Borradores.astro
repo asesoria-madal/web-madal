@@ -23,12 +23,12 @@ const t = BORRADORES[lang];
   </div>
 
   <form id="bForm" class="alta-form page view-block" novalidate hidden>
-    <div id="bModelos"></div>
-
     <fieldset class="alta-section b-consejos" id="bConsejos" hidden>
       <legend>{t.consejosTitulo}</legend>
       <ul>{t.consejos.map((c) => <li>{c}</li>)}</ul>
     </fieldset>
+
+    <div id="bModelos"></div>
 
     <label class="field">{t.comentarioGeneral} <span class="field-optional">{t.opcional}</span>
       <textarea id="bComentario" rows="3" maxlength="1000"></textarea>
