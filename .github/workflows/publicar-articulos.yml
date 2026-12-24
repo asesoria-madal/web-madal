@@ -37,3 +37,14 @@ jobs:
           git config user.email "actions@github.com"
           git commit --allow-empty -m "Publica los artículos programados para hoy"
           git push
+      # Avisa a Bing/IndexNow de las URL nuevas (2026-12-24). Antes se hacía a mano con
+      # scripts/indexnow.mjs tras cada publicación. Se espera a que Vercel termine el despliegue,
+      # porque IndexNow comprueba que la URL ya existe. Si falla, no bloquea nada: el artículo
+      # ya está publicado y Google lo encuentra por el sitemap; basta con lanzar el script a mano.
+      - name: Avisar a IndexNow
+        if: steps.hoy.outputs.toca == 'si'
+        continue-on-error: true
+        run: |
+          sleep 480
+          HOY=$(TZ=Europe/Madrid date +%F)
+          node scripts/indexnow.mjs $(grep -rlE "^date: ['\"]?${HOY}" src/content/blog/)

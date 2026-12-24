@@ -25,4 +25,4 @@ Si una gestoria et dona un preu tancat sense preguntar-te pel teu règim, el teu
 
 Preferim que sàpigues el preu amb claredat abans de comprometre't: està publicat als [nostres plans](/ca/#precios), per trams i sense lletra petita. No substitueix una conversa real, però et dona una xifra honesta abans de comprometre't a res.
 
-Si estàs pensant a donar-te d'alta, tens [la guia completa de l'alta d'autònom](/blog/como-darse-de-alta-autonomo): quan, com i quant costa amb nosaltres.
+Si estàs pensant a donar-te d'alta, tens [la guia completa de l'alta d'autònom](/ca/blog/como-darse-de-alta-autonomo): quan, com i quant costa amb nosaltres.

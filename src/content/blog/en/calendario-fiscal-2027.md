@@ -6,17 +6,19 @@ description: 'All the 2027 deadlines, month by month: VAT, income tax, withholdi
 seoTitle: 'Spain tax calendar 2027 for freelancers and SLs'
 cat: fiscalidad
 date: 2026-11-07
-updatedDate: 2026-11-29
+updatedDate: 2026-12-24
 sources:
-  - label: 'Spanish Tax Agency - Taxpayer calendar (the 2027 edition is not yet published; in Spanish)'
-    url: 'https://sede.agenciatributaria.gob.es/Sede/presentacion-declaraciones-calendario-contribuyente.html'
+  - label: 'Spanish Tax Agency - 2027 taxpayer calendar (published 16-12-2026; in Spanish)'
+    url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2027.html'
+  - label: 'Spanish Tax Agency - 2027 filing and direct debit deadlines (in Spanish)'
+    url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2027/plazos-presentacion-autoliquidaciones-domiciliacion-bancaria.html'
   - label: 'Law 39/2015, art. 30 - if the last day is not a working day, the deadline moves to the next working day (in Spanish)'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565'
 ---
 
 These are the 2027 dates that matter most to freelancers and small businesses, showing the last day of each deadline.
 
-**This is a provisional calendar.** The Tax Agency normally publishes its own in December. We have worked out these dates using the rules that repeat every year, moving deadlines that end on a weekend to the next working day. We'll review it when the official one comes out. It may vary due to local holidays or last-minute changes.
+**Official dates.** The Tax Agency published its 2027 taxpayer calendar on 16 December 2026, and we have checked it date by date: it matches the one we published here in November. It now also includes the income tax campaign and direct debit dates.
 
 ## The four dates you can't miss
 
@@ -46,7 +48,7 @@ If you're a freelancer or have a small SL, your year revolves around these quart
 | **March** | Annual VAT | Deadline to opt into the new annual VAT return scheme for 2027 (one return a year and three payments on account) | Freelancers with up to €85,000 turnover in 2026 |
 | **20 April** | 303, 130, 131, 111, 115, 123, 349 | First quarter | Depends on the form |
 | **20 April** | 202 | First corporate tax advance payment | Companies required to file it |
-| **April to June** | 100, 714 | 2026 income tax and wealth tax campaign. Dates not yet confirmed | Individuals |
+| **6 April to 30 June** | 100, 714 | 2026 income tax and wealth tax campaign (by direct debit, until 25 June) | Individuals |
 | **20 July** | 303, 130, 131, 111, 115, 123, 349 | Second quarter | Depends on the form |
 | **26 July** | 200 | 2026 corporate tax, if the financial year matches the calendar year | Companies |
 | **20 October** | 303, 130, 131, 111, 115, 123, 349 | Third quarter | Depends on the form |
@@ -61,7 +63,13 @@ Royal Decree-law 43/2026 (BOE, Spain’s official gazette, of 25 November 2026) 
 
 ## If you pay by direct debit, you have less time
 
-To pay by direct debit, the deadline ends a few days earlier. In 2026, for example, form 303 could be set up for direct debit until 15 April, July and October, compared with the filing deadline on the 20th. 2027 will be similar, but the exact dates, especially in January, need confirming in the official calendar.
+To pay by direct debit, the deadline ends a few days earlier. In 2027, form 303 can be paid by direct debit until **27 January** (fourth quarter of 2026) and until **15 April, 15 July and 15 October**. The income tax return, until **25 June**. For other forms, check the direct debit table in the official calendar.
+
+## What changes in 2027
+
+- **Annual VAT:** self-employed people with up to €85,000 of turnover can switch to a single VAT return a year, with three payments on account. For 2027 you choose it in March. We explain it in [the new annual VAT scheme](/en/blog/iva-anual-autonomos).
+- **Modelo 130 at 19%:** the income tax instalment drops from 20% to 19% if your turnover was under €250,000, and anyone with under €85,000 who gets a refund on their income tax return may be exempt. We explain it in [how quarterly income tax is calculated](/en/blog/calculo-irpf-trimestral).
+- **Income tax return dates:** 6 April to 30 June online; by phone from 5 May and in person at the Tax Agency's offices from 1 June.
 
 ## What happens if you miss a deadline?
 

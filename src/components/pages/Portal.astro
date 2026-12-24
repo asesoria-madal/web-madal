@@ -1483,7 +1483,10 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           const det = document.createElement('details'); const sum = document.createElement('summary'); sum.textContent = P.ver; det.appendChild(sum);
           const dl = document.createElement('dl');
           for (const k of lineas) {
-            const dt = document.createElement('dt'); dt.textContent = k === 'alquileres' ? tpl(P.detalle.alquileres, { n: m.detalle.facturas }) : P.detalle[k];
+            // Porcentajes del 130: los manda n8n (pct130, pctDificil); las filas guardadas antes del 2026-12-24 no los llevan y se
+            // deducen del periodo: 19 % desde 2027 (RDL 43/2026) y 10 % de difícil justificación solo en el 4T de 2026.
+            const pct = k === 'cuota20' ? (m.detalle.pct130 ?? (anio >= 2027 ? 19 : 20)) : k === 'dificil' ? (m.detalle.pctDificil ?? (anio === 2026 && q === 4 ? 10 : 5)) : null;
+            const dt = document.createElement('dt'); dt.textContent = k === 'alquileres' ? tpl(P.detalle.alquileres, { n: m.detalle.facturas }) : pct !== null ? tpl(P.detalle[k], { p: pct }) : P.detalle[k];
             const dd = document.createElement('dd'); dd.textContent = eur(k === 'alquileres' ? m.importe : m.detalle[k]);
             dl.append(dt, dd);
           }

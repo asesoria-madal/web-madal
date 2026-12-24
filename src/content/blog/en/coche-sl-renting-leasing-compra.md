@@ -6,7 +6,7 @@ description: 'We compare buying, renting and leasing with a 4-year example and r
 seoTitle: "Company car for an SL in Spain: buy, rent or lease?"
 cat: fiscalidad
 date: 2026-09-06
-updatedDate: 2026-09-24
+updatedDate: 2026-12-24
 draft: false
 sources:
   - label: 'Ley 27/2014 (Corporate Income Tax Act), art. 12 - depreciation of fixed assets'
@@ -15,6 +15,8 @@ sources:
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328'
   - label: 'Ley 35/2006 (IRPF Act), arts. 42 and 43 - benefits in kind: valuing a vehicle provided to an employee or director'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764'
+  - label: 'Real Decreto 634/2015 (Corporate Tax Regulation), art. 4 - depreciation of assets bought second-hand (up to double the table rate)'
+    url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-8029'
   - label: 'Ley 37/1992 (VAT Act), art. 95 - deduction of 50% (or 100%) of the input VAT on the vehicle'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740'
 ---
@@ -42,6 +44,16 @@ With renting you pay a monthly fee that includes the rental plus services (insur
 ## VAT is the same for all three
 
 Whether you buy, lease or rent, the input VAT on the vehicle (and on its fuel and maintenance) is deducted at **50%** by legal presumption, unless you prove greater business use or you're on the 100% list (taxi, driving school, sales reps, transport, security). We explain it in detail in [how much you can deduct for your car](/en/blog/deducir-coche-autonomo). What changes is *when* you bear that VAT: all at once on a purchase, spread out with a lease, month by month with renting.
+
+## What about a second-hand car?
+
+Buying a used car for your SL can pay off, especially if you want to spend less up front. Three things change:
+
+- **It depreciates faster.** For assets bought second-hand, the Corporate Tax Regulation allows depreciation of up to **double** the maximum table rate (for cars, up to 32% a year instead of 16%), calculated on what you paid. So you recover the investment for tax purposes in fewer years.
+- **VAT depends on who you buy from.** If you buy from a **private individual**, there is no VAT to deduct: you pay Transfer Tax (ITP) instead, which becomes part of the car's cost. If you buy from a **dealer**, they may sell it with normal VAT (deductible as for a new car, usually at 50%) or under the special scheme for second-hand goods, where the invoice shows no separate VAT and **you can't deduct anything**. Ask beforehand how it will be invoiced.
+- **Maintenance weighs more.** A car with years and kilometres on it will need more repairs. They are deductible in the business-use share, but they still cost cash.
+
+If you have cash and will use it for several years, a good second-hand car is usually the cheapest option in total cost. If you prefer a fixed fee and no worries about breakdowns, renting still wins on peace of mind.
 
 ## A worked example, over 4 years
 

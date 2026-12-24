@@ -6,11 +6,12 @@ description: 'Tenir benefici sobre el paper i tenir diners al banc són dues cos
 seoTitle: "Previsió de tresoreria bàsica per no quedar-te sense diners"
 cat: finanzas
 date: 2026-10-23
+updatedDate: 2026-12-24
 ---
 
 ## Es pot tenir benefici i quedar-se sense diners alhora
 
-És un dels ensurts més habituals en negocis que creixen ràpid: el compte de resultats diu que guanyes diners, però un mes concret no arribes a pagar nòmines o proveïdors. No és una contradicció - és la diferència entre **benefici comptable** i **caixa real**.
+És un dels ensurts més habituals en negocis que creixen ràpid: el compte de resultats diu que guanyes diners, però un mes concret no arribes a pagar nòmines o proveïdors. No és una contradicció - és la diferència entre **benefici comptable** i **caixa real**. El que vigila la caixa és la **previsió de tresoreria**, el que en anglès es diu *cash flow forecast*: una taula amb els diners que entraran i sortiran cada mes.
 
 ## Per què passen coses diferents
 
