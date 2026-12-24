@@ -6,7 +6,7 @@
 //   - clientes por estado (Pendiente → Se puede preparar → Revisar contabilidad (→ Revisar contabilidad Edurne) → Contabilidad revisada → Preparar borradores → Revisar borradores → Borradores enviados, y NA);
 //   - modelos presentados sobre los que hay que presentar;
 //   - pendientes de respuesta del cliente (Borrador enviado) y aceptados sin presentar;
-//   - importes: a ingresar (de ellos, domiciliado) y a devolver o compensar;
+//   - sin totales de importes (Edurne, 2026-12-24: «me dan igual»); el importe de cada modelo sale en su cliente;
 //   - facturas confirmadas por el cliente;
 //   - plazos: modelos vencidos sin presentar y los que vencen en 7 días o menos.
 // Solo en castellano: es una pantalla interna.
@@ -40,10 +40,31 @@ export const prerender = true;
 
       <section class="pi-kpis" id="pi-kpis" aria-label="Indicadores"></section>
 
+      <section class="pi-bloque pi-graficos">
+        <div class="pi-grafico">
+          <h2>Clientes por fase</h2>
+          <div class="pi-circulo" id="pi-circulo-clientes"></div>
+        </div>
+        <div class="pi-grafico">
+          <h2>Modelos por estado</h2>
+          <div class="pi-circulo" id="pi-circulo-modelos"></div>
+        </div>
+      </section>
+
       <section class="pi-bloque">
-        <h2>Clientes por estado</h2>
-        <div class="pi-barra" id="pi-barra-estados" role="img"></div>
-        <ul class="pi-leyenda" id="pi-leyenda-estados"></ul>
+        <div class="pi-titulo-fila">
+          <h2>Por cliente</h2>
+          <div class="pi-controles">
+            <label>Modelo<select id="pi-f-modelo"><option value="">Todos</option></select></label>
+            <label>Estado<select id="pi-f-estado"><option value="">Todos</option></select></label>
+          </div>
+        </div>
+        <div class="pi-fichas" id="pi-fichas"></div>
+        <details class="pi-completa">
+          <summary>Ver la tabla completa (etiquetas, facturas y notas)</summary>
+          <div class="pi-scroll"><table class="pi-tabla pi-clientes" id="pi-tabla-clientes"></table></div>
+          <p class="pi-sub">Importes en euros: en negativo, a devolver o a compensar. Pulsa el nombre para abrir su fila en Notion.</p>
+        </details>
       </section>
 
       <section class="pi-bloque">
@@ -54,18 +75,6 @@ export const prerender = true;
       <section class="pi-bloque" id="pi-plazos-bloque">
         <h2>Plazos</h2>
         <div id="pi-plazos"></div>
-      </section>
-
-      <section class="pi-bloque">
-        <div class="pi-titulo-fila">
-          <h2>Clientes</h2>
-          <div class="pi-controles">
-            <label>Modelo<select id="pi-f-modelo"><option value="">Todos</option></select></label>
-            <label>Estado<select id="pi-f-estado"><option value="">Todos</option></select></label>
-          </div>
-        </div>
-        <div class="pi-scroll"><table class="pi-tabla pi-clientes" id="pi-tabla-clientes"></table></div>
-        <p class="pi-sub">Importes en euros: en negativo, a devolver o a compensar. Pulsa el nombre para abrir su fila en Notion.</p>
       </section>
     </div>
   </div>
@@ -85,7 +94,7 @@ export const prerender = true;
   .pi label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
   .pi select { font: inherit; font-size: 0.92rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); min-height: 38px; }
   .pi-btn-sec { font: inherit; font-weight: 600; font-size: 0.9rem; padding: 0.45rem 0.9rem; border-radius: 10px; min-height: 38px; cursor: pointer; background: transparent; color: var(--accent); border: 1px solid var(--accent); text-decoration: none; display: inline-flex; align-items: center; }
-  .pi-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem; margin: 1.4rem 0; }
+  .pi-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; margin: 1.4rem 0; }
   .pi-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; background: var(--paper); }
   .pi-kpi-valor { font-family: var(--font-display); font-size: 1.8rem; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
   .pi-kpi-nombre { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-top: 0.2rem; }
@@ -95,10 +104,31 @@ export const prerender = true;
   .pi-progreso { height: 6px; border-radius: 999px; background: var(--line); margin-top: 0.5rem; overflow: hidden; }
   .pi-progreso span { display: block; height: 100%; background: var(--accent); }
   .pi-bloque { margin-top: 1.8rem; }
-  .pi-barra { display: flex; height: 26px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
-  .pi-barra span { display: block; height: 100%; min-width: 2px; }
-  .pi-leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; padding: 0; margin: 0.6rem 0 0; font-size: 0.86rem; color: var(--ink); }
-  .pi-leyenda i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -1px; }
+  /* Colores de los gráficos, comprobados con el validador de paletas en claro y en oscuro (2026-12-24).
+     f1-f5: fases del cliente (categóricos). m1-m4: estado del modelo (un solo azul, de menos a más avanzado). */
+  .pi { --f1: #257de0; --f2: #f47230; --f3: #00b894; --f4: #f2a600; --f5: #ee7fac; --m1: #84b9f3; --m2: #519ced; --m3: #2370cd; --m4: #0f4a96; }
+  :root[data-theme='dark'] .pi { --f1: #338ced; --f2: #e76624; --f3: #00a888; --f4: #d28e05; --f5: #e24d8b; --m1: #1757ac; --m2: #257de0; --m3: #519ced; --m4: #9dc8f7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .pi { --f1: #338ced; --f2: #e76624; --f3: #00a888; --f4: #d28e05; --f5: #e24d8b; --m1: #1757ac; --m2: #257de0; --m3: #519ced; --m4: #9dc8f7; } }
+  .pi-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0.8rem; }
+  .pi-grafico { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; background: var(--paper); }
+  .pi-circulo { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+  .pi-circulo svg { width: 170px; height: 170px; flex: none; }
+  .pi-circulo svg circle { fill: none; stroke-width: 26; }
+  .pi-circulo svg circle:hover { stroke-width: 30; }
+  .pi-circulo svg text { fill: var(--ink); text-anchor: middle; }
+  .pi-leyenda { list-style: none; flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 0.45rem; padding: 0; margin: 0; font-size: 0.88rem; color: var(--ink); }
+  .pi-leyenda i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: -1px; }
+  .pi-leyenda small { display: block; margin-left: 1.2rem; color: var(--ink-soft); }
+  .pi-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+  .pi-ficha { border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; background: var(--paper); display: flex; flex-direction: column; gap: 0.5rem; }
+  .pi-ficha.alerta { border-color: #c0392b; }
+  .pi-ficha-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+  .pi-ficha-cab a { color: var(--accent); font-weight: 700; }
+  .pi-ficha-mods { list-style: none; padding: 0; margin: 0; }
+  .pi-ficha-mods li { display: grid; grid-template-columns: 2.6rem auto 1fr; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; border-top: 1px solid var(--line); font-size: 0.86rem; }
+  .pi-ficha-mods li span:last-child { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .pi-completa { margin-top: 1rem; }
+  .pi-completa summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
   .pi-scroll { overflow-x: auto; }
   .pi-tabla { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
   .pi-tabla th, .pi-tabla td { border-bottom: 1px solid var(--line); padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; white-space: nowrap; }
@@ -130,6 +160,14 @@ export const prerender = true;
     'Pendiente': '#b0a89c', 'Se puede preparar': '#c27c0e', 'Revisar contabilidad': '#c2477a', 'Revisar contabilidad Edurne': '#b3261e', 'Contabilidad revisada': '#2f6fb0', 'Preparar borradores': '#7b4fb8', 'Revisar borradores': '#8a5a2b', 'Borradores enviados': '#1f5c58', 'Borradores revisados': '#5b3f99', 'Respuesta recibida': '#1d7a8c', 'Sin respuesta': '#a1452c', 'Todo acabado': '#1e6b30', 'NA': '#d8d2c8',
     'Borrador enviado': '#2f6fb0', 'Aceptado': '#7b4fb8', 'Presentado': '#2e8540',
   };
+  // Los estados del cliente, agrupados en cinco fases para el gráfico (trece colores no se distinguen).
+  const FASES: { nombre: string; estados: string[] }[] = [
+    { nombre: 'Esperando facturas', estados: ['Pendiente', 'Se puede preparar'] },
+    { nombre: 'Revisando contabilidad', estados: ['Revisar contabilidad', 'Revisar contabilidad Edurne', 'Contabilidad revisada'] },
+    { nombre: 'Preparando borradores', estados: ['Preparar borradores', 'Revisar borradores', 'Borradores revisados'] },
+    { nombre: 'Con el cliente', estados: ['Borradores enviados', 'Respuesta recibida', 'Sin respuesta'] },
+    { nombre: 'Todo acabado', estados: ['Todo acabado'] },
+  ];
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -162,11 +200,6 @@ export const prerender = true;
     const presentados = mods.filter((x) => x.d.estado === 'Presentado').length;
     const esperando = mods.filter((x) => x.d.estado === 'Borrador enviado');
     const aceptados = mods.filter((x) => x.d.estado === 'Aceptado');
-    const conImporte = mods.filter((x) => typeof x.d.importe === 'number');
-    const aIngresar = conImporte.filter((x) => (x.d.importe as number) > 0);
-    const totalIngresar = aIngresar.reduce((s, x) => s + (x.d.importe as number), 0);
-    const domiciliado = aIngresar.filter((x) => x.d.pago === 'Domiciliado').reduce((s, x) => s + (x.d.importe as number), 0);
-    const totalDevolver = conImporte.filter((x) => (x.d.importe as number) < 0).reduce((s, x) => s - (x.d.importe as number), 0);
     const confirmadas = enCampana.filter((c) => c.confirmadas).length;
     const abiertos = mods.filter((x) => x.d.estado !== 'Presentado' && x.c.limite);
     const vencidos = abiertos.filter((x) => dias(x.c.limite) < 0);
@@ -180,26 +213,23 @@ export const prerender = true;
       kpi(`${confirmadas}/${enCampana.length}`, 'Facturas confirmadas', 'Clientes que han pulsado «Ya están todas»', false, enCampana.length ? confirmadas / enCampana.length : 0),
       kpi(String(esperando.length), 'Esperando respuesta', 'Borradores enviados sin contestar'),
       kpi(String(aceptados.length), 'Aceptados sin presentar', 'Listos para presentar'),
-      kpi(eur(totalIngresar), 'A ingresar', domiciliado ? eur(domiciliado) + ' domiciliado' : 'Nada domiciliado'),
-      kpi(eur(totalDevolver), 'A devolver o compensar', ''),
     ].join('');
 
-    // Clientes por estado
-    const porEstado = ESTADOS.map((e) => ({ e, n: cs.filter((c) => (c.estado || 'Pendiente') === e).length }));
-    const total = cs.length || 1;
-    $('pi-barra-estados').innerHTML = porEstado.filter((x) => x.n).map((x) => `<span style="width:${(x.n / total) * 100}%;background:${COLOR[x.e]}" title="${esc(x.e)}: ${x.n}"></span>`).join('');
-    $('pi-barra-estados').setAttribute('aria-label', porEstado.map((x) => `${x.e}: ${x.n}`).join(', '));
-    $('pi-leyenda-estados').innerHTML = porEstado.map((x) => `<li><i style="background:${COLOR[x.e]}"></i>${esc(x.e)}: <strong>${x.n}</strong></li>`).join('');
+    pintarCirculo('pi-circulo-clientes', enCampana.length === 1 ? 'cliente' : 'clientes', FASES.map((f, i) => {
+      const n = (e: string) => enCampana.filter((c) => (c.estado || 'Pendiente') === e).length;
+      return { nombre: f.nombre, color: `var(--f${i + 1})`, n: f.estados.reduce((s, e) => s + n(e), 0), detalle: f.estados.length > 1 ? f.estados.filter(n).map((e) => `${e}: ${n(e)}`).join(' · ') : '' };
+    }));
+    pintarCirculo('pi-circulo-modelos', mods.length === 1 ? 'modelo' : 'modelos', ESTADOS_MODELO.filter((e) => e !== 'NA')
+      .map((e, i) => ({ nombre: e, color: `var(--m${i + 1})`, n: mods.filter((x) => x.d.estado === e).length, detalle: '' })));
 
     // Por modelo
     const usados = MODS.filter((m) => mods.some((x) => x.m === m));
-    $('pi-tabla-modelos').innerHTML = '<thead><tr><th>Modelo</th>' + ESTADOS_MODELO.filter((e) => e !== 'NA').map((e) => `<th class="num">${esc(e)}</th>`).join('') + '<th class="num">Total</th><th class="num">A ingresar</th><th class="num">A devolver o compensar</th></tr></thead><tbody>'
+    $('pi-tabla-modelos').innerHTML = '<thead><tr><th>Modelo</th>' + ESTADOS_MODELO.filter((e) => e !== 'NA').map((e) => `<th class="num">${esc(e)}</th>`).join('') + '<th class="num">Total</th></tr></thead><tbody>'
       + (usados.length ? usados.map((m) => {
         const xs = mods.filter((x) => x.m === m);
-        const ing = xs.reduce((s, x) => s + Math.max(0, x.d.importe || 0), 0), dev = xs.reduce((s, x) => s + Math.max(0, -(x.d.importe || 0)), 0);
         return `<tr><td><strong>${m}</strong></td>` + ESTADOS_MODELO.filter((e) => e !== 'NA').map((e) => `<td class="num">${xs.filter((x) => x.d.estado === e).length || ''}</td>`).join('')
-          + `<td class="num">${xs.length}</td><td class="num">${ing ? eur(ing) : ''}</td><td class="num">${dev ? eur(dev) : ''}</td></tr>`;
-      }).join('') : '<tr><td colspan="9">Sin modelos en esta campaña.</td></tr>') + '</tbody>';
+          + `<td class="num">${xs.length}</td></tr>`;
+      }).join('') : '<tr><td colspan="6">Sin modelos en esta campaña.</td></tr>') + '</tbody>';
 
     // Plazos
     const linea = (x: { c: Cliente; m: string; d: Modelo }) => `<p class="pi-plazo"><strong>${dmy(x.c.limite)}</strong> · ${esc(x.c.nombre)} · ${x.m} ${chip(x.d.estado)}</p>`;
@@ -211,9 +241,42 @@ export const prerender = true;
     pintarClientes(cs);
   }
 
+  // Gráfico circular: un arco por grupo con hueco de separación; los números van en la leyenda.
+  function pintarCirculo(id: string, unidad: string, partes: { nombre: string; color: string; n: number; detalle: string }[]) {
+    const total = partes.reduce((s, p) => s + p.n, 0);
+    const R = 70, L = 2 * Math.PI * R, con = partes.filter((p) => p.n).length;
+    let hecho = 0;
+    const arcos = partes.filter((p) => p.n).map((p) => {
+      const largo = (p.n / total) * L, visible = con > 1 ? Math.max(1, largo - 2) : largo;
+      const arco = `<circle r="${R}" cx="90" cy="90" style="stroke:${p.color}" stroke-dasharray="${visible} ${L - visible}" stroke-dashoffset="${-hecho}" transform="rotate(-90 90 90)"><title>${esc(p.nombre)}: ${p.n} (${Math.round((p.n / total) * 100)} %)</title></circle>`;
+      hecho += largo;
+      return arco;
+    }).join('');
+    $(id).innerHTML = `<svg viewBox="0 0 180 180" role="img" aria-label="${esc(partes.map((p) => `${p.nombre}: ${p.n}`).join(', '))}">${arcos || `<circle r="${R}" cx="90" cy="90" style="stroke:var(--line)" />`}<text x="90" y="92" font-size="30" font-weight="700">${total}</text><text x="90" y="112" font-size="13">${unidad}</text></svg>`
+      + `<ul class="pi-leyenda">${partes.map((p) => `<li><i style="background:${p.color}"></i>${esc(p.nombre)}: <strong>${p.n}</strong>${p.detalle ? `<small>${esc(p.detalle)}</small>` : ''}</li>`).join('')}</ul>`;
+  }
+
+  // Una ficha por cliente: primero los que piden atención (sin respuesta) y los acabados al final.
+  function pintarFichas(lista: Cliente[]) {
+    const peso = (c: Cliente) => (c.estado === 'Sin respuesta' ? 0 : c.estado === 'Todo acabado' ? 2 : 1);
+    const orden = lista.filter((c) => c.estado !== 'NA').sort((a, b) => peso(a) - peso(b) || (a.limite || '9').localeCompare(b.limite || '9') || a.nombre.localeCompare(b.nombre));
+    $('pi-fichas').innerHTML = orden.length ? orden.map((c) => {
+      const ms = modelosDe(c), hechos = ms.filter(([, m]) => m.estado === 'Presentado').length;
+      const vencido = !!c.limite && dias(c.limite) < 0 && hechos < ms.length;
+      return `<article class="pi-ficha${vencido || c.estado === 'Sin respuesta' ? ' alerta' : ''}">
+        <div class="pi-ficha-cab"><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.nombre)}</a>${chip(c.estado || 'Pendiente')}</div>
+        <div class="pi-sub">${c.limite ? `${vencido ? 'Venció' : 'Vence'} el ${dmy(c.limite)} · ` : ''}${c.confirmadas ? 'facturas confirmadas' : 'facturas sin confirmar'}</div>
+        <div class="pi-progreso"><span style="width:${ms.length ? (hechos / ms.length) * 100 : 0}%"></span></div>
+        <div class="pi-sub">${hechos} de ${ms.length} presentados</div>
+        <ul class="pi-ficha-mods">${ms.sort(([a], [b]) => MODS.indexOf(a) - MODS.indexOf(b)).map(([m, d]) => `<li><strong>${m}</strong>${chip(d.estado)}<span>${[typeof d.importe === 'number' ? eur(d.importe) : '', d.pago].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>
+      </article>`;
+    }).join('') : '<p class="pi-sub">Ningún cliente con ese filtro.</p>';
+  }
+
   function pintarClientes(cs: Cliente[]) {
     const fm = ($('pi-f-modelo') as HTMLSelectElement).value, fe = ($('pi-f-estado') as HTMLSelectElement).value;
     const lista = cs.filter((c) => (!fm || (c.modelos[fm] && c.modelos[fm].estado)) && (!fe || (c.estado || 'Pendiente') === fe));
+    pintarFichas(lista);
     const cols = fm ? [fm] : MODS.filter((m) => cs.some((c) => c.modelos[m]));
     const celda = (d?: Modelo) => (!d ? '' : `<div class="pi-celda">${chip(d.estado)}${typeof d.importe === 'number' ? `<small>${eur(d.importe)}</small>` : ''}${d.pago ? `<small>${esc(d.pago)}</small>` : ''}</div>`);
     $('pi-tabla-clientes').innerHTML = '<thead><tr><th>Cliente</th><th>Estado</th><th>Límite</th><th>Facturas</th>' + cols.map((m) => `<th>${m}</th>`).join('') + '<th>Etiquetas</th><th>Notas</th></tr></thead><tbody>'
