@@ -773,7 +773,9 @@ export const prerender = true;
       Object.assign(f, cambios);
       ok++;
     }
-    mensajeLote(`${ok} mandadas a Cegid; entrarán en unos minutos.${fallos.length ? ` ${fallos.length} se quedan pendientes:<ul>${fallos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`, !fallos.length);
+    // n8n coge 10 por vez: una llamada por cada tanda, separadas para no pasar el límite de Cegid.
+    for (let i = 0; i < Math.ceil(ok / 10); i++) setTimeout(() => { void lanzarCegid(); setTimeout(() => void cargar(), 30_000); }, i * 30_000);
+    mensajeLote(`${ok} mandadas a Cegid; en un par de minutos deberían estar dentro.${fallos.length ? ` ${fallos.length} se quedan pendientes:<ul>${fallos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`, !fallos.length);
     pintarLista();
     if (actual) void abrir(actual);
   }
@@ -804,8 +806,9 @@ export const prerender = true;
     Object.assign(actual, cambios);
     if (grupo && tercero(d).nif) grupoPorNif.set(claveNif(actual, String(tercero(d).nif)), grupo);
     const notaPlantilla = decision !== 'no_contabilizar' && ($('f-plantilla') as HTMLInputElement).checked ? await guardarPlantilla(actual, d) : '';
-    const hecho = decision === 'contabilizar' ? 'Mandada a Cegid: entrará en unos minutos. Si Cegid la rechaza, aparecerá aquí con el motivo.' : decision === 'no_contabilizar' ? 'Marcada como no contabilizada. El cliente verá el motivo en su área.' : 'Guardada.';
+    const hecho = decision === 'contabilizar' ? 'Mandando a Cegid…' : decision === 'no_contabilizar' ? 'Marcada como no contabilizada. El cliente verá el motivo en su área.' : 'Guardada.';
     pintarLista();
+    if (decision === 'contabilizar') void seguirEnCegid(actual);
     // Tras contabilizar, a la siguiente naranja pendiente (Edurne, 2026-12-06: «que salte a la siguiente amarilla»).
     if (decision === 'contabilizar') {
       const ref = actual.facturas_subidas?.referencia || '';
@@ -900,6 +903,31 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
 
   // Manda a Cegid ya las facturas «en cola» (n8n «Contabilizar en Cegid», hasta 10 por vez).
   const URL_CEGID = 'https://n8n.asesoriamadal.es/webhook/contabilizar-ahora';
+
+  // Al pulsar «Contabilizar» se lanza en el momento, sin esperar a la vuelta de cada 5 minutos (Edurne, 2026-12-24).
+  // Si no se puede lanzar, la factura sigue en la cola y entra en esa vuelta.
+  async function lanzarCegid(): Promise<boolean> {
+    try {
+      const { data: { session } } = await supabase!.auth.getSession();
+      return (await fetch(URL_CEGID, { headers: { Authorization: `Bearer ${session?.access_token}` } })).ok;
+    } catch { return false; }
+  }
+  // Espera la respuesta de Cegid de una factura y la enseña, aunque ya se esté mirando la siguiente.
+  async function seguirEnCegid(f: Fila) {
+    const ref = f.facturas_subidas?.referencia || 'La factura';
+    if (!(await lanzarCegid())) return;
+    for (let i = 0; i < 30; i++) {
+      await new Promise((ok) => setTimeout(ok, 3000));
+      const { data } = await supabase!.from('facturas_lectura').select('contabilizado_at, cegid, error_cegid').eq('factura_id', f.factura_id).maybeSingle();
+      const x = data as { contabilizado_at: string | null; cegid: Fila['cegid']; error_cegid: string | null } | null;
+      if (!x || (!x.contabilizado_at && !x.error_cegid)) continue;
+      Object.assign(f, x);
+      pintarLista();
+      if (actual?.factura_id === f.factura_id) await abrir(f);
+      mensaje(x.error_cegid ? `${ref}: Cegid la ha rechazado. ${x.error_cegid}` : `${ref}: contabilizada en Cegid.`, !x.error_cegid);
+      return;
+    }
+  }
   async function contabilizarAhora() {
     const boton = $('rev-cegid') as HTMLButtonElement, msg = $('rev-leer-msg');
     boton.disabled = true; msg.hidden = false; msg.textContent = 'Mandando a Cegid…';
