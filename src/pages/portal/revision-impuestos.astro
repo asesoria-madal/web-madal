@@ -33,6 +33,14 @@ export const prerender = true;
       </form>
       <p id="ri-msg" class="ri-msg" hidden></p>
 
+      <div id="ri-previo" hidden>
+        <div class="ri-tabs" role="tablist">
+          <button type="button" role="tab" data-tab="conta">1 · Contabilidad</button>
+          <button type="button" role="tab" data-tab="borr">2 · Borradores</button>
+        </div>
+        <div id="ri-modelos" class="ri-modelos" hidden></div>
+      </div>
+
       <section id="ri-resultado" hidden>
         <div class="ri-resumen">
           <div>
@@ -45,10 +53,6 @@ export const prerender = true;
           </div>
         </div>
         <div id="ri-chips" class="ri-chips"></div>
-        <div class="ri-tabs" role="tablist">
-          <button type="button" role="tab" data-tab="conta">1 · Contabilidad</button>
-          <button type="button" role="tab" data-tab="borr">2 · Borradores</button>
-        </div>
         <div id="ri-tab-conta">
         <div id="ri-secciones"></div>
         <div class="ri-marca">
@@ -135,6 +139,10 @@ export const prerender = true;
   .ri-correo textarea { font: inherit; font-size: 0.92rem; padding: 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
   .ri-sec.hecho { opacity: 0.65; }
   .ri .ri-hecho { flex: 0 0 auto; white-space: nowrap; }
+  .ri-modelos { margin-top: 0.9rem; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
+  .ri-modelos ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0.6rem 0; padding: 0; }
+  .ri-modelos li { padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.92rem; }
+  .ri-modelos li.listo { background: #e3efed; color: #174744; }
   .ri-tabs { display: flex; gap: 0.3rem; margin-top: 1.4rem; border-bottom: 1px solid var(--line); }
   .ri-tabs button { font: inherit; font-weight: 600; font-size: 0.98rem; padding: 0.6rem 1.1rem; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--ink-soft); cursor: pointer; }
   .ri-tabs button[aria-selected='true'] { color: var(--accent); border-bottom-color: var(--accent); }
@@ -163,11 +171,36 @@ export const prerender = true;
   let estado = '';
   // Pestaña elegida a mano; vacía = la que toque según el estado del cliente.
   let pestana: '' | 'conta' | 'borr' = '';
+  // Modelos que hay que preparar, según la ficha: salen al elegir cliente, sin tener que revisar antes.
+  let fichas = new Map<string, { tipo: string; modelos: string[] }>();
+  function modelosDe(tipo: string, ficha: string[], q: number) {
+    const lista = ficha.filter((m) => ['303', '130', '131', '111', '115', '123', '216', '349'].includes(m));
+    if (tipo === 'sl' && (q === 1 || q === 3)) lista.push('202');
+    const anual: Record<string, string> = { '303': '390', '111': '190', '115': '180', '123': '193', '216': '296' };
+    if (q === 4) lista.push(...lista.map((m) => anual[m]).filter(Boolean));
+    return lista;
+  }
+  function pintarModelos(activa: string) {
+    const id = ($('ri-cliente') as HTMLSelectElement).value, q = Number(($('ri-trimestre') as HTMLSelectElement).value), anio = ($('ri-anio') as HTMLInputElement).value;
+    const c = fichas.get(id);
+    $('ri-previo').hidden = !c;
+    $('ri-modelos').hidden = !c || activa !== 'borr';
+    if (!c) return;
+    // Tras revisar, se marcan los que ya tienen el PDF guardado.
+    const b = ultimo && ultimo.cliente.id === id ? ultimo.secciones.find((s) => s.id === 'borradores') : undefined;
+    const guardados = b && !/^No hay borradores/.test(b.resumen) ? b.resumen.split(':')[0].split(', ') : [];
+    const lista = modelosDe(c.tipo, c.modelos, q);
+    $('ri-modelos').innerHTML = lista.length ? `<h3>Modelos a preparar · ${q}T ${esc(anio)}</h3>
+      <ul>${lista.map((m) => `<li${guardados.includes(m) ? ' class="listo"' : ''}><strong>${esc(m)}</strong>${guardados.includes(m) ? ' · borrador guardado' : ''}</li>`).join('')}</ul>
+      <p class="ri-sub">Guardad cada borrador en la carpeta del cliente, en 3-impuestos/Borradores, con «borrador» en el nombre (por ejemplo, «borrador ${esc(lista[0])} ${q}T.pdf») y pulsad «Revisar».</p>`
+      : '<p class="ri-sub">La ficha no tiene modelos de este trimestre. Revisad su certificado censal.</p>';
+  }
   function pintarPestana() {
     const activa = pestana || (['Preparar borradores', 'Revisar borradores', 'Borradores enviados'].includes(estado) ? 'borr' : 'conta');
     $('ri-tab-conta').hidden = activa !== 'conta';
     $('ri-tab-borr').hidden = activa !== 'borr';
     document.querySelectorAll<HTMLButtonElement>('.ri-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === activa)));
+    pintarModelos(activa);
   }
   // Comprobaciones ya marcadas como revisadas: sección → fecha.
   let checks: Record<string, string> = {};
@@ -367,10 +400,11 @@ export const prerender = true;
     const { data: admin } = await supabase.from('portal_admins').select('auth_user_id').maybeSingle();
     if (!admin) { $('ri-no-admin').hidden = false; return; }
     $('ri-app').hidden = false;
-    const { data: clientes, error } = await supabase.from('clientes').select('id, nombre, tipo_persona, cegid_empresa_codigo').not('cegid_empresa_codigo', 'is', null).order('nombre');
+    const { data: clientes, error } = await supabase.from('clientes').select('id, nombre, tipo_persona, cegid_empresa_codigo, modelos').not('cegid_empresa_codigo', 'is', null).order('nombre');
     const sel = $('ri-cliente') as HTMLSelectElement;
     const conCegid = (clientes || []).filter((c) => /^\d+$/.test(String(c.cegid_empresa_codigo || '')));
     sel.innerHTML = '<option value="">Elige el cliente</option>' + conCegid.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)} (${c.tipo_persona === 'sl' ? 'SL' : 'autónomo'}, empresa ${esc(c.cegid_empresa_codigo)})</option>`).join('');
+    fichas = new Map(conCegid.map((c) => [c.id, { tipo: c.tipo_persona, modelos: Array.isArray(c.modelos) ? c.modelos.map(String) : String(c.modelos || '').replace(/[{}]/g, '').split(',').filter(Boolean) }]));
     if (error) mensaje('No se han podido cargar los clientes: ' + error.message, 'mal');
     else if (!conCegid.length) mensaje('Ningún cliente tiene todavía empresa de Cegid.', 'info');
     // Por defecto, el último trimestre terminado; o lo último que se revisó en este navegador.
@@ -384,6 +418,9 @@ export const prerender = true;
       if (u) { if (conCegid.some((c) => c.id === u.cliente)) sel.value = u.cliente; ($('ri-anio') as HTMLInputElement).value = u.anio; ($('ri-trimestre') as HTMLSelectElement).value = u.trimestre; }
     } catch { /* nada guardado */ }
     $('ri-form').addEventListener('submit', (e) => void revisar(e));
+    // Al cambiar de cliente o trimestre, lo revisado antes ya no vale.
+    ['ri-cliente', 'ri-anio', 'ri-trimestre'].forEach((id) => $(id).addEventListener('change', () => { ultimo = null; estado = ''; checks = {}; $('ri-resultado').hidden = true; pintarPestana(); }));
+    pintarPestana();
     $('ri-ver-ok').addEventListener('change', pintar);
     $('ri-secciones').addEventListener('click', accionCorreo);
     document.querySelectorAll<HTMLButtonElement>('.ri-tabs button').forEach((b) => b.addEventListener('click', () => { pestana = b.dataset.tab as 'conta' | 'borr'; pintarPestana(); }));
