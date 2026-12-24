@@ -6,6 +6,7 @@ description: 'Si un familiar t''ajuda al negoci de manera habitual, hi ha una fi
 seoTitle: "Autònom col·laborador: com donar d'alta un familiar"
 cat: laboral
 date: 2026-10-13
+updatedDate: 2026-12-24
 sources:
   - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social, art. 305 - inclusió de familiars col·laboradors al RETA'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -35,6 +36,12 @@ Per fomentar que aquestes col·laboracions es declarin en lloc de quedar a l'eco
 - **25 %** durant els **6 mesos següents** (mesos 19 a 24).
 
 La base de càlcul és la quota corresponent a la base mínima del Tram 1 de la taula general de bases, no la base que es triï lliurement. I hi ha un requisit previ: no haver estat d'alta al RETA (ni al Règim de Treballadors del Mar) en els 5 anys immediatament anteriors. La regulació és a l'art. 35 de la Ley 20/2007 (LETA), en la redacció donada pel RDL 13/2022.
+
+## I si no viviu junts?
+
+És un dels dubtes més habituals. La convivència és un dels requisits que es miren per a l'alta com a col·laborador: la figura està pensada per al negoci familiar en què la família viu i treballa junta. Si el teu familiar **no viu amb tu** ni està al teu càrrec, el normal és que no encaixi en aquesta figura, i que el que correspongui sigui un **contracte laboral**, com amb qualsevol altre treballador.
+
+Hi ha casos discutits, per exemple un fill que viu a part però treballa cada dia al negoci dels pares, i convé mirar-los un a un abans de triar. Si el dubte és amb la teva parella, tingues en compte que la llei tracta diferent el cònjuge i la parella de fet a l'hora de contractar-la amb nòmina: convé revisar-ho abans de triar figura.
 
 ## Què NO és aquesta figura
 

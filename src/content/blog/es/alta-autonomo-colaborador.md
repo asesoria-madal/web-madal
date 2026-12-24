@@ -6,6 +6,7 @@ description: 'Si un familiar te ayuda en el negocio de forma habitual, hay una f
 seoTitle: "Autónomo colaborador: cómo dar de alta a un familiar"
 cat: laboral
 date: 2026-10-13
+updatedDate: 2026-12-24
 sources:
   - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social, art. 305 - inclusión de familiares colaboradores en el RETA'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -35,6 +36,12 @@ Para fomentar que estas colaboraciones se declaren en vez de quedar en la econom
 - **25 %** durante los **6 meses siguientes** (meses 19 a 24).
 
 La base de cálculo es la cuota correspondiente a la base mínima del Tramo 1 de la tabla general de bases, no la base que se elija libremente. Y hay un requisito previo: no haber estado de alta en el RETA (ni en el Régimen de Trabajadores del Mar) en los 5 años inmediatamente anteriores. La regulación está en el art. 35 de la Ley 20/2007 (LETA), en la redacción dada por el RDL 13/2022.
+
+## ¿Y si no vivís juntos?
+
+Es una de las dudas más habituales. La convivencia es uno de los requisitos que se miran para el alta como colaborador: la figura está pensada para el negocio familiar en el que la familia vive y trabaja junta. Si tu familiar **no vive contigo** ni está a tu cargo, lo normal es que no encaje en esta figura, y que lo que corresponda sea un **contrato laboral**, como con cualquier otro trabajador.
+
+Hay casos discutidos, por ejemplo un hijo que vive aparte pero trabaja a diario en el negocio de sus padres, y conviene mirarlos uno a uno antes de elegir. Si la duda es con tu pareja, ten en cuenta que la ley trata distinto al cónyuge y a la pareja de hecho a la hora de contratarla con nómina: conviene revisarlo antes de elegir figura.
 
 ## Qué NO es esta figura
 

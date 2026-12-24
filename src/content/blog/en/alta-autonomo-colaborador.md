@@ -6,6 +6,7 @@ description: 'If a family member helps you in the business on a regular basis, t
 seoTitle: "Collaborating family member: registering a relative"
 cat: laboral
 date: 2026-10-13
+updatedDate: 2026-12-24
 sources:
   - label: 'Royal Legislative Decree 8/2015, General Social Security Law, art. 305 - inclusion of collaborating family members in RETA'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -35,6 +36,12 @@ To encourage these arrangements to be declared rather than left in the informal 
 - **25%** for the **following 6 months** (months 19 to 24).
 
 The calculation base is the contribution for the minimum base of Bracket 1 of the general contribution table, not a freely chosen base. There is also a prior requirement: not having been registered under RETA (or the Special Scheme for Sea Workers) in the 5 years immediately before. The rules are in art. 35 of Law 20/2007 (LETA), as amended by RDL 13/2022.
+
+## What if you don't live together?
+
+It's one of the most common questions. Living together is one of the requirements looked at for registering a collaborating family member: the status is designed for a family business where the family lives and works together. If your relative **doesn't live with you** and isn't financially dependent on you, they usually won't fit this status, and what applies instead is an **employment contract**, like any other employee.
+
+There are borderline cases, for example a son or daughter who lives elsewhere but works every day in their parents' business, and they're worth reviewing one by one before choosing. If the question is about your partner, bear in mind that the law treats a spouse and a registered unmarried partner differently when it comes to putting them on the payroll: check it before choosing.
 
 ## What this status is NOT
 

@@ -6,17 +6,19 @@ description: 'Tots els terminis del 2027, mes a mes: IVA, IRPF, retencions i Imp
 seoTitle: 'Calendari fiscal 2027 per a autònoms i SL, mes a mes'
 cat: fiscalidad
 date: 2026-11-07
-updatedDate: 2026-11-29
+updatedDate: 2026-12-24
 sources:
-  - label: 'Agència Tributària - Calendari del contribuent (l’edició del 2027 encara no està publicada)'
-    url: 'https://sede.agenciatributaria.gob.es/Sede/presentacion-declaraciones-calendario-contribuyente.html'
+  - label: 'Agència Tributària - Calendari del contribuent 2027 (publicat el 16-12-2026)'
+    url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2027.html'
+  - label: 'Agència Tributària - Terminis de presentació i de domiciliació bancària el 2027'
+    url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2027/plazos-presentacion-autoliquidaciones-domiciliacion-bancaria.html'
   - label: 'Llei 39/2015, art. 30 - si l’últim dia és inhàbil, el termini passa al dia hàbil següent'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565'
 ---
 
 Aquestes són les dates del 2027 que més afecten autònoms i petites empreses, amb els últims dies de cada termini.
 
-**És un calendari provisional.** L’Agència Tributària publica el seu normalment al desembre. Hem calculat aquestes dates amb les regles que es repeteixen cada any, movent al dia hàbil següent els terminis que acaben en cap de setmana. El revisarem quan surti l’oficial. Pot variar per festius locals o canvis d’última hora.
+**Dates oficials.** L’Agència Tributària va publicar el seu calendari del contribuent del 2027 el 16 de desembre de 2026, i l’hem contrastat data a data: coincideix amb el que vam publicar aquí al novembre. Ara inclou també les dates de la campanya de la Renda i de la domiciliació.
 
 ## Les quatre dates que no et pots saltar
 
@@ -46,7 +48,7 @@ Si ets autònom o tens una SL petita, el teu any gira al voltant d’aquests ter
 | **Març** | IVA anual | Termini per triar el nou règim de declaració anual de l’IVA per al 2027 (una declaració l’any i tres pagaments a compte) | Autònoms amb fins a 85.000 € de volum d’operacions el 2026 |
 | **20 d’abril** | 303, 130, 131, 111, 115, 123, 349 | Primer trimestre | Segons el model |
 | **20 d’abril** | 202 | Primer pagament fraccionat de Societats | Societats obligades |
-| **Abril a juny** | 100, 714 | Campanya de la Renda i Patrimoni del 2026. Dates encara sense confirmar | Persones físiques |
+| **6 d’abril a 30 de juny** | 100, 714 | Campanya de la Renda i Patrimoni del 2026 (si domicilies, fins al 25 de juny) | Persones físiques |
 | **20 de juliol** | 303, 130, 131, 111, 115, 123, 349 | Segon trimestre | Segons el model |
 | **26 de juliol** | 200 | Impost de Societats del 2026, si l’exercici coincideix amb l’any natural | Societats |
 | **20 d’octubre** | 303, 130, 131, 111, 115, 123, 349 | Tercer trimestre | Segons el model |
@@ -61,7 +63,13 @@ El Reial decret llei 43/2026 (BOE del 25 de novembre de 2026) ha ajornat VeriFac
 
 ## Si domicilies el pagament, tens menys temps
 
-Per pagar amb domiciliació bancària, el termini acaba uns dies abans. El 2026, per exemple, el 303 es podia domiciliar fins al 15 d’abril, juliol i octubre, davant del dia 20 de presentació. El 2027 serà semblant, però les dates exactes, sobretot les de gener, cal confirmar-les al calendari oficial.
+Per pagar amb domiciliació bancària, el termini acaba uns dies abans. El 2027, el 303 es pot domiciliar fins al **27 de gener** (quart trimestre del 2026) i fins al **15 d’abril, 15 de juliol i 15 d’octubre**. La Renda, fins al **25 de juny**. Per als altres models, mira la taula de domiciliacions del calendari oficial.
+
+## El que canvia el 2027
+
+- **IVA anual:** els autònoms amb fins a 85.000 € de volum d’operacions poden passar a una sola declaració d’IVA a l’any, amb tres pagaments a compte. Per al 2027 es tria al març. T’ho expliquem a [el nou IVA anual](/ca/blog/iva-anual-autonomos).
+- **Model 130 al 19 %:** el pagament fraccionat de l’IRPF baixa del 20 % al 19 % si la teva xifra de negocis va ser inferior a 250.000 €, i qui surt a retornar a la Renda amb menys de 85.000 € pot quedar exonerat. Ho expliquem a [com es calcula l’IRPF trimestral](/ca/blog/calculo-irpf-trimestral).
+- **Dates de la Renda:** del 6 d’abril al 30 de juny per internet; per telèfon des del 5 de maig i a les oficines des de l’1 de juny.
 
 ## Què passa si se’t passa un termini?
 

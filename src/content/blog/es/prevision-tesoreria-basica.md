@@ -5,11 +5,14 @@ title: 'Previsión de tesorería básica para no quedarte sin liquidez'
 description: 'Tener beneficio en el papel y tener dinero en el banco son dos cosas distintas - la tesorería es la que te deja pagar nóminas.'
 cat: finanzas
 date: 2026-10-23
+updatedDate: 2026-12-24
+seoTitle: 'Previsión de tesorería (cash flow) para autónomos y pymes'
+seoDescription: 'Cómo hacer una previsión de tesorería o cash flow sencilla para no quedarte sin liquidez: por qué beneficio y caja no son lo mismo, qué incluir y cómo usarla cada mes.'
 ---
 
 ## Se puede tener beneficio y quedarte sin dinero al mismo tiempo
 
-Es uno de los sustos más comunes en negocios que crecen rápido: la cuenta de resultados dice que ganas dinero, pero un mes concreto no llegas a pagar nóminas o proveedores. No es una contradicción - es la diferencia entre **beneficio contable** y **caja real**.
+Es uno de los sustos más comunes en negocios que crecen rápido: la cuenta de resultados dice que ganas dinero, pero un mes concreto no llegas a pagar nóminas o proveedores. No es una contradicción - es la diferencia entre **beneficio contable** y **caja real**. Lo que vigila la caja es la **previsión de tesorería**, lo que en inglés se llama *cash flow forecast*: una tabla con el dinero que va a entrar y salir cada mes.
 
 ## Por qué pasan cosas distintas
 

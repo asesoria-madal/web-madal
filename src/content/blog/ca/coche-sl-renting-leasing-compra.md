@@ -5,7 +5,7 @@ title: 'Cotxe per a una SL: compra, rènting o lísing?'
 description: "Comparem compra, rènting i lísing amb un exemple a 4 anys i xifres d'estalvi fiscal, per saber quina et convé segons el teu cas."
 cat: fiscalidad
 date: 2026-09-06
-updatedDate: 2026-09-24
+updatedDate: 2026-12-24
 draft: false
 sources:
   - label: 'Ley 27/2014 del Impuesto sobre Sociedades, art. 12 - amortització de l’immobilitzat'
@@ -14,6 +14,8 @@ sources:
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328'
   - label: 'Ley 35/2006 del IRPF, arts. 42 i 43 - retribució en espècie: valoració del vehicle cedit al treballador o administrador'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764'
+  - label: 'Real Decreto 634/2015, Reglament de l''Impost sobre Societats, art. 4 - amortització d''elements adquirits usats (fins al doble del coeficient de taules)'
+    url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-8029'
   - label: 'Ley 37/1992 del IVA, art. 95 - deducció del 50% (o del 100%) de les quotes suportades del vehicle'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740'
 ---
@@ -41,6 +43,16 @@ En el rènting pagues una quota mensual que inclou el lloguer més serveis (asse
 ## L'IVA és el mateix en les tres
 
 Compris, facis lísing o rènting, l'IVA suportat del vehicle (i del seu combustible i manteniment) es dedueix al **50%** per presumpció legal, tret que provis més afectació o siguis a la llista del 100% (taxi, autoescola, comercials, transport, vigilància). Ho expliquem en detall a [quant et pots desgravar del cotxe](/ca/blog/deducir-coche-autonomo). Canvia el *quan* suportes aquest IVA: de cop en la compra, repartit en lísing, mes a mes en rènting.
+
+## I si és de segona mà?
+
+Comprar un cotxe usat per a la SL pot sortir a compte, sobretot si vols desemborsar menys. Canvien tres coses:
+
+- **S'amortitza més de pressa.** Per als elements adquirits usats, el Reglament de l'Impost sobre Societats permet amortitzar fins al **doble** del coeficient màxim de taules (en turismes, fins al 32 % anual en lloc del 16 %), calculat sobre el que t'ha costat. Així recuperes fiscalment la inversió en menys anys.
+- **L'IVA depèn de a qui el compris.** Si el compres a un **particular**, no hi ha IVA per deduir: pagues l'Impost sobre Transmissions Patrimonials, que forma part del cost del cotxe. Si el compres a un **concessionari**, el pot vendre amb IVA normal (deduïble com en un cotxe nou, normalment al 50 %) o pel règim especial de béns usats, en què la factura no porta l'IVA desglossat i **no pots deduir res**. Pregunta abans com te'l facturaran.
+- **El manteniment pesa més.** Un cotxe amb anys i quilòmetres tindrà més reparacions. Són despesa deduïble en la part afecta, però són caixa.
+
+Si tens tresoreria i el faràs servir uns quants anys, un bon cotxe de segona mà sol ser l'opció més barata en cost total. Si prefereixes quota fixa i no preocupar-te d'avaries, el rènting continua guanyant en tranquil·litat.
 
 ## Un exemple amb números, a 4 anys
 

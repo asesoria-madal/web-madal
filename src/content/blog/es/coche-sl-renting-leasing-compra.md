@@ -5,7 +5,7 @@ title: 'Coche para una SL: ¿compra, renting o leasing?'
 description: 'Comparamos compra, renting y leasing con un ejemplo a 4 años y cifras de ahorro fiscal, para saber cuál te conviene según tu caso.'
 cat: fiscalidad
 date: 2026-09-06
-updatedDate: 2026-09-24
+updatedDate: 2026-12-24
 draft: false
 sources:
   - label: 'Ley 27/2014 del Impuesto sobre Sociedades, art. 12 - amortización del inmovilizado'
@@ -14,6 +14,8 @@ sources:
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328'
   - label: 'Ley 35/2006 del IRPF, arts. 42 y 43 - retribución en especie: valoración del vehículo cedido al trabajador o administrador'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764'
+  - label: 'Real Decreto 634/2015, Reglamento del Impuesto sobre Sociedades, art. 4 - amortización de elementos adquiridos usados (hasta el doble del coeficiente de tablas)'
+    url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-8029'
   - label: 'Ley 37/1992 del IVA, art. 95 - deducción del 50% (o del 100%) de las cuotas soportadas del vehículo'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740'
 ---
@@ -41,6 +43,16 @@ En el renting pagas una cuota mensual que incluye el alquiler más servicios (se
 ## El IVA es el mismo en las tres
 
 Compres, hagas leasing o renting, el IVA soportado del vehículo (y de su combustible y mantenimiento) se deduce al **50%** por presunción legal, salvo que pruebes mayor afectación o estés en la lista del 100% (taxi, autoescuela, comerciales, transporte, vigilancia). Lo explicamos en detalle en [cuánto te puedes desgravar del coche](/blog/deducir-coche-autonomo). Cambia el *cuándo* soportas ese IVA: de golpe en la compra, repartido en leasing, mes a mes en renting.
+
+## ¿Y si es de segunda mano?
+
+Comprar un coche usado para la SL puede salir rentable, sobre todo si buscas desembolsar menos. Cambian tres cosas:
+
+- **Se amortiza más rápido.** Para elementos adquiridos usados, la normativa del Impuesto de Sociedades permite amortizar hasta el **doble** del coeficiente máximo de tablas (en turismos, hasta el 32 % anual en lugar del 16 %), calculado sobre lo que te ha costado. Así recuperas fiscalmente la inversión en menos años.
+- **El IVA depende de a quién se lo compres.** Si lo compras a un **particular**, no hay IVA que deducir: pagas el Impuesto sobre Transmisiones Patrimoniales, que forma parte del coste del coche. Si lo compras a un **concesionario**, puede venderlo con IVA normal (deducible como en un coche nuevo, normalmente al 50 %) o por el régimen especial de bienes usados, en el que la factura no lleva IVA desglosado y **no puedes deducir nada**. Pregunta antes cómo te lo van a facturar.
+- **El mantenimiento pesa más.** Un coche con años y kilómetros tendrá más reparaciones. Son gasto deducible en la parte afecta, pero son caja.
+
+Si tienes tesorería y vas a usarlo varios años, un buen coche de segunda mano suele ser la opción más barata en coste total. Si prefieres cuota fija y no preocuparte de averías, el renting sigue ganando en tranquilidad.
 
 ## Un ejemplo con números, a 4 años
 

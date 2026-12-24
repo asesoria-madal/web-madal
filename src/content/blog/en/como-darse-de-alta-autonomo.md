@@ -39,9 +39,9 @@ What you should avoid is working or invoicing for months without registering, be
 Registration is not just paperwork; it fixes several things that shape your taxes later:
 
 - **IAE heading** describing your activity.
-- **Income tax regime:** direct estimation or modules, if your activity allows it (see [direct estimation vs modules](/blog/estimacion-directa-vs-modulos)).
-- **Contribution base or bracket** according to your expected net income, and whether you qualify for the **flat rate**, which must be requested in the registration itself (see [flat rate in 2026](/blog/tarifa-plana-cuota-autonomos-2026)).
-- **Invoicing obligations** from day one (see [how to issue invoices correctly](/blog/como-emitir-facturas-correctamente)).
+- **Income tax regime:** direct estimation or modules, if your activity allows it (see [direct estimation vs modules](/en/blog/estimacion-directa-vs-modulos)).
+- **Contribution base or bracket** according to your expected net income, and whether you qualify for the **flat rate**, which must be requested in the registration itself (see [flat rate in 2026](/en/blog/tarifa-plana-cuota-autonomos-2026)).
+- **Invoicing obligations** from day one (see [how to issue invoices correctly](/en/blog/como-emitir-facturas-correctamente)).
 
 ## How we do it
 
@@ -59,10 +59,10 @@ Usually **one or two business days** from the moment we have your complete paper
 
 **Registration has no separate fee** if you stay with us for at least 6 months (otherwise it is €40 + VAT). It is included in every freelancer plan, including **Debut**, designed for people who have just registered or are about to: **€35 + VAT per month for the first 6 months and €45 + VAT for months 7 to 12**, with full tax and accounting scope, the welcome call, up to 20 invoices a month and contact by email. At 6 months we review your revenue: if your projected annual revenue is over €25,000 (or you go over 20 invoices a month for two months in a row), you move to the Essential plan; and at the end of the year you move to Essential or whichever plan you prefer. No minimum term.
 
-To find out what it would cost in your case, see [our plans and prices](/en/#precios) or see [how much an online gestoría costs](/blog/precio-gestoria-online-2026).
+To find out what it would cost in your case, see [our plans and prices](/en/#precios) or see [how much an online gestoría costs](/en/blog/precio-gestoria-online-2026).
 
 ## How we support you after registration
 
-Registration is only the beginning. With the Debut plan we monitor your Tax Agency notifications, file your returns and keep your accounting up to date, with your documents always available in the portal. You can also ask us any question by email without it being a separate service. If your business grows, we tell you when it makes sense to [move to an SL](/blog/autonomo-vs-sl-cuando-pasar).
+Registration is only the beginning. With the Debut plan we monitor your Tax Agency notifications, file your returns and keep your accounting up to date, with your documents always available in the portal. You can also ask us any question by email without it being a separate service. If your business grows, we tell you when it makes sense to [move to an SL](/en/blog/autonomo-vs-sl-cuando-pasar).
 
 Starting soon? Book a call and we will have everything ready even if you have not invoiced anything yet.

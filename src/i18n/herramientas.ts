@@ -2,9 +2,10 @@
 // "¿qué impuestos tengo que presentar?". Atraen búsquedas y llevan a contactar.
 //
 // Datos fiscales y de dónde salen (comprobar cada enero):
-// - Cuota de autónomos 2026: Orden PJC/297/2026 (BOE-A-2026-7296), art. 18 (tramos y bases mínimas) y
+// - Cuota de autónomos 2027 (actualizada 2026-12-24): el RDL 46/2026 (BOE-A-2026-26373, art. 3.4) prorroga para 2027
+//   las tablas y bases mínimas de 2025/2026, y el MEI sube al 1 % (DT 43.ª LGSS): 31,6 %. Base de 2026: Orden PJC/297/2026 (BOE-A-2026-7296), art. 18 (tramos y bases mínimas) y
 //   art. 37 (tipos): 28,30 % contingencias comunes + 1,30 % profesionales + 0,90 % cese + 0,10 % FP
-//   + 0,90 % MEI = 31,5 %. Cuota mínima del tramo 1: 653,59 × 31,5 % = 205,88 €.
+//   + 0,90 % MEI = 31,5 % en 2026; con el MEI al 1 %, 31,6 % en 2027. Cuota mínima del tramo 1 en 2027: 653,59 × 31,6 % = 206,53 €.
 // - Rendimiento computable para la Seguridad Social: rendimiento neto (sin restar la cuota de autónomos)
 //   menos un 7 % de gastos genéricos (3 % autónomos societarios). LGSS art. 308.
 // - Retenciones: Reglamento del IRPF (RD 439/2007), art. 95: 15 %, o 7 % el año de inicio y los dos
@@ -47,7 +48,7 @@ export const HERRAMIENTAS: Record<Locale, {
     nav: 'Herramientas',
     indice: {
       metaTitle: 'Herramientas gratis para autónomos y pymes · Asesoría Madal',
-      metaDesc: 'Calculadora de factura con IVA y retención, cuota de autónomos 2026, qué impuestos presentas y cuánto cobrar por hora o por servicio. Gratis y sin registrarte.',
+      metaDesc: 'Calculadora de factura con IVA y retención, cuota de autónomos 2027, qué impuestos presentas y cuánto cobrar por hora o por servicio. Gratis y sin registrarte.',
       eyebrow: 'Herramientas',
       title: 'Calculadoras para tus números, gratis',
       dek: 'Haz tus cuentas en un minuto, sin registrarte. Son orientativas: si quieres que lo miremos con tus datos, escríbenos.',
@@ -90,11 +91,11 @@ export const HERRAMIENTAS: Record<Locale, {
       ],
     },
     cuota: {
-      metaTitle: 'Calculadora cuota de autónomos 2026 · Asesoría Madal',
-      metaDesc: 'Calcula tu cuota de autónomos en 2026 según tus ingresos y gastos: tramo, base mínima y cuota mensual con la tabla oficial del BOE.',
-      card: 'Tu tramo y tu cuota mensual en 2026 según lo que vas a ganar, con la tabla oficial.',
-      title: 'Calculadora de cuota de autónomos 2026',
-      dek: 'Desde 2023 pagas según lo que ganas. Pon tus ingresos y gastos previstos para el año y te decimos tu tramo y tu cuota mínima, con la tabla oficial de 2026.',
+      metaTitle: 'Calculadora cuota de autónomos 2027 · Asesoría Madal',
+      metaDesc: 'Calcula tu cuota de autónomos en 2027 según tus ingresos y gastos: tramo, base mínima y cuota mensual con la tabla oficial del BOE.',
+      card: 'Tu tramo y tu cuota mensual en 2027 según lo que vas a ganar, con la tabla oficial.',
+      title: 'Calculadora de cuota de autónomos 2027',
+      dek: 'Desde 2023 pagas según lo que ganas. Pon tus ingresos y gastos previstos para el año y te decimos tu tramo y tu cuota mínima, con la tabla oficial de 2027.',
       ingresos: 'Ingresos previstos en el año (€, sin IVA)',
       gastos: 'Gastos previstos en el año (€, sin IVA)',
       gastosHint: 'Sin contar la propia cuota de autónomos.',
@@ -106,9 +107,9 @@ export const HERRAMIENTAS: Record<Locale, {
       base: 'Base mínima',
       cuotaMes: 'Cuota mínima al mes',
       cuotaAno: 'Al año',
-      tarifaPlana: 'Si es tu primera alta (o no has sido autónomo en los dos últimos años), el primer año puedes pagar la tarifa plana: unos 88 € al mes.',
+      tarifaPlana: 'Si es tu primera alta (o no has sido autónomo en los dos últimos años), el primer año puedes pagar la tarifa plana: 80 € al mes, unos 89,51 € con el MEI.',
       nota: 'A lo que ganas se le resta un 7 % de gastos genéricos (3 % si eres societario). Puedes elegir una base más alta que la mínima de tu tramo; al año siguiente la Seguridad Social regulariza con tus ingresos reales.',
-      tablaTitle: 'Tabla de tramos de 2026',
+      tablaTitle: 'Tabla de tramos de 2027',
       colTramo: 'Tramo',
       colRend: 'Rendimiento neto al mes',
       colBase: 'Base mínima',
@@ -116,7 +117,7 @@ export const HERRAMIENTAS: Record<Locale, {
       infoTitle: 'Preguntas frecuentes',
       info: [
         { q: '¿Qué pasa si me equivoco de tramo?', a: 'Al año siguiente la Seguridad Social compara con tus ingresos reales: si ganaste más, te reclama la diferencia; si ganaste menos, te devuelve lo que pagaste de más. Puedes cambiar de tramo hasta 6 veces al año.' },
-        { q: '¿El 31,5 % de dónde sale?', a: 'Es la suma de los tipos de 2026: 28,3 % de contingencias comunes, 1,3 % de profesionales, 0,9 % de cese de actividad, 0,1 % de formación profesional y 0,9 % del MEI.' },
+        { q: '¿El 31,6 % de dónde sale?', a: 'Es la suma de los tipos de 2027: 28,3 % de contingencias comunes, 1,3 % de profesionales, 0,9 % de cese de actividad, 0,1 % de formación profesional y 1 % del MEI (en 2026 era el 0,9 %, y el total, el 31,5 %).' },
         { q: '¿Y si mi rendimiento es negativo o muy bajo?', a: 'Pagas como mínimo la cuota del primer tramo de la tabla reducida. Si acabas de empezar, mira primero si puedes pedir la tarifa plana.' },
       ],
     },
@@ -169,7 +170,7 @@ export const HERRAMIENTAS: Record<Locale, {
     nav: 'Eines',
     indice: {
       metaTitle: 'Eines gratuïtes per a autònoms i pimes · Asesoría Madal',
-      metaDesc: 'Calculadora de factura amb IVA i retenció, quota d’autònoms 2026 per trams i quins impostos has de presentar. Gratis i sense registrar-te.',
+      metaDesc: 'Calculadora de factura amb IVA i retenció, quota d’autònoms 2027 per trams i quins impostos has de presentar. Gratis i sense registrar-te.',
       eyebrow: 'Eines',
       title: 'Calculadores per als teus números, gratis',
       dek: 'Fes els teus comptes en un minut, sense registrar-te. Són orientatives: si vols que ho mirem amb les teves dades, escriu-nos.',
@@ -212,11 +213,11 @@ export const HERRAMIENTAS: Record<Locale, {
       ],
     },
     cuota: {
-      metaTitle: 'Calculadora quota d’autònoms 2026 · Asesoría Madal',
-      metaDesc: 'Calcula la teva quota d’autònoms el 2026 segons els teus ingressos i despeses: tram, base mínima i quota mensual amb la taula oficial del BOE.',
-      card: 'El teu tram i la teva quota mensual el 2026 segons el que guanyaràs, amb la taula oficial.',
-      title: 'Calculadora de quota d’autònoms 2026',
-      dek: 'Des del 2023 pagues segons el que guanyes. Posa els ingressos i despeses previstos per a l’any i et diem el teu tram i la teva quota mínima, amb la taula oficial del 2026.',
+      metaTitle: 'Calculadora quota d’autònoms 2027 · Asesoría Madal',
+      metaDesc: 'Calcula la teva quota d’autònoms el 2027 segons els teus ingressos i despeses: tram, base mínima i quota mensual amb la taula oficial del BOE.',
+      card: 'El teu tram i la teva quota mensual el 2027 segons el que guanyaràs, amb la taula oficial.',
+      title: 'Calculadora de quota d’autònoms 2027',
+      dek: 'Des del 2023 pagues segons el que guanyes. Posa els ingressos i despeses previstos per a l’any i et diem el teu tram i la teva quota mínima, amb la taula oficial del 2027.',
       ingresos: 'Ingressos previstos a l’any (€, sense IVA)',
       gastos: 'Despeses previstes a l’any (€, sense IVA)',
       gastosHint: 'Sense comptar la mateixa quota d’autònoms.',
@@ -228,9 +229,9 @@ export const HERRAMIENTAS: Record<Locale, {
       base: 'Base mínima',
       cuotaMes: 'Quota mínima al mes',
       cuotaAno: 'A l’any',
-      tarifaPlana: 'Si és la teva primera alta (o no has estat autònom els dos últims anys), el primer any pots pagar la tarifa plana: uns 88 € al mes.',
+      tarifaPlana: 'Si és la teva primera alta (o no has estat autònom els dos últims anys), el primer any pots pagar la tarifa plana: 80 € al mes, uns 89,51 € amb el MEI.',
       nota: 'Al que guanyes se li resta un 7 % de despeses genèriques (3 % si ets societari). Pots triar una base més alta que la mínima del teu tram; l’any següent la Seguretat Social regularitza amb els teus ingressos reals.',
-      tablaTitle: 'Taula de trams del 2026',
+      tablaTitle: 'Taula de trams del 2027',
       colTramo: 'Tram',
       colRend: 'Rendiment net al mes',
       colBase: 'Base mínima',
@@ -238,7 +239,7 @@ export const HERRAMIENTAS: Record<Locale, {
       infoTitle: 'Preguntes freqüents',
       info: [
         { q: 'Què passa si m’equivoco de tram?', a: 'L’any següent la Seguretat Social compara amb els teus ingressos reals: si vas guanyar més, et reclama la diferència; si vas guanyar menys, et retorna el que vas pagar de més. Pots canviar de tram fins a 6 vegades l’any.' },
-        { q: 'D’on surt el 31,5 %?', a: 'És la suma dels tipus del 2026: 28,3 % de contingències comunes, 1,3 % de professionals, 0,9 % de cessament d’activitat, 0,1 % de formació professional i 0,9 % del MEI.' },
+        { q: 'D’on surt el 31,6 %?', a: 'És la suma dels tipus del 2027: 28,3 % de contingències comunes, 1,3 % de professionals, 0,9 % de cessament d’activitat, 0,1 % de formació professional i 1 % del MEI (el 2026 era el 0,9 %, i el total, el 31,5 %).' },
         { q: 'I si el meu rendiment és negatiu o molt baix?', a: 'Pagues com a mínim la quota del primer tram de la taula reduïda. Si acabes de començar, mira primer si pots demanar la tarifa plana.' },
       ],
     },
@@ -291,7 +292,7 @@ export const HERRAMIENTAS: Record<Locale, {
     nav: 'Tools',
     indice: {
       metaTitle: 'Free tools for freelancers in Spain · Asesoría Madal',
-      metaDesc: 'Invoice calculator with VAT and income tax withholding, 2026 self-employed contribution by bracket, and which tax returns you need to file. Free, no sign-up.',
+      metaDesc: 'Invoice calculator with VAT and income tax withholding, 2027 self-employed contribution by bracket, and which tax returns you need to file. Free, no sign-up.',
       eyebrow: 'Tools',
       title: 'Free calculators for your numbers',
       dek: 'Do the maths in a minute, no sign-up needed. The results are a guide: if you want us to look at your own figures, get in touch.',
@@ -334,11 +335,11 @@ export const HERRAMIENTAS: Record<Locale, {
       ],
     },
     cuota: {
-      metaTitle: 'Spain self-employed contribution 2026 · Asesoría Madal',
-      metaDesc: 'Work out your 2026 self-employed Social Security contribution from your income and expenses: bracket, minimum base and monthly payment, using the official BOE table.',
-      card: 'Your bracket and monthly contribution in 2026 based on what you expect to earn, using the official table.',
-      title: 'Self-employed contribution calculator 2026',
-      dek: 'Since 2023 you pay according to what you earn. Enter your expected income and expenses for the year and we’ll show your bracket and minimum contribution, using the official 2026 table.',
+      metaTitle: 'Spain self-employed contribution 2027 · Asesoría Madal',
+      metaDesc: 'Work out your 2027 self-employed Social Security contribution from your income and expenses: bracket, minimum base and monthly payment, using the official BOE table.',
+      card: 'Your bracket and monthly contribution in 2027 based on what you expect to earn, using the official table.',
+      title: 'Self-employed contribution calculator 2027',
+      dek: 'Since 2023 you pay according to what you earn. Enter your expected income and expenses for the year and we’ll show your bracket and minimum contribution, using the official 2027 table.',
       ingresos: 'Expected income for the year (€, before VAT)',
       gastos: 'Expected expenses for the year (€, before VAT)',
       gastosHint: 'Not counting the self-employed contribution itself.',
@@ -350,9 +351,9 @@ export const HERRAMIENTAS: Record<Locale, {
       base: 'Minimum base',
       cuotaMes: 'Minimum monthly contribution',
       cuotaAno: 'Per year',
-      tarifaPlana: 'If this is your first registration (or you haven’t been self-employed in the last two years), in your first year you can pay the flat rate: about €88 a month.',
+      tarifaPlana: 'If this is your first registration (or you haven’t been self-employed in the last two years), in your first year you can pay the flat rate: €80 a month, about €89.51 with the MEI.',
       nota: 'A 7% allowance for general expenses is deducted from your earnings (3% for company self-employed workers). You can choose a higher base than your bracket’s minimum; the following year Social Security adjusts it to your actual income.',
-      tablaTitle: '2026 bracket table',
+      tablaTitle: '2027 bracket table',
       colTramo: 'Bracket',
       colRend: 'Monthly net earnings',
       colBase: 'Minimum base',
@@ -360,7 +361,7 @@ export const HERRAMIENTAS: Record<Locale, {
       infoTitle: 'Frequently asked questions',
       info: [
         { q: 'What if I pick the wrong bracket?', a: 'The following year Social Security compares it with your actual income: if you earned more, it claims the difference; if you earned less, it refunds what you overpaid. You can change bracket up to 6 times a year.' },
-        { q: 'Where does the 31.5% come from?', a: 'It is the sum of the 2026 rates: 28.3% common contingencies, 1.3% occupational contingencies, 0.9% cessation of activity, 0.1% vocational training and 0.9% for the MEI (intergenerational equity mechanism).' },
+        { q: 'Where does the 31.6% come from?', a: 'It is the sum of the 2027 rates: 28.3% common contingencies, 1.3% occupational contingencies, 0.9% cessation of activity, 0.1% vocational training and 1% for the MEI (intergenerational equity mechanism). In 2026 the MEI was 0.9% and the total 31.5%.' },
         { q: 'What if my earnings are negative or very low?', a: 'You pay at least the contribution of the first bracket of the reduced table. If you are just starting, first check whether you can apply for the flat rate.' },
       ],
     },
@@ -411,8 +412,8 @@ export const HERRAMIENTAS: Record<Locale, {
   },
 };
 
-// Tramos de 2026 (Orden PJC/297/2026, art. 18): [hasta (rendimiento mensual), base mínima]. El último no tiene tope.
-export const TRAMOS_2026: { tabla: 'reducida' | 'general'; n: number; desde: number; hasta: number | null; base: number }[] = [
+// Tramos de 2027 = los de 2026 (Orden PJC/297/2026, art. 18), prorrogados por el RDL 46/2026, art. 3.4: [hasta (rendimiento mensual), base mínima]. El último no tiene tope.
+export const TRAMOS_2027: { tabla: 'reducida' | 'general'; n: number; desde: number; hasta: number | null; base: number }[] = [
   { tabla: 'reducida', n: 1, desde: 0, hasta: 670, base: 653.59 },
   { tabla: 'reducida', n: 2, desde: 670, hasta: 900, base: 718.95 },
   { tabla: 'reducida', n: 3, desde: 900, hasta: 1166.7, base: 849.67 },
@@ -429,7 +430,7 @@ export const TRAMOS_2026: { tabla: 'reducida' | 'general'; n: number; desde: num
   { tabla: 'general', n: 11, desde: 4050, hasta: 6000, base: 1732.03 },
   { tabla: 'general', n: 12, desde: 6000, hasta: null, base: 1928.1 },
 ];
-export const TIPO_RETA_2026 = 0.315;
+export const TIPO_RETA_2027 = 0.316;
 
 export const RUTAS_HERRAMIENTAS = {
   factura: '/herramientas/calculadora-factura',

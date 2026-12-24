@@ -39,9 +39,9 @@ El que sí convé evitar és treballar o facturar durant mesos sense alta, perqu
 L'alta no és només «omplir papers»; fixa diverses coses que després condicionen els teus impostos:
 
 - **Epígraf de l'IAE** que descriu la teva activitat.
-- **Règim d'IRPF:** estimació directa o mòduls si la teva activitat ho permet (vegeu [estimació directa vs mòduls](/blog/estimacion-directa-vs-modulos)).
-- **Base de cotització o tram** segons el rendiment net que preveus, i si et correspon la **tarifa plana**, que s'ha de demanar en el mateix tràmit d'alta (vegeu [tarifa plana el 2026](/blog/tarifa-plana-cuota-autonomos-2026)).
-- **Obligacions de facturació** des del primer dia (vegeu [com emetre factures correctament](/blog/como-emitir-facturas-correctamente)).
+- **Règim d'IRPF:** estimació directa o mòduls si la teva activitat ho permet (vegeu [estimació directa vs mòduls](/ca/blog/estimacion-directa-vs-modulos)).
+- **Base de cotització o tram** segons el rendiment net que preveus, i si et correspon la **tarifa plana**, que s'ha de demanar en el mateix tràmit d'alta (vegeu [tarifa plana el 2026](/ca/blog/tarifa-plana-cuota-autonomos-2026)).
+- **Obligacions de facturació** des del primer dia (vegeu [com emetre factures correctament](/ca/blog/como-emitir-facturas-correctamente)).
 
 ## Com ho fem nosaltres
 
@@ -59,10 +59,10 @@ Normalment **un o dos dies laborables** des que tenim la teva documentació comp
 
 **L'alta no té tarifa a part** si et quedes amb nosaltres almenys 6 mesos (si no, són 40 € + IVA). Va inclosa a totes les quotes d'autònom, també al pla **Debut**, pensat per a qui acaba de donar-se d'alta o hi està a punt: **35 € + IVA al mes els 6 primers mesos i 45 € + IVA del 7 al 12**, amb abast fiscal i comptable complet, la trucada de benvinguda, fins a 20 factures al mes i contacte per email. Als 6 mesos revisem la teva facturació: si la teva projecció anual supera els 25.000 € (o passes de 20 factures al mes dos mesos seguits), passes al pla Essencial; i en acabar l'any passes a Essencial o al pla que prefereixis. Sense permanència.
 
-Si vols saber quant costaria en el teu cas, consulta [els nostres plans i preus](/ca/#precios) o mira [quant costa una gestoria en línia](/blog/precio-gestoria-online-2026).
+Si vols saber quant costaria en el teu cas, consulta [els nostres plans i preus](/ca/#precios) o mira [quant costa una gestoria en línia](/ca/blog/precio-gestoria-online-2026).
 
 ## Com t'acompanyem després de l'alta
 
-L'alta és només el principi. Amb el pla Debut vigilem les teves notificacions de l'AEAT, presentem els teus models i mantenim la teva comptabilitat al dia, amb els teus documents sempre disponibles al portal. I pots preguntar-nos qualsevol dubte per email sense que sigui una gestió a part. Si més endavant el teu negoci creix, t'avisem de quan convé [passar a SL](/blog/autonomo-vs-sl-cuando-pasar).
+L'alta és només el principi. Amb el pla Debut vigilem les teves notificacions de l'AEAT, presentem els teus models i mantenim la teva comptabilitat al dia, amb els teus documents sempre disponibles al portal. I pots preguntar-nos qualsevol dubte per email sense que sigui una gestió a part. Si més endavant el teu negoci creix, t'avisem de quan convé [passar a SL](/ca/blog/autonomo-vs-sl-cuando-pasar).
 
 Començaràs aviat? Reserva una trucada i ho deixem tot a punt encara que encara no hagis facturat res.
