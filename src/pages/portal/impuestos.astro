@@ -3,7 +3,7 @@
 // Lee la base de Notion «Impuestos» (una fila por cliente, columnas por modelo) a través del workflow de n8n
 // «Panel de impuestos» (webhook panel-impuestos, con la sesión de Supabase). Solo lee: lo que se cambia, se cambia en Notion.
 // Indicadores elegidos (de la campaña elegida, por defecto la más reciente):
-//   - clientes por estado (Pendiente → Se puede preparar → Revisar contabilidad (→ Revisar contabilidad Edurne) → Contabilidad revisada → Preparado → Borradores enviados, y NA);
+//   - clientes por estado (Pendiente → Se puede preparar → Revisar contabilidad (→ Revisar contabilidad Edurne) → Contabilidad revisada → Preparar borradores → Revisar borradores → Borradores enviados, y NA);
 //   - modelos presentados sobre los que hay que presentar;
 //   - pendientes de respuesta del cliente (Borrador enviado) y aceptados sin presentar;
 //   - importes: a ingresar (de ellos, domiciliado) y a devolver o compensar;
@@ -124,10 +124,10 @@ export const prerender = true;
   const URL_PANEL = 'https://n8n.asesoriamadal.es/webhook/panel-impuestos';
   const MODS = ['303', '130', '131', '111', '115', '123', '216', '349', '202'];
   // Mismos estados y orden que la base de Notion
-  const ESTADOS = ['Pendiente', 'Se puede preparar', 'Revisar contabilidad', 'Revisar contabilidad Edurne', 'Contabilidad revisada', 'Preparado', 'Borradores enviados', 'NA'];
+  const ESTADOS = ['Pendiente', 'Se puede preparar', 'Revisar contabilidad', 'Revisar contabilidad Edurne', 'Contabilidad revisada', 'Preparar borradores', 'Revisar borradores', 'Borradores enviados', 'NA'];
   const ESTADOS_MODELO = ['Pendiente', 'Borrador enviado', 'Aceptado', 'Presentado', 'NA'];
   const COLOR: Record<string, string> = {
-    'Pendiente': '#b0a89c', 'Se puede preparar': '#c27c0e', 'Revisar contabilidad': '#c2477a', 'Revisar contabilidad Edurne': '#b3261e', 'Contabilidad revisada': '#2f6fb0', 'Preparado': '#7b4fb8', 'Borradores enviados': '#1f5c58', 'NA': '#d8d2c8',
+    'Pendiente': '#b0a89c', 'Se puede preparar': '#c27c0e', 'Revisar contabilidad': '#c2477a', 'Revisar contabilidad Edurne': '#b3261e', 'Contabilidad revisada': '#2f6fb0', 'Preparar borradores': '#7b4fb8', 'Revisar borradores': '#8a5a2b', 'Borradores enviados': '#1f5c58', 'NA': '#d8d2c8',
     'Borrador enviado': '#2f6fb0', 'Aceptado': '#7b4fb8', 'Presentado': '#2e8540',
   };
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

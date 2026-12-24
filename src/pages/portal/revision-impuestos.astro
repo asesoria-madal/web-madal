@@ -49,6 +49,7 @@ export const prerender = true;
         <div id="ri-secciones"></div>
         <div class="ri-marca">
           <label class="ri-check"><input type="checkbox" id="ri-ok-conta" disabled> Contabilidad revisada</label>
+          <span id="ri-contador" class="ri-sub"></span>
           <span id="ri-estado" class="ri-sub"></span>
           <details class="ri-edurne">
             <summary>Que lo mire Edurne</summary>
@@ -59,10 +60,9 @@ export const prerender = true;
         </div>
 
         <h2 class="ri-paso">Paso 2 · Borradores</h2>
-        <p id="ri-paso2-espera" class="ri-sub" hidden>Primero revisad la contabilidad y marcadla como revisada. Después sacad los borradores en Cegid.</p>
+        <p id="ri-paso2-espera" class="ri-sub" hidden>La contabilidad todavía no está marcada como revisada: hasta entonces no se pueden enviar los borradores.</p>
         <div id="ri-paso2">
           <div id="ri-borradores"></div>
-          <div class="ri-marca"><label class="ri-check"><input type="checkbox" id="ri-ok-borr" disabled> Borradores revisados</label></div>
         </div>
         <div id="ri-envio" class="ri-envio" hidden>
           <div>
@@ -125,6 +125,10 @@ export const prerender = true;
   .ri-envio h3 { margin: 0; }
   .ri-envio .ri-msg { flex-basis: 100%; margin: 0; }
   .ri-msg.ok { color: #1f6b4a; }
+  .ri-correo { display: flex; flex-direction: column; gap: 0.5rem; max-width: 640px; margin-top: 0.6rem; }
+  .ri-correo textarea { font: inherit; font-size: 0.92rem; padding: 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .ri-sec.hecho { opacity: 0.65; }
+  .ri .ri-hecho { flex: 0 0 auto; white-space: nowrap; }
   .ri h2.ri-paso { font-size: 1.1rem; margin-top: 1.6rem; }
   .ri-marca { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; margin-top: 0.8rem; padding: 0.8rem 1rem; border: 1px dashed var(--line); border-radius: 10px; }
   .ri-marca .ri-msg { flex-basis: 100%; margin: 0; }
@@ -138,8 +142,8 @@ export const prerender = true;
 
   type Fila = { estado: string; texto: string; factura?: { libro: string; registro: string; numero: string; fecha: string; tercero: string; nif: string; total: number } };
   type Tabla = { concepto: string; libro: number | null; cuenta: number | null; diferencia: number; ok: boolean };
-  type Seccion = { id: string; titulo: string; explicacion: string; estado: string; resumen: string; filas: Fila[]; tabla?: Tabla[]; columnas?: { libro?: string | null; cuenta?: string | null; diferencia?: string | null } };
-  type Resultado = { error?: string; cliente: { id: string; nombre: string; tipo: string; empresa: number }; secciones: Seccion[];
+  type Seccion = { id: string; titulo: string; explicacion: string; estado: string; resumen: string; filas: Fila[]; faltan?: { proveedor: string; meses: number[] }[]; tabla?: Tabla[]; columnas?: { libro?: string | null; cuenta?: string | null; diferencia?: string | null } };
+  type Resultado = { error?: string; cliente: { id: string; nombre: string; tipo: string; empresa: number; email?: string; idioma?: string }; secciones: Seccion[];
     resumen: { anio: number; trimestre: number; facturas: number; emitidas: number; recibidas: number; revisar: number; avisos: number; ok: number }; incompleto?: boolean; generado: string };
 
   const URL_REVISION = 'https://n8n.asesoriamadal.es/webhook/revision-impuestos';
@@ -149,14 +153,47 @@ export const prerender = true;
   let ultimo: Resultado | null = null;
   // Estado del cliente en la base «Impuestos» de Notion para el trimestre revisado; '' si no se puede marcar.
   let estado = '';
+  // Comprobaciones ya marcadas como revisadas: sección → fecha.
+  let checks: Record<string, string> = {};
   const URL_MARCAR = 'https://n8n.asesoriamadal.es/webhook/marcar-revision-impuestos';
-  const CONTA_OK = ['Contabilidad revisada', 'Preparado', 'Borradores enviados'];
-  const BORR_OK = ['Preparado', 'Borradores enviados'];
+  const CONTA_OK = ['Contabilidad revisada', 'Preparar borradores', 'Revisar borradores', 'Borradores enviados'];
 
   const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const eur = (n: number | null | undefined) => (n === null || n === undefined) ? '' : n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const chip = (e: string) => `<span class="ri-chip e-${esc(e)}">${esc(ETIQUETA[e] || e)}</span>`;
   function mensaje(t: string, clase: 'mal' | 'info') { const p = $('ri-msg'); p.hidden = !t; p.textContent = t; p.className = 'ri-msg ' + clase; }
+
+  // Correo al cliente, en su idioma, por las facturas de cada mes que no han llegado. No se envía solo: se abre en el
+  // correo de quien revisa, que lo puede cambiar antes.
+  const MES: Record<string, string[]> = {
+    es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    ca: ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  };
+  const CORREO: Record<string, { asunto: string; hola: string; intro: string; final: string; firma: string }> = {
+    es: { asunto: 'Nos falta alguna factura de este trimestre', hola: 'Hola', intro: 'Revisando tu trimestre hemos visto que no nos has subido estas facturas:', final: '¿Puedes revisarlo y subirlas a tu área de clientes? Si ese mes no hubo factura o ya no trabajas con ese proveedor, dínoslo.', firma: 'Gracias,\nAsesoría Madal' },
+    ca: { asunto: "Ens falta alguna factura d'aquest trimestre", hola: 'Hola', intro: 'Revisant el teu trimestre hem vist que no ens has pujat aquestes factures:', final: "Pots revisar-ho i pujar-les a la teva àrea de clients? Si aquell mes no hi va haver factura o ja no treballes amb aquest proveïdor, digues-nos-ho.", firma: 'Gràcies,\nAsesoría Madal' },
+    en: { asunto: 'We are missing some invoices for this quarter', hola: 'Hi', intro: "While reviewing your quarter we noticed you haven't uploaded these invoices:", final: "Could you check and upload them to your client area? If there was no invoice that month or you no longer work with that supplier, please let us know.", firma: 'Thank you,\nAsesoría Madal' },
+  };
+  function correoFaltan(r: Resultado, faltan: { proveedor: string; meses: number[] }[]) {
+    const l = CORREO[r.cliente.idioma || 'es'] ? r.cliente.idioma || 'es' : 'es';
+    const t = CORREO[l];
+    const nombre = r.cliente.tipo === 'sl' ? '' : ' ' + r.cliente.nombre.split(' ')[0];
+    const texto = `${t.hola}${nombre},\n\n${t.intro}\n${faltan.map((f) => `- ${f.proveedor}: ${f.meses.map((m) => MES[l][m - 1]).join(', ')}`).join('\n')}\n\n${t.final}\n\n${t.firma}`;
+    return `<div class="ri-correo">
+      <p class="ri-sub">Correo para ${esc(r.cliente.email || 'el cliente (su ficha no tiene correo)')}, en ${l === 'ca' ? 'catalán' : l === 'en' ? 'inglés' : 'castellano'}. Podéis cambiarlo antes de enviarlo.</p>
+      <input id="ri-asunto" type="text" value="${esc(t.asunto)}">
+      <textarea id="ri-texto" rows="11">${esc(texto)}</textarea>
+      <div class="ri-acciones"><button type="button" class="ri-btn" data-correo="abrir">Abrir en el correo</button><button type="button" class="ri-btn-sec" data-correo="copiar">Copiar texto</button></div>
+    </div>`;
+  }
+  function accionCorreo(e: Event) {
+    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-correo]');
+    if (!boton || !ultimo) return;
+    const asunto = ($('ri-asunto') as HTMLInputElement).value, texto = ($('ri-texto') as HTMLTextAreaElement).value;
+    if (boton.dataset.correo === 'copiar') { void navigator.clipboard.writeText(texto).then(() => { boton.textContent = 'Copiado'; }); return; }
+    location.href = `mailto:${encodeURIComponent(ultimo.cliente.email || '')}?bcc=contacto@asesoriamadal.es&subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}`;
+  }
 
   function pintar() {
     const r = ultimo; if (!r) return;
@@ -168,9 +205,14 @@ export const prerender = true;
       r.incompleto && `<span class="ri-chip e-aviso">Cegid no ha devuelto todas las facturas: puede faltar algo</span>`].filter(Boolean).join('');
     const orden = ['revisar', 'aviso', 'info', 'ok'];
     const secs = [...r.secciones].sort((a, b) => orden.indexOf(a.estado) - orden.indexOf(b.estado)).filter((s) => verOk || s.estado !== 'ok');
+    // Al repintar no se pierde lo abierto ni lo que se haya escrito en el correo al cliente.
+    const abiertas = new Map([...document.querySelectorAll<HTMLDetailsElement>('.ri-sec')].map((d) => [d.dataset.id || '', d.open]));
+    const escrito = { asunto: (document.getElementById('ri-asunto') as HTMLInputElement | null)?.value, texto: (document.getElementById('ri-texto') as HTMLTextAreaElement | null)?.value };
     const bloque = (s: Seccion) => `
-      <details class="ri-sec" ${s.estado === 'revisar' || s.estado === 'aviso' ? 'open' : ''}>
-        <summary>${chip(s.estado)}<h3>${esc(s.titulo)}</h3><span class="ri-sec-res">${esc(s.resumen)}</span></summary>
+      <details class="ri-sec${checks[s.id] ? ' hecho' : ''}" data-id="${esc(s.id)}" ${abiertas.has(s.id) ? (abiertas.get(s.id) ? 'open' : '') : (s.estado === 'revisar' || s.estado === 'aviso') && !checks[s.id] ? 'open' : ''}>
+        <summary>${chip(s.estado)}<h3>${esc(s.titulo)}</h3><span class="ri-sec-res">${esc(s.resumen)}</span>
+          <label class="ri-check ri-hecho"><input type="checkbox" data-check="${esc(s.id)}" ${checks[s.id] ? 'checked' : ''}> Revisado${checks[s.id] ? ' el ' + new Date(checks[s.id]).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : ''}</label>
+        </summary>
         <div class="ri-sec-cuerpo">
           <p class="ri-explica">${esc(s.explicacion)}</p>
           ${s.tabla && s.tabla.length ? (() => {
@@ -180,20 +222,22 @@ export const prerender = true;
             ${s.tabla.map((t) => `<tr><td>${esc(t.concepto)}</td>${col.libro !== null ? `<td class="num">${eur(t.libro)}</td>` : ''}${col.cuenta !== null ? `<td class="num">${eur(t.cuenta)}</td>` : ''}${col.diferencia !== null ? `<td class="num ${t.ok ? '' : 'mal'}">${t.ok ? 'Cuadra' : eur(t.diferencia)}</td>` : ''}</tr>`).join('')}
           </tbody></table></div>`; })() : ''}
           ${s.filas.length ? `<ul class="ri-filas">${s.filas.map((f) => `<li>${chip(f.estado)}<span>${esc(f.texto)}</span></li>`).join('')}</ul>` : ''}
+          ${s.faltan && s.faltan.length ? correoFaltan(r, s.faltan) : ''}
         </div>
       </details>`;
     const conta = secs.filter((s) => s.id !== 'borradores');
     $('ri-secciones').innerHTML = conta.length ? conta.map(bloque).join('') : '<p class="ri-sub">Todo está bien. Marca «Ver también lo que está bien» para ver el detalle.</p>';
     const borradores = r.secciones.find((s) => s.id === 'borradores');
     $('ri-borradores').innerHTML = borradores ? bloque(borradores) : '';
-    // Los borradores se miran después de la contabilidad. Sin fila en Notion (otro trimestre) no se frena nada.
+    if (escrito.texto !== undefined && $('ri-texto')) { ($('ri-asunto') as HTMLInputElement).value = escrito.asunto || ''; ($('ri-texto') as HTMLTextAreaElement).value = escrito.texto; }
+    const porRevisar = r.secciones.filter((s) => s.id !== 'borradores' && (s.estado === 'revisar' || s.estado === 'aviso'));
+    $('ri-contador').textContent = porRevisar.length ? `${porRevisar.filter((s) => checks[s.id]).length} de ${porRevisar.length} comprobaciones con avisos, revisadas` : '';
+    // Los borradores se miran después de la contabilidad: se ven siempre, pero no se envían antes.
     const espera = !!estado && estado !== 'NA' && !CONTA_OK.includes(estado);
-    $('ri-paso2').hidden = espera;
     $('ri-paso2-espera').hidden = !espera;
-    const chkConta = $('ri-ok-conta') as HTMLInputElement, chkBorr = $('ri-ok-borr') as HTMLInputElement;
+    const chkConta = $('ri-ok-conta') as HTMLInputElement;
     const fijo = !estado || estado === 'Borradores enviados' || estado === 'NA';
     chkConta.checked = CONTA_OK.includes(estado); chkConta.disabled = fijo;
-    chkBorr.checked = BORR_OK.includes(estado); chkBorr.disabled = fijo;
     ($('ri-edurne') as HTMLButtonElement).disabled = fijo;
     $('ri-estado').textContent = estado ? `En Notion: ${estado}` : '';
     // Envío de los borradores al cliente: solo si hay borradores de este trimestre en su carpeta.
@@ -206,18 +250,20 @@ export const prerender = true;
 
   function avisoMarca(t: string, clase: 'mal' | 'info' | 'ok') { const p = $('ri-marca-msg'); p.hidden = !t; p.textContent = t; p.className = 'ri-msg ' + clase; }
 
-  async function marcar(accion: string, nota = '') {
+  async function marcar(accion: string, nota = '', seccion = '') {
     const r = ultimo; if (!r) return;
-    if (accion !== 'leer') avisoMarca('Guardando…', 'info');
+    const callada = accion === 'leer' || accion === 'borradores-guardados' || accion === 'check' || accion === 'uncheck';
+    if (!callada) avisoMarca('Guardando…', 'info');
     try {
       const { data: { session } } = await supabase!.auth.getSession();
-      const q = new URLSearchParams({ cliente: r.cliente.id, anio: String(r.resumen.anio), trimestre: String(r.resumen.trimestre), accion, nota });
+      const q = new URLSearchParams({ cliente: r.cliente.id, anio: String(r.resumen.anio), trimestre: String(r.resumen.trimestre), accion, nota, seccion });
       const resp = await fetch(`${URL_MARCAR}?${q}`, { headers: { Authorization: `Bearer ${session?.access_token}` } });
-      const x = (await resp.json().catch(() => ({ error: 'Respuesta no válida de n8n.' }))) as { estado?: string; error?: string };
+      const x = (await resp.json().catch(() => ({ error: 'Respuesta no válida de n8n.' }))) as { estado?: string; error?: string; checks?: Record<string, string> };
       if (ultimo !== r) return;
+      if (x.checks) checks = x.checks;
       if (!resp.ok || x.error) { avisoMarca(x.error || 'No se ha podido guardar.', 'mal'); pintar(); return; }
-      estado = x.estado || '';
-      avisoMarca(accion === 'edurne' ? 'Pasado a Edurne, con la nota en Notion.' : accion === 'leer' ? '' : 'Guardado en Notion.', 'ok');
+      if (x.estado) estado = x.estado;
+      avisoMarca(accion === 'edurne' ? 'Pasado a Edurne, con la nota en Notion.' : callada ? '' : 'Guardado en Notion.', 'ok');
       if (accion === 'edurne') ($('ri-nota') as HTMLTextAreaElement).value = '';
       pintar();
     } catch {
@@ -282,10 +328,13 @@ export const prerender = true;
       if (!resp.ok || r.error) { mensaje(r.error || 'No se ha podido revisar.', 'mal'); return; }
       ultimo = r;
       estado = '';
+      checks = {};
       mensaje('', 'info');
       avisoMarca('', 'info');
       pintar();
-      void marcar('leer');
+      // Si ya están los PDF de los borradores, el cliente pasa a «Revisar borradores».
+      const b = r.secciones.find((s) => s.id === 'borradores');
+      void marcar(b && !/^No hay borradores/.test(b.resumen) ? 'borradores-guardados' : 'leer');
       try { localStorage.setItem('ri-ultimo', JSON.stringify({ cliente, anio, trimestre })); } catch { /* sin almacenamiento */ }
     } catch {
       mensaje('No se ha podido conectar con n8n. Vuelve a probar.', 'mal');
@@ -318,10 +367,19 @@ export const prerender = true;
     } catch { /* nada guardado */ }
     $('ri-form').addEventListener('submit', (e) => void revisar(e));
     $('ri-ver-ok').addEventListener('change', pintar);
+    $('ri-secciones').addEventListener('click', accionCorreo);
+    $('ri-resultado').addEventListener('change', (e) => {
+      const c = e.target as HTMLInputElement;
+      if (c.dataset.check) void marcar(c.checked ? 'check' : 'uncheck', '', c.dataset.check);
+    });
     $('ri-excel').addEventListener('click', descargarExcel);
     $('ri-enviar').addEventListener('click', () => void enviarBorradores());
-    $('ri-ok-conta').addEventListener('change', (e) => void marcar((e.target as HTMLInputElement).checked ? 'contabilidad' : 'quitar-contabilidad'));
-    $('ri-ok-borr').addEventListener('change', (e) => void marcar((e.target as HTMLInputElement).checked ? 'borradores' : 'quitar-borradores'));
+    $('ri-ok-conta').addEventListener('change', (e) => {
+      const c = e.target as HTMLInputElement;
+      const faltan = (ultimo?.secciones || []).filter((s) => s.id !== 'borradores' && (s.estado === 'revisar' || s.estado === 'aviso') && !checks[s.id]);
+      if (c.checked && faltan.length && !confirm(`Quedan sin marcar: ${faltan.map((s) => s.titulo).join(', ')}.\n\n¿Marcar la contabilidad como revisada igualmente?`)) { c.checked = false; return; }
+      void marcar(c.checked ? 'contabilidad' : 'quitar-contabilidad');
+    });
     $('ri-edurne').addEventListener('click', () => {
       const nota = ($('ri-nota') as HTMLTextAreaElement).value.trim();
       if (nota) void marcar('edurne', nota); else avisoMarca('Escribid qué tiene que mirar Edurne.', 'mal');

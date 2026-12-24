@@ -1993,3 +1993,18 @@ create policy "usuarios con sesión ven las ayudas" on ayudas_portal for select 
 -- Ejecutado en producción el 2026-12-21.
 -- ---------------------------------------------------------------------------
 alter table clientes add column if not exists datos_hoja jsonb;
+
+-- ---------------------------------------------------------------------------
+-- Revisión de impuestos: casilla «Revisado» de cada comprobación (Edurne, 2026-12-24).
+-- Solo la lee y escribe n8n ("Marcar revisión de impuestos"), por eso no tiene políticas. Ejecutada el 2026-12-24.
+create table if not exists revision_impuestos_checks (
+  cliente_id text not null references clientes (id) on delete cascade on update cascade,
+  anio int not null,
+  trimestre int not null,
+  seccion text not null,
+  revisado_por uuid,
+  revisado_at timestamptz not null default now(),
+  primary key (cliente_id, anio, trimestre, seccion)
+);
+alter table revision_impuestos_checks enable row level security;
+grant all on revision_impuestos_checks to service_role;
