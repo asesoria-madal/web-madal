@@ -1,19 +1,21 @@
 ---
-// Solo en castellano (venía de la línea Madal Pricing; movida aquí el 2026-12-12).
+// Calculadora de la asesoría de precios en los tres idiomas (2026-12-24). Textos en src/i18n/asesoriaPrecios.ts.
 import Layout from '../../layouts/Layout.astro';
 import PrecioServicio from '../../components/pages/PrecioServicio.astro';
+import { ASESORIA_PRECIOS } from '../../i18n/asesoriaPrecios';
+import { HERRAMIENTAS } from '../../i18n/herramientas';
 
 export const prerender = true;
+const t = ASESORIA_PRECIOS.es.servicio;
 ---
 
 <Layout
   lang="es"
   path="/herramientas/precio-servicio"
   active="herramientas"
-  title="Calculadora del precio de un servicio para autónomos · Asesoría Madal"
-  description="Calcula cuánto cobrar por un encargo: horas de trabajo y de gestión, costes del encargo, comisiones y beneficio, y qué te come cada descuento."
-  localesAvailable={['es']}
-  breadcrumbs={[{ name: 'Herramientas', path: '/herramientas' }, { name: 'Calculadora del precio de un servicio', path: '/herramientas/precio-servicio' }]}
+  title={t.metaTitle}
+  description={t.metaDesc}
+  breadcrumbs={[{ name: HERRAMIENTAS.es.indice.eyebrow, path: '/herramientas' }, { name: t.crumb, path: '/herramientas/precio-servicio' }]}
 >
-  <PrecioServicio />
+  <PrecioServicio lang="es" />
 </Layout>

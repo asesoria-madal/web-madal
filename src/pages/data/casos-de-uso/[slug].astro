@@ -1,0 +1,30 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DataCasoUso from '../../../components/data/DataCasoUso.astro';
+import { CASOS_DE_USO, type CasoDeUso } from '../../../components/data/casosDeUso';
+import { pageTitle } from '../../../i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return CASOS_DE_USO.map((caso) => ({ params: { slug: caso.slug }, props: { caso } }));
+}
+
+interface Props { caso: CasoDeUso }
+const { caso } = Astro.props;
+---
+
+<Layout
+  lang="es"
+  path={`/data/casos-de-uso/${caso.slug}`}
+  active="none"
+  title={pageTitle(caso.seoTitle, 'Madal Data')}
+  description={caso.description}
+  ogType="article"
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Casos de uso', path: '/data/casos-de-uso' }, { name: caso.pregunta, path: `/data/casos-de-uso/${caso.slug}` }]}
+>
+  <DataCasoUso caso={caso} />
+</Layout>

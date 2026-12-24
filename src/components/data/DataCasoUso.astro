@@ -1,0 +1,135 @@
+---
+// Página de un caso de uso de Madal Data (2026-12-24). Arriba, el bloque rápido de leer
+// (problema, qué entregamos, resultado esperado, con precio «desde» y formato del servicio);
+// debajo, el caso ilustrativo, lo que conviene saber, la simulación si la hay, fuentes y
+// otros casos. Firma «Equipo Madal Data» (anonimato decidido por Hugo).
+import DataFrame from './DataFrame.astro';
+import { SERVICIOS, REVISION_MAILTO } from './dataServicios';
+import { CASOS_DE_USO, type CasoDeUso } from './casosDeUso';
+import Peeking from './interactivos/Peeking.astro';
+import PocoTrafico from './interactivos/PocoTrafico.astro';
+import TestPrecio from './interactivos/TestPrecio.astro';
+import CosteDescuento from './interactivos/CosteDescuento.astro';
+
+interface Props { caso: CasoDeUso }
+const { caso: c } = Astro.props;
+const servicio = SERVICIOS.find((s) => s.id === c.servicio)!;
+const url = new URL(`/data/casos-de-uso/${c.slug}`, Astro.site).toString();
+const otros = [
+  ...CASOS_DE_USO.filter((o) => o.slug !== c.slug && o.servicio === c.servicio),
+  ...CASOS_DE_USO.filter((o) => o.servicio !== c.servicio),
+].slice(0, 3);
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: c.pregunta,
+  description: c.description,
+  abstract: `${c.problema} ${c.resultado}`,
+  image: [new URL('/brand/logo-largo-claro.png', Astro.site).toString()],
+  inLanguage: 'es',
+  author: { '@type': 'Organization', '@id': 'https://asesoriamadal.es/data#madal-data', name: 'Equipo Madal Data', url: new URL('/data/equipo', Astro.site).toString() },
+  publisher: { '@id': 'https://asesoriamadal.es/#organization' },
+  mainEntityOfPage: url,
+  about: servicio.titulo,
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(articleLd)} />
+
+<DataFrame current="casos">
+  <article class="pp-article">
+    <div class="wrap">
+      <nav class="pp-crumb mono" aria-label="Migas de pan">
+        <a href="/data">MADAL DATA</a> › <a href="/data/casos-de-uso">CASOS DE USO</a> › <a href={`/data/casos-de-uso#${servicio.id}`}>{servicio.etiqueta}</a>
+      </nav>
+      <h1 class="cu-h1">{c.pregunta}</h1>
+
+      <div class="panel cu-rapido">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <div class="caso-cols">
+          <div><h2 class="cu-h">El problema</h2><p>{c.problema}</p></div>
+          <div><h2 class="cu-h">Qué entregamos</h2><ul>{c.entregamos.map((e) => <li>{e}</li>)}</ul></div>
+          <div><h2 class="cu-h">Resultado esperado</h2><p>{c.resultado}</p></div>
+        </div>
+        <p class="cu-pie mono">
+          {servicio.etiqueta} · DESDE {servicio.desde.toUpperCase()} SIN IVA · {servicio.formato.toUpperCase()}
+        </p>
+        <div class="cu-btns">
+          <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_caso_uso_revision" data-umami-event-caso={c.slug}>Revisar mi caso gratis →</a>
+          <a class="btn btn-ghost" href={`/data/servicios#${servicio.id}`}>Ver el servicio</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap pp-article-wrap">
+      <div class="pp-prose">
+        <h2>Ejemplo ilustrativo</h2>
+        <p class="cu-aviso mono">NEGOCIO Y CIFRAS INVENTADOS PARA EXPLICAR EL MÉTODO. NO ES UN CLIENTE.</p>
+        <p><strong>El negocio.</strong> {c.ejemplo.negocio}</p>
+        <p><strong>La situación.</strong> {c.ejemplo.situacion}</p>
+        <h3>Qué se hace</h3>
+        <ol>{c.ejemplo.pasos.map((p) => <li>{p}</li>)}</ol>
+        <h3>Qué sale</h3>
+        <p>{c.ejemplo.resultado}</p>
+        <h3>Qué se decide</h3>
+        <p>{c.ejemplo.decision}</p>
+
+        <h2>Lo que conviene saber</h2>
+        <ul>{c.claves.map((k) => <li>{k}</li>)}</ul>
+        <p><strong>Qué datos hacen falta:</strong> {servicio.datos.join('; ')}.</p>
+      </div>
+    </div>
+
+    {c.interactivo && (
+      <div class="wrap dg-interactivo" id="pruebalo">
+        {c.interactivo === 'peeking' && <Peeking />}
+        {c.interactivo === 'poco-trafico' && <PocoTrafico />}
+        {c.interactivo === 'test-precio' && <TestPrecio />}
+        {c.interactivo === 'coste-descuento' && <CosteDescuento />}
+      </div>
+    )}
+
+    <div class="wrap pp-article-wrap">
+      {c.herramienta && (
+        <p class="pp-prose"><a href={c.herramienta.href}>{c.herramienta.texto} →</a></p>
+      )}
+
+      {c.fuentes && c.fuentes.length > 0 && (
+        <div class="pp-sources">
+          <h2>Fuentes</h2>
+          <ul>
+            {c.fuentes.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      <div class="panel cta-panel pp-cta">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <div>
+          <div class="fig" style="margin-bottom:12px;">{servicio.etiqueta}</div>
+          <h2>{servicio.titulo}</h2>
+          <p>{servicio.resumen} Desde {servicio.desde} sin IVA.</p>
+        </div>
+        <div class="pp-cta-btns">
+          <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_caso_uso_revision" data-umami-event-caso={c.slug}>Revisar mi caso gratis →</a>
+          <a class="btn btn-ghost" href="/data/precios">Ver precios</a>
+        </div>
+      </div>
+
+      <div class="pp-more">
+        <h2>Otros casos de uso</h2>
+        <div class="pp-grid">
+          {otros.map((o) => (
+            <a class="pp-card panel" href={`/data/casos-de-uso/${o.slug}`}>
+              <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+              <span class="pp-card-meta mono">{SERVICIOS.find((s) => s.id === o.servicio)!.etiqueta}</span>
+              <h3>{o.pregunta}</h3>
+              <span class="pp-card-more mono">VER EL CASO →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </article>
+</DataFrame>

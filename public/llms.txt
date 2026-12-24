@@ -63,16 +63,16 @@ Línea de la misma marca para tiendas online y negocios con varios locales, sepa
 - [Madal Data](https://asesoriamadal.es/data): analítica de clientes y márgenes, experimentación, estudios de ubicación y automatización con IA.
 - [Servicios](https://asesoriamadal.es/data/servicios) y [precios de partida](https://asesoriamadal.es/data/precios): clientes y margen desde 690 €, experimentación desde 1.200 €, ubicación desde 1.490 € y automatización desde 2.000 € por flujo (sin IVA).
 - [Calculadora de tests A/B](https://asesoriamadal.es/data/herramientas/test-ab): tamaño de muestra, duración y significancia. Gratis, en el navegador.
-- [Ejemplos de automatización](https://asesoriamadal.es/data/casos): facturas y cobros, altas de clientes y publicación en LinkedIn con IA, cómo se montan y qué vigilar.
-- [Guías](https://asesoriamadal.es/data/guias): guías prácticas por pilar, varias con calculadora o simulación en el navegador:
-  - [Por qué no mirar un test A/B cada día](https://asesoriamadal.es/data/guias/por-que-no-mirar-test-ab-cada-dia)
-  - [Test A/B con poco tráfico](https://asesoriamadal.es/data/guias/test-ab-con-poco-trafico)
-  - [Tests de precio en una tienda online](https://asesoriamadal.es/data/guias/tests-de-precio-tienda-online)
-  - [Coste real de un código de descuento](https://asesoriamadal.es/data/guias/coste-real-codigo-descuento)
-  - [Análisis de cohortes para tiendas online](https://asesoriamadal.es/data/guias/analisis-cohortes-tienda-online)
-  - [Datos públicos para elegir ubicación en España](https://asesoriamadal.es/data/guias/datos-abiertos-para-elegir-ubicacion)
-  - [Errores de n8n que fallan sin avisar](https://asesoriamadal.es/data/guias/errores-n8n-que-fallan-sin-avisar)
-  - [Publicar en LinkedIn con n8n e IA](https://asesoriamadal.es/data/guias/publicar-linkedin-n8n-ia)
+- [Casos de uso](https://asesoriamadal.es/data/casos-de-uso): nueve preguntas de negocio, cada una con el problema, qué se entrega, el resultado esperado y un ejemplo ilustrativo:
+  - [¿Cómo sé si un cambio en mi web ha funcionado de verdad?](https://asesoriamadal.es/data/casos-de-uso/saber-si-un-cambio-en-la-web-funciona)
+  - [¿Puedo subir precios sin perder ventas?](https://asesoriamadal.es/data/casos-de-uso/subir-precios-sin-perder-ventas)
+  - [¿Mis descuentos traen ventas o solo regalan margen?](https://asesoriamadal.es/data/casos-de-uso/descuentos-que-traen-ventas)
+  - [¿Qué clientes me hacen ganar dinero de verdad?](https://asesoriamadal.es/data/casos-de-uso/que-clientes-son-rentables)
+  - [¿Qué clientes están a punto de dejar de comprarme?](https://asesoriamadal.es/data/casos-de-uso/clientes-que-dejan-de-comprar)
+  - [¿Por qué han bajado mis ventas?](https://asesoriamadal.es/data/casos-de-uso/por-que-han-bajado-las-ventas)
+  - [¿Dónde abro mi nueva tienda?](https://asesoriamadal.es/data/casos-de-uso/donde-abrir-mi-nueva-tienda)
+  - [¿Qué tareas de mi equipo se pueden automatizar?](https://asesoriamadal.es/data/casos-de-uso/que-tareas-se-pueden-automatizar)
+  - [¿Puede una IA leer nuestras facturas, pedidos y correos?](https://asesoriamadal.es/data/casos-de-uso/ia-para-leer-facturas-pedidos-y-correos)
 - [Equipo](https://asesoriamadal.es/data/equipo) y [metodología](https://asesoriamadal.es/data/metodologia): quién hay detrás y cómo se trabajan los datos y las cifras.
 
 ## Quién está detrás

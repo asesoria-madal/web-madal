@@ -1,0 +1,20 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DataCasosUso from '../../../components/data/DataCasosUso.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/casos-de-uso"
+  active="none"
+  title="Casos de uso de analítica e IA para empresas · Madal Data"
+  description="Nueve preguntas de negocio que se contestan con datos: si un cambio en la web funciona, cuánto subir precios, qué clientes son rentables, dónde abrir una tienda o qué tareas automatizar con IA."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Casos de uso', path: '/data/casos-de-uso' }]}
+>
+  <DataCasosUso />
+</Layout>

@@ -32,29 +32,4 @@ const blog = defineCollection({
   }),
 });
 
-// Guías y casos de Madal Data (2026-12-12). Colección aparte del blog de la gestoría: no salen
-// en /blog, ni en su buscador, ni en all.json (sin venta cruzada). Viven en /data/guias.
-// Plan: ../MADAL-DATA-Estrategia-contenido-SEO.md. `pilar` es el id del servicio en
-// src/components/data/dataServicios.ts; `interactivo` pinta una simulación o calculadora
-// después del texto (ver src/pages/data/guias/[slug].astro).
-const data = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/data' }),
-  schema: z.object({
-    slug: z.string(),
-    title: z.string(),
-    description: z.string(),
-    seoTitle: z.string().optional(),
-    seoDescription: z.string().optional(),
-    pilar: z.enum(['clientes', 'experimentacion', 'ubicacion', 'automatizacion']),
-    tipo: z.enum(['guia', 'caso', 'estudio']).default('guia'),
-    interactivo: z.enum(['peeking', 'poco-trafico', 'test-precio', 'coste-descuento']).optional(),
-    // Resumen de 2-3 frases que va arriba del todo (respuesta directa para buscadores e IA).
-    resumen: z.string(),
-    date: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    sources: z.array(z.object({ label: z.string(), url: z.string().url() })).optional(),
-    draft: z.boolean().default(false),
-  }),
-});
-
-export const collections = { blog, data };
+export const collections = { blog };

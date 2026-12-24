@@ -1,0 +1,20 @@
+---
+// Asesoría de precios en los tres idiomas (2026-12-24). Textos en src/i18n/asesoriaPrecios.ts.
+import Layout from '../../layouts/Layout.astro';
+import AsesoriaPrecios from '../../components/pages/AsesoriaPrecios.astro';
+import { ASESORIA_PRECIOS } from '../../i18n/asesoriaPrecios';
+
+export const prerender = true;
+const p = ASESORIA_PRECIOS.ca.pagina;
+---
+
+<Layout
+  lang="ca"
+  path="/ca/asesoria-de-precios"
+  active="servicios"
+  title={p.metaTitle}
+  description={p.metaDesc}
+  breadcrumbs={[{ name: p.crumbServicios, path: '/servicios' }, { name: p.eyebrow, path: '/asesoria-de-precios' }]}
+>
+  <AsesoriaPrecios lang="ca" />
+</Layout>

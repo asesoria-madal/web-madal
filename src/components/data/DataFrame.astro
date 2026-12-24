@@ -4,7 +4,7 @@
 // Reutiliza los estilos de la antigua línea Madal Pricing (madal-pricing*.css; el
 // contenedor lleva .madal-pricing y .madal-data, y madal-data.css cambia los tokens).
 // Pricing ya no existe como línea (2026-12-12): es un servicio de la gestoría
-// (/asesoria-de-precios). Solo en español de momento.
+// (/asesoria-de-precios, en los tres idiomas).
 //
 // Decisión del plan de negocio (MADAL-DATA-Plan-de-negocio-v2.docx, apartado 8):
 // no hay venta cruzada con la gestoría, así que la web de la gestoría no
@@ -24,7 +24,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 
 interface Props {
-  current: 'landing' | 'servicios' | 'herramientas' | 'casos' | 'precios' | 'guias' | 'equipo';
+  current: 'landing' | 'servicios' | 'herramientas' | 'casos' | 'precios' | 'equipo';
 }
 const { current } = Astro.props;
 ---
@@ -37,8 +37,7 @@ const { current } = Astro.props;
         <a href="/data" class={current === 'landing' ? 'active' : ''}>Inicio</a>
         <a href="/data/servicios" class={current === 'servicios' ? 'active' : ''}>Servicios</a>
         <a href="/data/herramientas" class={current === 'herramientas' ? 'active' : ''}>Herramientas</a>
-        <a href="/data/guias" class={current === 'guias' ? 'active' : ''}>Guías</a>
-        <a href="/data/casos" class={current === 'casos' ? 'active' : ''}>Ejemplos</a>
+        <a href="/data/casos-de-uso" class={current === 'casos' ? 'active' : ''}>Casos de uso</a>
         <a href="/data/precios" class={current === 'precios' ? 'active' : ''}>Precios</a>
       </div>
       <a class="line-switch" href="/" title="Ir a la gestoría">← Gestoría</a>
@@ -50,7 +49,7 @@ const { current } = Astro.props;
   <footer>
     <div class="foot-inner">
       <span>MADAL DATA - UNA LÍNEA DE ASESORÍA MADAL · <a href="/">IR A LA GESTORÍA</a></span>
-      <span><a href="/data/servicios">SERVICIOS</a> · <a href="/data/herramientas">HERRAMIENTAS</a> · <a href="/data/guias">GUÍAS</a> · <a href="/data/casos">EJEMPLOS</a> · <a href="/data/precios">PRECIOS</a> · <a href="/data/equipo">EQUIPO</a> · <a href="/data/metodologia">METODOLOGÍA</a></span>
+      <span><a href="/data/servicios">SERVICIOS</a> · <a href="/data/herramientas">HERRAMIENTAS</a> · <a href="/data/casos-de-uso">CASOS DE USO</a> · <a href="/data/precios">PRECIOS</a> · <a href="/data/equipo">EQUIPO</a> · <a href="/data/metodologia">METODOLOGÍA</a></span>
     </div>
   </footer>
 </div>

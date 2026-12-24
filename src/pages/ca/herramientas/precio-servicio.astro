@@ -1,0 +1,21 @@
+---
+// Calculadora de la asesoría de precios en los tres idiomas (2026-12-24). Textos en src/i18n/asesoriaPrecios.ts.
+import Layout from '../../../layouts/Layout.astro';
+import PrecioServicio from '../../../components/pages/PrecioServicio.astro';
+import { ASESORIA_PRECIOS } from '../../../i18n/asesoriaPrecios';
+import { HERRAMIENTAS } from '../../../i18n/herramientas';
+
+export const prerender = true;
+const t = ASESORIA_PRECIOS.ca.servicio;
+---
+
+<Layout
+  lang="ca"
+  path="/ca/herramientas/precio-servicio"
+  active="herramientas"
+  title={t.metaTitle}
+  description={t.metaDesc}
+  breadcrumbs={[{ name: HERRAMIENTAS.ca.indice.eyebrow, path: '/herramientas' }, { name: t.crumb, path: '/herramientas/precio-servicio' }]}
+>
+  <PrecioServicio lang="ca" />
+</Layout>

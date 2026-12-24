@@ -1,0 +1,21 @@
+---
+// Calculadora de la asesoría de precios en los tres idiomas (2026-12-24). Textos en src/i18n/asesoriaPrecios.ts.
+import Layout from '../../../layouts/Layout.astro';
+import TarifaPorHora from '../../../components/pages/TarifaPorHora.astro';
+import { ASESORIA_PRECIOS } from '../../../i18n/asesoriaPrecios';
+import { HERRAMIENTAS } from '../../../i18n/herramientas';
+
+export const prerender = true;
+const t = ASESORIA_PRECIOS.ca.tarifa;
+---
+
+<Layout
+  lang="ca"
+  path="/ca/herramientas/tarifa-por-hora"
+  active="herramientas"
+  title={t.metaTitle}
+  description={t.metaDesc}
+  breadcrumbs={[{ name: HERRAMIENTAS.ca.indice.eyebrow, path: '/herramientas' }, { name: t.crumb, path: '/herramientas/tarifa-por-hora' }]}
+>
+  <TarifaPorHora lang="ca" />
+</Layout>

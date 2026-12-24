@@ -1,0 +1,61 @@
+---
+// Índice de casos de uso de Madal Data (2026-12-24, Hugo): una sola pestaña que sustituye a
+// «Guías» y «Ejemplos». Nueve preguntas de directivo agrupadas por servicio; cada tarjeta lleva
+// a su página (/data/casos-de-uso/<slug>). Contenido en casosDeUso.ts.
+import DataFrame from './DataFrame.astro';
+import { SERVICIOS, REVISION_MAILTO } from './dataServicios';
+import { CASOS_DE_USO } from './casosDeUso';
+
+const grupos = SERVICIOS.map((s) => ({ s, casos: CASOS_DE_USO.filter((c) => c.servicio === s.id) })).filter((g) => g.casos.length > 0);
+let n = 0;
+---
+
+<DataFrame current="casos">
+  <header class="hero page-hero" id="top">
+    <div class="wrap">
+      <div class="fig">CASOS DE USO</div>
+      <h1>Preguntas de negocio <em>que se contestan con datos</em></h1>
+      <p class="dek">Nueve preguntas que se hace cualquier dirección. En cada una, de un vistazo: el problema, qué entregamos y qué resultado cabe esperar. Debajo, un ejemplo ilustrativo con más detalle.</p>
+    </div>
+  </header>
+
+  {grupos.map((g) => (
+    <section id={g.s.id}>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="fig">{g.s.etiqueta}</div>
+          <h2>{g.s.titulo}</h2>
+          <p class="mono cu-desde">DESDE {g.s.desde.toUpperCase()} SIN IVA · {g.s.formato.toUpperCase()}</p>
+        </div>
+        <div class="pp-grid reveal">
+          {g.casos.map((c) => {
+            n += 1;
+            return (
+              <a class="panel pp-card cu-card" href={`/data/casos-de-uso/${c.slug}`}>
+                <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+                <span class="pp-card-meta mono">{String(n).padStart(2, '0')} · {g.s.etiqueta}</span>
+                <h3>{c.pregunta}</h3>
+                <p>{c.gancho}</p>
+                <span class="pp-card-more mono">VER EL CASO →</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="cta-final" id="cta">
+    <div class="wrap">
+      <div class="panel cta-panel reveal">
+        <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+        <div>
+          <div class="fig" style="margin-bottom:12px;">¿TU PREGUNTA ES OTRA?</div>
+          <h2>Cuéntanos qué quieres saber.</h2>
+          <p>Te decimos si se puede contestar con tus datos, cómo y desde cuánto, antes de que pagues nada.</p>
+        </div>
+        <a class="btn btn-primary" href={REVISION_MAILTO} style="padding:14px 26px; font-size:14px;" data-umami-event="data_casos_uso_revision">Pedir revisión gratis →</a>
+      </div>
+    </div>
+  </section>
+</DataFrame>

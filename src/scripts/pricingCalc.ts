@@ -1,10 +1,17 @@
-// Piezas compartidas por las calculadoras de Madal Pricing (tarifa por hora y precio de un servicio).
+// Piezas compartidas por las calculadoras de la asesoría de precios (tarifa por hora y precio de un servicio).
 // - initListaCostes: lista editable de costes (filas fijas + filas añadidas por el usuario con
 //   concepto libre y botón de quitar). Devuelve una función que suma todos los inputs [data-coste].
+//   Los textos de las filas añadidas llegan por parámetro (idioma de la página, src/i18n/asesoriaPrecios.ts).
 // - pintarBarra: barra apilada + leyenda con el reparto del precio (cada tramo en € y su % del total).
 // Solo DOM y cálculo en el navegador; no envía nada.
 
-export function initListaCostes(lista: HTMLElement, alCambiar: () => void): () => number {
+export type TextosLista = { concepto: string; conceptoAria: string; importe: string; quitar: string };
+
+const TEXTOS_ES: TextosLista = { concepto: 'Concepto', conceptoAria: 'Concepto del gasto', importe: 'Importe', quitar: 'Quitar este gasto' };
+
+const escapar = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+export function initListaCostes(lista: HTMLElement, alCambiar: () => void, textos: TextosLista = TEXTOS_ES): () => number {
   const filas = lista.querySelector('.pp-cost-rows') as HTMLElement;
   const boton = lista.querySelector('[data-add]') as HTMLButtonElement | null;
 
@@ -12,9 +19,9 @@ export function initListaCostes(lista: HTMLElement, alCambiar: () => void): () =
     const fila = document.createElement('div');
     fila.className = 'pp-cost pp-cost-extra';
     fila.innerHTML =
-      '<input type="text" class="pp-cost-name" placeholder="Concepto" aria-label="Concepto del gasto" maxlength="60" />' +
-      '<input type="number" data-coste inputmode="decimal" min="0" step="5" value="0" aria-label="Importe" />' +
-      '<button type="button" class="pp-cost-del" aria-label="Quitar este gasto">×</button>';
+      `<input type="text" class="pp-cost-name" placeholder="${escapar(textos.concepto)}" aria-label="${escapar(textos.conceptoAria)}" maxlength="60" />` +
+      `<input type="number" data-coste inputmode="decimal" min="0" step="5" value="0" aria-label="${escapar(textos.importe)}" />` +
+      `<button type="button" class="pp-cost-del" aria-label="${escapar(textos.quitar)}">×</button>`;
     fila.querySelector('.pp-cost-del')!.addEventListener('click', () => {
       fila.remove();
       alCambiar();

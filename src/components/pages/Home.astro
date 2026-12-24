@@ -7,6 +7,7 @@ import { LLAMADAS_ACTIVAS, LLAMADA, PAUSA } from '../../lib/llamadas';
 import { useTranslations, localizedPath } from '../../i18n/utils';
 import type { Locale } from '../../i18n/ui';
 import { INICIO } from '../../i18n/inicio';
+import { ASESORIA_PRECIOS, RUTAS_PRECIOS } from '../../i18n/asesoriaPrecios';
 import { HERRAMIENTAS, RUTAS_HERRAMIENTAS } from '../../i18n/herramientas';
 import EntidadesBanner from '../EntidadesBanner.astro';
 import LeadForm from '../LeadForm.astro';
@@ -16,6 +17,7 @@ interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const h = INICIO[lang];
+const ap = ASESORIA_PRECIOS[lang].aviso;
 
 // Bloque de herramientas (2026-11-14), después de los precios.
 const hr = HERRAMIENTAS[lang];
@@ -106,23 +108,21 @@ const vozLd = {
     <a class="inicio-enlace" href={serviciosHref}>{h.servicios.todos}</a>
   </section>
 
-  {lang === 'es' && (
-    // Asesoría de precios (2026-12-12, a petición de Hugo): mención en la home. Solo castellano porque
-    // la página y las calculadoras solo existen en castellano. Sin precio (no se publica).
-    <section class="page inicio-bloque">
-      <div class="inicio-precios-aviso">
-        <div>
-          <p class="inicio-eyebrow">Asesoría de precios</p>
-          <h2 class="inicio-h2">¿Sabes si cobras lo que deberías?</h2>
-          <p>Con tu contabilidad delante calculamos cuánto te cuesta de verdad cada servicio, te comparamos con tu sector y te damos una tarifa clara. Es un servicio aparte de la cuota de la gestoría.</p>
-        </div>
-        <div class="inicio-precios-botones">
-          <a class="btn btn-primary" href="/asesoria-de-precios" data-umami-event="inicio_asesoria_precios">Ver la asesoría de precios</a>
-          <a class="btn btn-outline" href="/herramientas/tarifa-por-hora" data-umami-event="inicio_tarifa">Calcular mi tarifa gratis</a>
-        </div>
+  {/* Asesoría de precios (2026-12-12, a petición de Hugo; en los tres idiomas desde el 2026-12-24).
+      Sin precio (no se publica). Textos en src/i18n/asesoriaPrecios.ts. */}
+  <section class="page inicio-bloque">
+    <div class="inicio-precios-aviso">
+      <div>
+        <p class="inicio-eyebrow">{ap.eyebrow}</p>
+        <h2 class="inicio-h2">{ap.homeH2}</h2>
+        <p>{ap.homeP}</p>
       </div>
-    </section>
-  )}
+      <div class="inicio-precios-botones">
+        <a class="btn btn-primary" href={localizedPath(RUTAS_PRECIOS.pagina, lang)} data-umami-event="inicio_asesoria_precios">{ap.ver}</a>
+        <a class="btn btn-outline" href={localizedPath(RUTAS_PRECIOS.tarifa, lang)} data-umami-event="inicio_tarifa">{ap.tarifa}</a>
+      </div>
+    </div>
+  </section>
 
   <section class="page inicio-bloque">
     <div class="inicio-cambio">

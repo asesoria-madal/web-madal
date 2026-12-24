@@ -1,19 +1,20 @@
 ---
-// Solo en castellano. Ver src/components/pages/AsesoriaPrecios.astro.
+// Asesoría de precios en los tres idiomas (2026-12-24). Textos en src/i18n/asesoriaPrecios.ts.
 import Layout from '../layouts/Layout.astro';
 import AsesoriaPrecios from '../components/pages/AsesoriaPrecios.astro';
+import { ASESORIA_PRECIOS } from '../i18n/asesoriaPrecios';
 
 export const prerender = true;
+const p = ASESORIA_PRECIOS.es.pagina;
 ---
 
 <Layout
   lang="es"
   path="/asesoria-de-precios"
   active="servicios"
-  title="Asesoría de precios para autónomos y pequeños negocios · Asesoría Madal"
-  description="Calculamos con tu contabilidad cuánto te cuesta cada servicio, te comparamos con tu sector y te damos una tarifa clara: el mínimo del que no bajar y cómo presentarla."
-  localesAvailable={['es']}
-  breadcrumbs={[{ name: 'Servicios', path: '/servicios' }, { name: 'Asesoría de precios', path: '/asesoria-de-precios' }]}
+  title={p.metaTitle}
+  description={p.metaDesc}
+  breadcrumbs={[{ name: p.crumbServicios, path: '/servicios' }, { name: p.eyebrow, path: '/asesoria-de-precios' }]}
 >
-  <AsesoriaPrecios />
+  <AsesoriaPrecios lang="es" />
 </Layout>

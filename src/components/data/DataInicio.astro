@@ -7,6 +7,11 @@
 import DataFrame from './DataFrame.astro';
 import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS, DATA_LD } from './dataServicios';
 
+import { CASOS_DE_USO } from './casosDeUso';
+
+// Tres casos de uso destacados en la portada (el resto, en /data/casos-de-uso).
+const DESTACADOS = ['saber-si-un-cambio-en-la-web-funciona', 'donde-abrir-mi-nueva-tienda', 'que-tareas-se-pueden-automatizar'].map((slug) => CASOS_DE_USO.find((c) => c.slug === slug)!);
+
 // --- Mini gráficos del hero (datos fijos e ilustrativos) ---
 // 1) Cohortes: filas = mes de primera compra, columnas = meses después. Triángulo con retención decreciente.
 const celdas: { x: number; y: number; o: number; w: boolean }[] = [];
@@ -198,12 +203,12 @@ for (let i = 0; i < 70; i++) {
           <p>Cuánto tráfico y cuántos días necesita tu test, y si el resultado que ya tienes es concluyente.</p>
           <span class="pp-card-more mono">ABRIR →</span>
         </a>
-        <a class="panel pp-card" href="/data/guias">
+        <a class="panel pp-card" href="/data/casos-de-uso">
           <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
-          <span class="tool-state mono">GUÍAS</span>
+          <span class="tool-state mono">CASOS DE USO</span>
           <h3>Simulaciones y calculadoras</h3>
           <p>Falsos ganadores al mirar un test cada día, coste real de un código de descuento, cuánto puede bajar la venta al subir un precio.</p>
-          <span class="pp-card-more mono">VER GUÍAS →</span>
+          <span class="pp-card-more mono">VER CASOS →</span>
         </a>
       </div>
     </div>
@@ -212,32 +217,20 @@ for (let i = 0; i < 70; i++) {
   <section id="casos">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="fig">EJEMPLOS</div>
-        <h2>Automatizaciones que ya funcionan</h2>
-        <p>Tres procesos automatizados de principio a fin: cómo están montados y qué suele fallar.</p>
+        <div class="fig">CASOS DE USO</div>
+        <h2>Preguntas que se contestan con datos</h2>
+        <p>Cada caso, de un vistazo: el problema, qué entregamos y qué resultado cabe esperar. <a href="/data/casos-de-uso">Ver los nueve →</a></p>
       </div>
       <div class="pp-grid reveal">
-        <a class="panel pp-card" href="/data/casos#facturacion">
-          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
-          <span class="pp-card-meta mono">EJEMPLO · AUTOMATIZACIÓN</span>
-          <h3>Facturas y cobros que salen solos</h3>
-          <p>Del programa de facturación al correo de cada cliente y al cobro domiciliado, sin tocar nada.</p>
-          <span class="pp-card-more mono">LEER →</span>
-        </a>
-        <a class="panel pp-card" href="/data/casos#altas">
-          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
-          <span class="pp-card-meta mono">EJEMPLO · AUTOMATIZACIÓN</span>
-          <h3>Un alta de cliente que se hace sola</h3>
-          <p>Ficha, CRM, carpetas, formulario en su idioma y acceso al portal en cuanto responde.</p>
-          <span class="pp-card-more mono">LEER →</span>
-        </a>
-        <a class="panel pp-card" href="/data/casos#linkedin">
-          <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
-          <span class="pp-card-meta mono">EJEMPLO · IA</span>
-          <h3>Posts con IA que no se inventan nada</h3>
-          <p>Una cola de publicaciones que se genera a partir de los artículos de un blog y se publica sola.</p>
-          <span class="pp-card-more mono">LEER →</span>
-        </a>
+        {DESTACADOS.map((c) => (
+          <a class="panel pp-card" href={`/data/casos-de-uso/${c.slug}`}>
+            <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+            <span class="pp-card-meta mono">CASO DE USO</span>
+            <h3>{c.pregunta}</h3>
+            <p>{c.gancho}</p>
+            <span class="pp-card-more mono">VER EL CASO →</span>
+          </a>
+        ))}
       </div>
     </div>
   </section>

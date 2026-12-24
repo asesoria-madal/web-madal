@@ -1,5 +1,6 @@
 ---
 // Calculadora de precio de UN servicio (pago único), herramienta de la asesoría (antes en /pricing, movida a /herramientas el 2026-12-12).
+// En los tres idiomas desde el 2026-12-24: textos en src/i18n/asesoriaPrecios.ts (también los que pinta el navegador).
 // Rehecha el 2026-11-27 con el mismo modelo que la de tarifa por hora (decisión de Hugo):
 //   - horas de trabajo directo y horas de gestión de ESTE encargo (reuniones, presupuesto,
 //     revisiones), cada una a su valor; sustituye al antiguo "% de tiempo invisible".
@@ -13,94 +14,98 @@
 // Parámetros de URL aceptados (rellenan el formulario): vd, vg, es, vh, pv, pb. Sin IRPF.
 // Todo en el navegador.
 import HerramientaShell from '../herramientas/HerramientaShell.astro';
+import type { Locale } from '../../i18n/ui';
+import { localizedPath } from '../../i18n/utils';
+import { ASESORIA_PRECIOS, RUTAS_PRECIOS } from '../../i18n/asesoriaPrecios';
 
-const ENCARGO = [
-  { n: 'materiales', l: 'Materiales' },
-  { n: 'subcontratas', l: 'Subcontratación' },
-  { n: 'desplazamientos', l: 'Desplazamientos y dietas' },
-  { n: 'licencias', l: 'Licencias, fotos, fuentes, hosting...' },
-];
+interface Props { lang?: Locale }
+const { lang = 'es' } = Astro.props;
+const t = ASESORIA_PRECIOS[lang].servicio;
+
+const ENCARGO = (['materiales', 'subcontratas', 'desplazamientos', 'licencias'] as const).map((n) => ({ n, l: t.encargo[n] }));
+const tarifaHref = localizedPath(RUTAS_PRECIOS.tarifa, lang);
+const asesoriaHref = localizedPath(RUTAS_PRECIOS.pagina, lang);
 ---
 
-<HerramientaShell lang="es" title="Calculadora del precio de un servicio" dek="Cuenta las horas de hacerlo y las de gestionarlo, lo que te cuesta tener el negocio abierto y lo que gastas solo en este encargo. Te damos un precio y hasta dónde puedes bajarlo. Se calcula en tu navegador." herramienta="precio-servicio">
-  <div class="hr-calc pp-calc" id="calc-servicio">
+<HerramientaShell lang={lang} title={t.title} dek={t.dek} herramienta="precio-servicio">
+  <div class="hr-calc pp-calc" id="calc-servicio" data-lang={lang}>
 <form class="hr-form pp-form" novalidate>
-          <p class="pp-from pp-wide" data-r="fromTarifa" hidden>Hemos traído tus datos de la calculadora de tarifa. Puedes cambiarlos.</p>
+          <p class="pp-from pp-wide" data-r="fromTarifa" hidden>{t.fromTarifa}</p>
 
-          <p class="pp-step mono pp-wide"><b>1</b> TUS HORAS EN ESTE ENCARGO</p>
+          <p class="pp-step mono pp-wide"><b>1</b> {t.s1}</p>
           <label class="hr-campo">
-            <span>Horas de hacer el trabajo</span>
+            <span>{t.hd}</span>
             <input type="number" name="hd" inputmode="decimal" min="0" step="0.5" value="20" />
           </label>
           <label class="hr-campo">
-            <span>Horas de gestionarlo</span>
+            <span>{t.hg}</span>
             <input type="number" name="hg" inputmode="decimal" min="0" step="0.5" value="5" />
-            <small>Presupuesto, reuniones, correos, revisiones y cambios de este cliente.</small>
+            <small>{t.hgH}</small>
           </label>
           <label class="hr-campo">
-            <span>Hora de trabajo directo (€)</span>
+            <span>{t.vd}</span>
             <input type="number" name="vd" inputmode="decimal" min="0" step="1" value="25" />
           </label>
           <label class="hr-campo">
-            <span>Hora de gestión (€)</span>
+            <span>{t.vg}</span>
             <input type="number" name="vg" inputmode="decimal" min="0" step="1" value="15" />
           </label>
-          <p class="pp-hint pp-wide"><a href="/herramientas/tarifa-por-hora">¿No sabes cuánto vale tu hora? Calcúlalo aquí</a> y vuelve con los datos puestos.</p>
+          <p class="pp-hint pp-wide" set:html={t.hint(tarifaHref)} />
 
-          <p class="pp-step mono pp-wide"><b>2</b> TU ESTRUCTURA</p>
+          <p class="pp-step mono pp-wide"><b>2</b> {t.s2}</p>
           <label class="hr-campo">
-            <span>Estructura por hora de trabajo (€)</span>
+            <span>{t.es}</span>
             <input type="number" name="es" inputmode="decimal" min="0" step="0.5" value="12" />
-            <small>Lo que cada hora de trabajo tiene que aportar para pagar tus costes fijos y tu gestión general (captar clientes, papeleo). La calculadora de tarifa te lo da.</small>
+            <small>{t.esH}</small>
           </label>
           <label class="hr-campo">
-            <span>Coste variable por hora (€)</span>
+            <span>{t.vh}</span>
             <input type="number" name="vh" inputmode="decimal" min="0" step="0.5" value="0" />
-            <small>Lo que gastas por cada hora que trabajas, si hay algo.</small>
+            <small>{t.vhH}</small>
           </label>
 
-          <p class="pp-step mono pp-wide"><b>3</b> GASTOS SOLO DE ESTE ENCARGO <i>(sin IVA)</i></p>
+          <p class="pp-step mono pp-wide"><b>3</b> {t.s3} <i>{t.s3i}</i></p>
           <div class="pp-costes pp-wide" data-lista="encargo">
             <div class="pp-cost-rows">
-              {ENCARGO.map((f) => (
+              {ENCARGO.map((x) => (
                 <label class="pp-cost">
-                  <span>{f.l}</span>
-                  <input type="number" name={`e_${f.n}`} data-coste inputmode="decimal" min="0" step="10" value="0" />
+                  <span>{x.l}</span>
+                  <input type="number" name={`e_${x.n}`} data-coste inputmode="decimal" min="0" step="10" value="0" />
                 </label>
               ))}
             </div>
-            <button type="button" class="pp-add mono" data-add>+ Añadir otro gasto</button>
-            <p class="pp-cost-total mono">TOTAL DEL ENCARGO <b data-r="totalEncargo">–</b></p>
+            <button type="button" class="pp-add mono" data-add>{t.addGasto}</button>
+            <p class="pp-cost-total mono">{t.totalEncargo} <b data-r="totalEncargo">–</b></p>
           </div>
 
-          <p class="pp-step mono pp-wide"><b>4</b> COMISIONES Y BENEFICIO</p>
+          <p class="pp-step mono pp-wide"><b>4</b> {t.s4}</p>
           <label class="hr-campo">
-            <span>Comisiones de cobro (% del precio)</span>
+            <span>{t.pv}</span>
             <input type="number" name="pv" inputmode="decimal" min="0" max="50" step="0.5" value="3" />
-            <small>TPV, Stripe, PayPal o la plataforma por la que te llega el cliente.</small>
+            <small>{t.pvH}</small>
           </label>
           <label class="hr-campo">
-            <span>Beneficio sobre el precio <b class="mono" data-r="benTxt">15 %</b></span>
+            <span>{t.pb} <b class="mono" data-r="benTxt">15 %</b></span>
             <input type="range" name="pb" min="0" max="40" step="5" value="15" />
-            <small>Después de pagar tus horas y los costes. Colchón e inversión, no sueldo.</small>
+            <small>{t.pbH}</small>
           </label>
         </form>
 
         <div class="hr-resultado pp-result" aria-live="polite">
           <div class="pp-big">
-            <span class="pp-big-lbl mono">PRECIO RECOMENDADO</span>
+            <span class="pp-big-lbl mono">{t.rPrecio}</span>
             <span class="pp-big-num mono" data-r="precio">–</span>
-            <span class="pp-big-sub mono">PAGO ÚNICO · SIN IVA</span>
+            <span class="pp-big-sub mono">{t.rPrecioSub}</span>
           </div>
 
           <dl>
-            <div><dt>Mínimo sin beneficio</dt><dd data-r="minimo">–</dd></div>
-            <div><dt>Sale por hora de trabajo directo a</dt><dd data-r="porHora">–</dd></div>
-            <div><dt>Precio con IVA 21 %</dt><dd data-r="conIva">–</dd></div>
+            <div><dt>{t.rMinimo}</dt><dd data-r="minimo">–</dd></div>
+            <div><dt>{t.rPorHora}</dt><dd data-r="porHora">–</dd></div>
+            <div><dt>{t.rConIva}</dt><dd data-r="conIva">–</dd></div>
           </dl>
 
           <div>
-            <p class="pp-table-title mono">EN QUÉ SE VA EL PRECIO</p>
+            <p class="pp-table-title mono">{t.rBarra}</p>
             <div class="pp-bar" data-r="bar" aria-hidden="true"></div>
             <ul class="pp-legend" data-r="legend"></ul>
           </div>
@@ -110,23 +115,23 @@ const ENCARGO = [
           </ul>
 
           <div>
-            <p class="pp-table-title mono">SI EL CLIENTE PIDE DESCUENTO</p>
+            <p class="pp-table-title mono">{t.rDto}</p>
             <table class="pp-table">
-              <thead><tr><th>Descuento</th><th>Cobras</th><th>Qué pasa</th></tr></thead>
+              <thead><tr><th>{t.thDto}</th><th>{t.thCobras}</th><th>{t.thPasa}</th></tr></thead>
               <tbody data-r="dtoRows"></tbody>
             </table>
           </div>
 
-          <p class="pp-note mono">ESTIMACIÓN ORIENTATIVA. EL PRECIO FINAL DEPENDE TAMBIÉN DEL VALOR QUE APORTAS AL CLIENTE.</p>
+          <p class="pp-note mono">{t.nota}</p>
         </div>
   </div>
 
   <div class="pp-explica">
-    <h2 class="hr-h2">Es un mínimo, no un techo</h2>
-    <p>Si el trabajo le ahorra o le da mucho dinero al cliente, puedes cobrar más. Lo que no conviene es bajar el precio sin saber qué pierdes. La tabla te lo dice: un descuento pequeño se come el beneficio, y uno grande ya se come tu sueldo. Si quieres revisar tus servicios con tus números reales, lo hacemos con tu balance en la <a href="/asesoria-de-precios">asesoría de precios</a>.</p>
+    <h2 class="hr-h2">{t.explicaH}</h2>
+    <p set:html={t.explicaP(asesoriaHref)} />
     <div class="pp-botones">
-        <a class="btn btn-primary" href="/asesoria-de-precios">Revisar mis precios con mi balance →</a>
-        <a class="btn btn-outline" href="/blog/precio-por-hora-o-por-proyecto">Precio por hora o por proyecto</a>
+        <a class="btn btn-primary" href={asesoriaHref}>{t.btnRevisar}</a>
+        <a class="btn btn-outline" href="/blog/precio-por-hora-o-por-proyecto" hreflang={lang === 'es' ? undefined : 'es'}>{t.btnArticulo}</a>
       </div>
   </div>
 </HerramientaShell>
@@ -134,15 +139,18 @@ const ENCARGO = [
 <script>
   import { track } from '../../scripts/analytics';
   import { initListaCostes, pintarBarra } from '../../scripts/pricingCalc';
+  import { textosPrecios } from '../../i18n/asesoriaPrecios';
 
   function initCalcServicio() {
     const raiz = document.getElementById('calc-servicio');
     if (!raiz || raiz.dataset.listo) return;
     raiz.dataset.listo = '1';
+    const T = textosPrecios(raiz.dataset.lang || 'es');
+    const t = T.servicio;
     const form = raiz.querySelector('form') as HTMLFormElement;
-    const eur0 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
-    const eur2 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
-    const num1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+    const eur0 = new Intl.NumberFormat(T.intl, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
+    const eur2 = new Intl.NumberFormat(T.intl, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+    const num1 = new Intl.NumberFormat(T.intl, { maximumFractionDigits: 1 });
     const q = (k: string) => raiz.querySelector(`[data-r="${k}"]`) as HTMLElement | null;
     const out = (k: string, v: string) => { const el = q(k); if (el) el.textContent = v; };
     const ins = (k: string, texto: string | null) => {
@@ -165,7 +173,7 @@ const ENCARGO = [
     const aviso = q('fromTarifa');
     if (aviso) aviso.hidden = !traidos;
 
-    const sumaEncargo = initListaCostes(raiz.querySelector('[data-lista="encargo"]') as HTMLElement, () => calcular());
+    const sumaEncargo = initListaCostes(raiz.querySelector('[data-lista="encargo"]') as HTMLElement, () => calcular(), T.calc);
 
     const calcular = () => {
       const d = new FormData(form);
@@ -202,16 +210,14 @@ const ENCARGO = [
       out('conIva', eur2.format(precio * 1.21));
 
       pintarBarra(q('bar')!, q('legend')!, [
-        { l: 'Tus horas de trabajo', v: trabajo, c: 'trabajo' },
-        { l: 'Tus horas de gestión', v: gestion, c: 'gestion' },
-        { l: 'Estructura (fijos y gestión general)', v: estructura, c: 'fijos' },
-        { l: 'Gastos del encargo y comisiones', v: variables + precio * pv, c: 'variables' },
-        { l: 'Beneficio', v: precio * pb, c: 'beneficio' },
+        { l: t.tramos.trabajo, v: trabajo, c: 'trabajo' },
+        { l: t.tramos.gestion, v: gestion, c: 'gestion' },
+        { l: t.tramos.fijos, v: estructura, c: 'fijos' },
+        { l: t.tramos.variables, v: variables + precio * pv, c: 'variables' },
+        { l: t.tramos.beneficio, v: precio * pb, c: 'beneficio' },
       ], eur0);
 
-      ins('insGestion', hg > 0 && vg > 0
-        ? `Si cobras solo las ${num1.format(hd)} horas de hacerlo, regalas ${num1.format(hg)} horas de gestión: ${eur0.format(gestion)} de este encargo.`
-        : null);
+      ins('insGestion', hg > 0 && vg > 0 ? t.insGestion(num1.format(hd), num1.format(hg), eur0.format(gestion)) : null);
 
       // Qué se come cada descuento: primero el beneficio, después tu sueldo, después pierdes dinero.
       const sueldo = trabajo + gestion;
@@ -221,15 +227,15 @@ const ENCARGO = [
         let txt: string;
         let cls = '';
         if (queda >= 0) {
-          txt = `Te quedan ${eur0.format(queda)} de beneficio`;
+          txt = t.dtoQueda(eur0.format(queda));
         } else if (-queda <= sueldo) {
-          txt = `Sin beneficio y ${eur0.format(-queda)} menos de sueldo`;
+          txt = t.dtoSueldo(eur0.format(-queda));
           cls = 'pp-neg';
         } else {
-          txt = 'Pierdes dinero';
+          txt = t.dtoPierdes;
           cls = 'pp-neg';
         }
-        return `<tr class="${cls}"><td>${dto === 0 ? 'Sin descuento' : dto + ' %'}</td><td>${eur0.format(cobras)}</td><td>${txt}</td></tr>`;
+        return `<tr class="${cls}"><td>${dto === 0 ? t.sinDto : dto + ' %'}</td><td>${eur0.format(cobras)}</td><td>${txt}</td></tr>`;
       }).join('');
     };
 

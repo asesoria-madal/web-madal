@@ -1,6 +1,7 @@
 ---
 import { LLAMADAS_ACTIVAS } from '../../lib/llamadas';
-import { useTranslations } from '../../i18n/utils';
+import { useTranslations, localizedPath } from '../../i18n/utils';
+import { ASESORIA_PRECIOS, RUTAS_PRECIOS } from '../../i18n/asesoriaPrecios';
 import type { Locale } from '../../i18n/ui';
 import ContactSwitch from '../ContactSwitch.astro';
 
@@ -8,6 +9,7 @@ interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const s = t.servicios;
+const ap = ASESORIA_PRECIOS[lang].aviso;
 
 // Tres polylines sobre un viewBox fijo, con un punto por mes: un ejemplo fijo
 // de la evolución que el cliente ve en el programa de contabilidad, sin
@@ -159,22 +161,20 @@ const evoSeries = [
     </div>
   </section>
 
-  {lang === 'es' && (
-    // Asesoría de precios (2026-12-12): antes «Pricing» en Próximamente y luego línea aparte en /pricing.
-    // Solo en castellano porque la página /asesoria-de-precios solo existe en castellano. Sin precio
-    // publicado ni FAQs de precios (norma de Hugo): el detalle está en la página del servicio.
-    <section class="section" id="precios">
-      <div class="label-col"><p class="eyebrow">Asesoría de precios</p></div>
-      <div>
-        <h2 class="section-title">Cobra lo que vale tu trabajo</h2>
-        <p class="section-sub">Con tu contabilidad delante calculamos cuánto te cuesta de verdad cada servicio, te comparamos con tu sector y te damos una tarifa clara: el mínimo del que no bajar y cómo presentarla en paquetes. Es un servicio aparte de la cuota de la gestoría.</p>
-        <div class="servicios-cta">
-          <a class="btn btn-primary" href="/asesoria-de-precios">Ver la asesoría de precios</a>
-          <a class="btn btn-outline" href="/herramientas/tarifa-por-hora">Calcular mi tarifa gratis</a>
-        </div>
+  {/* Asesoría de precios (2026-12-12): antes «Pricing» en Próximamente y luego línea aparte en /pricing.
+      En los tres idiomas desde el 2026-12-24. Sin precio publicado ni FAQs de precios (norma de Hugo):
+      el detalle está en la página del servicio. */}
+  <section class="section" id="precios">
+    <div class="label-col"><p class="eyebrow">{ap.eyebrow}</p></div>
+    <div>
+      <h2 class="section-title">{ap.serviciosH2}</h2>
+      <p class="section-sub">{ap.serviciosP}</p>
+      <div class="servicios-cta">
+        <a class="btn btn-primary" href={localizedPath(RUTAS_PRECIOS.pagina, lang)}>{ap.ver}</a>
+        <a class="btn btn-outline" href={localizedPath(RUTAS_PRECIOS.tarifa, lang)}>{ap.tarifa}</a>
       </div>
-    </section>
-  )}
+    </div>
+  </section>
 
   <section class="section" id="asistente">
     <div class="label-col"><p class="eyebrow">{s.asistente.eyebrow}</p></div>

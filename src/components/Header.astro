@@ -1,4 +1,5 @@
 ---
+import { ASESORIA_PRECIOS, RUTAS_PRECIOS } from '../i18n/asesoriaPrecios';
 import { localeNames, locales, type Locale } from '../i18n/ui';
 import { useTranslations, localizedPath } from '../i18n/utils';
 import { HERRAMIENTAS } from '../i18n/herramientas';
@@ -40,8 +41,8 @@ const serviciosMenuItems = [
   { ...t.serviciosMenu.gestoria, href: `${serviciosHref}#acompanamiento` },
   { ...t.serviciosMenu.dashboard, href: `${serviciosHref}#numeros` },
   { ...t.serviciosMenu.estudio, href: `${serviciosHref}#estudio` },
-  // Asesoría de precios (2026-12-12): página solo en castellano, así que solo sale en el menú en es.
-  ...(lang === 'es' ? [{ title: 'Asesoría de precios', desc: 'Cuánto te cuesta cada servicio y qué deberías cobrar, con tus números.', href: '/asesoria-de-precios' }] : []),
+  // Asesoría de precios (2026-12-12; en los tres idiomas desde el 2026-12-24).
+  { ...ASESORIA_PRECIOS[lang].menu, href: localizedPath(RUTAS_PRECIOS.pagina, lang) },
   { ...t.serviciosMenu.futuro, href: `${serviciosHref}#futuro` },
 ];
 

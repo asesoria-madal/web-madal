@@ -3,6 +3,7 @@
 import { localizedPath } from '../../i18n/utils';
 import type { Locale } from '../../i18n/ui';
 import { HERRAMIENTAS, RUTAS_HERRAMIENTAS } from '../../i18n/herramientas';
+import { ASESORIA_PRECIOS, RUTAS_PRECIOS } from '../../i18n/asesoriaPrecios';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
@@ -13,11 +14,12 @@ const tarjetas = [
   { titulo: h.impuestos.title, desc: h.impuestos.card, href: localizedPath(RUTAS_HERRAMIENTAS.impuestos, lang), icono: '✓' },
 ];
 // Herramientas de pricing (2026-12-12, antes en /pricing): bloque aparte al final, a petición de Hugo.
-// Solo en castellano, por eso no están en src/i18n/herramientas.ts ni salen en catalán o inglés.
-const pricing = lang === 'es' ? [
-  { titulo: 'Tarifa por hora', desc: 'Cuánto cobrar por hora según lo que vale tu tiempo, tus costes fijos y variables y el beneficio que quieres sacar.', href: '/herramientas/tarifa-por-hora', icono: 'h' },
-  { titulo: 'Precio de un servicio', desc: 'El precio de un encargo concreto, el mínimo por debajo del que pierdes y qué te come cada descuento.', href: '/herramientas/precio-servicio', icono: '⇄' },
-] : [];
+// En los tres idiomas desde el 2026-12-24; sus textos están en src/i18n/asesoriaPrecios.ts.
+const ap = ASESORIA_PRECIOS[lang].herramientas;
+const pricing = [
+  { ...ap.tarifa, href: localizedPath(RUTAS_PRECIOS.tarifa, lang), icono: 'h' },
+  { ...ap.servicio, href: localizedPath(RUTAS_PRECIOS.servicio, lang), icono: '⇄' },
+];
 ---
 
 <section class="hr-hero">
@@ -43,8 +45,8 @@ const pricing = lang === 'es' ? [
 
 {pricing.length > 0 && (
   <section class="page hr-bloque hr-ultimo" id="pricing">
-    <h2 class="hr-h2">Herramientas de pricing</h2>
-    <p class="hr-pricing-dek">Para ponerle precio a tu trabajo con números. Si quieres revisarlo con tu contabilidad, tienes la <a href="/asesoria-de-precios">asesoría de precios</a> y los <a href="/blog?cat=pricing">artículos de pricing</a>.</p>
+    <h2 class="hr-h2">{ap.h2}</h2>
+    <p class="hr-pricing-dek" set:html={ap.dek(localizedPath(RUTAS_PRECIOS.pagina, lang), '/blog?cat=pricing')} />
     <div class="hr-tarjetas hr-tarjetas-inicio">
       {pricing.map((t) => (
         <a class="hr-tarjeta" href={t.href}>

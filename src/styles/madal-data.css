@@ -189,3 +189,14 @@
 .madal-data .dg-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: var(--ink-soft); margin-top: 8px; }
 .madal-data .dg-legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; }
 .madal-data .pp-table tr.dg-fila-activa td { color: var(--accent-strong); font-weight: 600; }
+
+/* Casos de uso (2026-12-24): índice /data/casos-de-uso y página de cada caso. */
+.madal-data .cu-desde { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-dim); margin-top: 10px; }
+.madal-data .cu-card h3 { font-size: 1.15rem; }
+.madal-data .cu-h1 { max-width: 900px; }
+.madal-data .cu-rapido { margin-top: 30px; padding: 26px 28px; }
+.madal-data .cu-rapido .caso-cols { margin-top: 0; }
+.madal-data .cu-h { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-strong); margin: 0 0 8px; }
+.madal-data .cu-pie { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11px; letter-spacing: 0.08em; color: var(--ink-dim); }
+.madal-data .cu-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.madal-data .cu-aviso { font-size: 10.5px; letter-spacing: 0.1em; color: var(--accent2); margin-top: -0.4em; }
