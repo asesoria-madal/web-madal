@@ -192,7 +192,7 @@ export const prerender = true;
     const lista = modelosDe(c.tipo, c.modelos, q);
     $('ri-modelos').innerHTML = lista.length ? `<h3>Modelos a preparar · ${q}T ${esc(anio)}</h3>
       <ul>${lista.map((m) => `<li${guardados.includes(m) ? ' class="listo"' : ''}><strong>${esc(m)}</strong>${guardados.includes(m) ? ' · borrador guardado' : ''}</li>`).join('')}</ul>
-      <p class="ri-sub">Guardad cada borrador en la carpeta del cliente, en 3-impuestos/Borradores, con «borrador» en el nombre (por ejemplo, «borrador ${esc(lista[0])} ${q}T.pdf») y pulsad «Revisar».</p>`
+      <p class="ri-sub">Guardad cada borrador en la carpeta del cliente, en 3-impuestos, con el nombre que le pone Cegid o con «borrador» en el nombre, y pulsad «Revisar».</p>`
       : '<p class="ri-sub">La ficha no tiene modelos de este trimestre. Revisad su certificado censal.</p>';
   }
   function pintarPestana() {
