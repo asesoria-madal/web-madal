@@ -79,5 +79,7 @@ export const POST: APIRoute = async ({ request }) => {
   const respuesta = { modelos: limpio, ...(typeof body.comentario === 'string' && body.comentario.trim() ? { comentario: body.comentario.trim() } : {}) };
   const { error } = await r.supabase!.from('borradores_envios').update({ respuesta, respondido_at: new Date().toISOString(), procesado_at: null }).eq('id', e.id);
   if (error) return json({ error: 'No se ha podido guardar' }, 500);
+  // Aviso para que n8n la pase a Notion ya (2026-12-24). Si falla, la recoge la pasada de cada 5 minutos.
+  await fetch('https://n8n.asesoriamadal.es/webhook/respuesta-borradores-ahora', { signal: AbortSignal.timeout(3000) }).catch(() => {});
   return json({ ok: true });
 };

@@ -72,13 +72,25 @@ export const prerender = true;
         <p id="ri-paso2-espera" class="ri-sub" hidden>La contabilidad todavía no está marcada como revisada: hasta entonces no se pueden enviar los borradores.</p>
         <div id="ri-paso2">
           <div id="ri-borradores"></div>
+          <div class="ri-marca">
+            <label class="ri-check"><input type="checkbox" id="ri-ok-borr" disabled> Borradores revisados</label>
+            <span id="ri-estado-borr" class="ri-sub"></span>
+            <p id="ri-marca-msg-borr" class="ri-msg" hidden></p>
+          </div>
         </div>
         <div id="ri-envio" class="ri-envio" hidden>
           <div>
             <h3>Enviar los borradores al cliente</h3>
             <p class="ri-sub" id="ri-envio-texto"></p>
           </div>
-          <button type="button" id="ri-enviar" class="ri-btn">Enviar borradores al cliente</button>
+          <button type="button" id="ri-enviar" class="ri-btn">Preparar el correo</button>
+          <div id="ri-previa" class="ri-correo" hidden>
+            <p class="ri-sub" id="ri-previa-para"></p>
+            <input id="ri-envio-asunto" type="text" maxlength="200" aria-label="Asunto">
+            <textarea id="ri-envio-cuerpo" rows="22" maxlength="6000" aria-label="Texto del correo"></textarea>
+            <p class="ri-sub" id="ri-previa-adjuntos"></p>
+            <div class="ri-acciones"><button type="button" id="ri-confirmar" class="ri-btn">Enviar al cliente</button><button type="button" id="ri-cancelar" class="ri-btn-sec">Cancelar</button></div>
+          </div>
           <p id="ri-envio-msg" class="ri-msg" hidden></p>
         </div>
         </div>
@@ -135,6 +147,8 @@ export const prerender = true;
   .ri-envio h3 { margin: 0; }
   .ri-envio .ri-msg { flex-basis: 100%; margin: 0; }
   .ri-msg.ok { color: #1f6b4a; }
+  .ri-correo[hidden] { display: none; }
+  #ri-envio-asunto { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
   .ri-correo { display: flex; flex-direction: column; gap: 0.5rem; max-width: 640px; margin-top: 0.6rem; }
   .ri-correo textarea { font: inherit; font-size: 0.92rem; padding: 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
   .ri-sec.hecho { opacity: 0.65; }
@@ -196,7 +210,7 @@ export const prerender = true;
       : '<p class="ri-sub">La ficha no tiene modelos de este trimestre. Revisad su certificado censal.</p>';
   }
   function pintarPestana() {
-    const activa = pestana || (['Preparar borradores', 'Revisar borradores', 'Borradores enviados'].includes(estado) ? 'borr' : 'conta');
+    const activa = pestana || (['Preparar borradores', 'Revisar borradores', 'Borradores revisados', ...ENVIADOS].includes(estado) ? 'borr' : 'conta');
     $('ri-tab-conta').hidden = activa !== 'conta';
     $('ri-tab-borr').hidden = activa !== 'borr';
     document.querySelectorAll<HTMLButtonElement>('.ri-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === activa)));
@@ -205,7 +219,8 @@ export const prerender = true;
   // Comprobaciones ya marcadas como revisadas: sección → fecha.
   let checks: Record<string, string> = {};
   const URL_MARCAR = 'https://n8n.asesoriamadal.es/webhook/marcar-revision-impuestos';
-  const CONTA_OK = ['Contabilidad revisada', 'Preparar borradores', 'Revisar borradores', 'Borradores enviados'];
+  const ENVIADOS = ['Borradores enviados', 'Respuesta recibida', 'Sin respuesta', 'Todo acabado'];
+  const CONTA_OK = ['Contabilidad revisada', 'Preparar borradores', 'Revisar borradores', 'Borradores revisados', ...ENVIADOS];
 
   const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const eur = (n: number | null | undefined) => (n === null || n === undefined) ? '' : n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -260,7 +275,7 @@ export const prerender = true;
     const bloque = (s: Seccion) => `
       <details class="ri-sec${checks[s.id] ? ' hecho' : ''}" data-id="${esc(s.id)}" ${abiertas.has(s.id) ? (abiertas.get(s.id) ? 'open' : '') : (s.estado === 'revisar' || s.estado === 'aviso') && !checks[s.id] ? 'open' : ''}>
         <summary>${chip(s.estado)}<h3>${esc(s.titulo)}</h3><span class="ri-sec-res">${esc(s.resumen)}</span>
-          <label class="ri-check ri-hecho"><input type="checkbox" data-check="${esc(s.id)}" ${checks[s.id] ? 'checked' : ''}> Revisado${checks[s.id] ? ' el ' + new Date(checks[s.id]).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : ''}</label>
+          ${s.id === 'borradores' ? '' : `<label class="ri-check ri-hecho"><input type="checkbox" data-check="${esc(s.id)}" ${checks[s.id] ? 'checked' : ''}> Revisado${checks[s.id] ? ' el ' + new Date(checks[s.id]).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : ''}</label>`}
         </summary>
         <div class="ri-sec-cuerpo">
           <p class="ri-explica">${esc(s.explicacion)}</p>
@@ -285,10 +300,15 @@ export const prerender = true;
     const espera = !!estado && estado !== 'NA' && !CONTA_OK.includes(estado);
     $('ri-paso2-espera').hidden = !espera;
     const chkConta = $('ri-ok-conta') as HTMLInputElement;
-    const fijo = !estado || estado === 'Borradores enviados' || estado === 'NA';
+    const fijo = !estado || ENVIADOS.includes(estado) || estado === 'NA';
     chkConta.checked = CONTA_OK.includes(estado); chkConta.disabled = fijo;
     ($('ri-edurne') as HTMLButtonElement).disabled = fijo;
-    $('ri-estado').textContent = estado ? `En Notion: ${estado}` : '';
+    $('ri-estado').textContent = $('ri-estado-borr').textContent = estado ? `En Notion: ${estado}` : '';
+    // «Borradores revisados»: con la contabilidad revisada y algún borrador guardado, hasta que se envían.
+    const chkBorr = $('ri-ok-borr') as HTMLInputElement;
+    const bb = r.secciones.find((s) => s.id === 'borradores');
+    chkBorr.checked = estado === 'Borradores revisados' || ENVIADOS.includes(estado);
+    chkBorr.disabled = fijo || !CONTA_OK.includes(estado) || !bb || /^No hay borradores/.test(bb.resumen);
     pintarPestana();
     // Envío de los borradores al cliente: solo si hay borradores de este trimestre en su carpeta.
     const b = r.secciones.find((s) => s.id === 'borradores');
@@ -298,7 +318,9 @@ export const prerender = true;
     if (hay) $('ri-envio-texto').textContent = `Le llega un correo en su idioma con los PDF adjuntos y un enlace para decirnos cómo paga cada modelo. La hoja de la campaña queda en «Borrador enviado».${b!.estado === 'revisar' ? ' Ojo: los borradores no cuadran con la contabilidad.' : ''}`;
   }
 
-  function avisoMarca(t: string, clase: 'mal' | 'info' | 'ok') { const p = $('ri-marca-msg'); p.hidden = !t; p.textContent = t; p.className = 'ri-msg ' + clase; }
+  function avisoMarca(t: string, clase: 'mal' | 'info' | 'ok') {
+    for (const p of [$('ri-marca-msg'), $('ri-marca-msg-borr')]) { p.hidden = !t; p.textContent = t; p.className = 'ri-msg ' + clase; }
+  }
 
   async function marcar(accion: string, nota = '', seccion = '') {
     const r = ultimo; if (!r) return;
@@ -322,6 +344,35 @@ export const prerender = true;
   }
 
   const URL_ENVIAR = 'https://n8n.asesoriamadal.es/webhook/enviar-borradores';
+  // Primero se enseña el correo, se puede corregir, y solo se envía al pulsar «Enviar al cliente».
+  function cerrarPrevia() { $('ri-previa').hidden = true; $('ri-enviar').hidden = false; }
+  async function pedirEnvio(extra: string, init: RequestInit = {}) {
+    const r = ultimo!;
+    const { data: { session } } = await supabase!.auth.getSession();
+    const resp = await fetch(`${URL_ENVIAR}?cliente=${encodeURIComponent(r.cliente.id)}&anio=${r.resumen.anio}&trimestre=${r.resumen.trimestre}${extra}`,
+      { ...init, headers: { Authorization: `Bearer ${session?.access_token}`, ...(init.body ? { 'Content-Type': 'application/json' } : {}) } });
+    return { resp, x: await resp.json().catch(() => ({ ok: false, error: 'Respuesta no válida de n8n.' })) as { ok: boolean; previa?: boolean; error?: string; email?: string; asunto?: string; texto?: string; adjuntos?: string[]; modelos?: { modelo: string; importe: number; resultado: string }[]; avisos?: string[] } };
+  }
+  async function prepararCorreo() {
+    const r = ultimo; if (!r) return;
+    const msg = $('ri-envio-msg');
+    const boton = $('ri-enviar') as HTMLButtonElement;
+    boton.disabled = true;
+    msg.hidden = false; msg.className = 'ri-msg info'; msg.textContent = 'Preparando el correo…';
+    try {
+      const { x } = await pedirEnvio('&accion=previa');
+      if (ultimo !== r) return;
+      if (!x.previa) { msg.className = 'ri-msg mal'; msg.textContent = x.error || 'No se ha podido preparar el correo.'; return; }
+      msg.hidden = true;
+      $('ri-previa').hidden = false; boton.hidden = true;
+      $('ri-previa-para').textContent = `Para ${x.email}, con copia oculta a contacto@. Podéis cambiar el texto; las líneas que empiezan por «- » salen como lista y [BOTÓN] es el botón para responder.`;
+      ($('ri-envio-asunto') as HTMLInputElement).value = x.asunto || '';
+      ($('ri-envio-cuerpo') as HTMLTextAreaElement).value = x.texto || '';
+      $('ri-previa-adjuntos').textContent = `Adjuntos: ${(x.adjuntos || []).join(', ')}.` + ((x.avisos || []).length ? ' Avisos: ' + x.avisos!.join(' ') : '');
+    } catch {
+      msg.className = 'ri-msg mal'; msg.textContent = 'No se ha podido conectar con n8n. Vuelve a probar.';
+    } finally { boton.disabled = false; }
+  }
   async function enviarBorradores() {
     const r = ultimo; if (!r) return;
     const b = r.secciones.find((s) => s.id === 'borradores');
@@ -329,17 +380,21 @@ export const prerender = true;
     const pregunta = `Se va a enviar a ${r.cliente.nombre} el correo con los borradores del ${r.resumen.trimestre}T de ${r.resumen.anio}.` +
       (b && b.estado === 'revisar' ? '\n\nATENCIÓN: la revisión dice que los borradores no cuadran con la contabilidad.' : '') + '\n\n¿Lo enviamos?';
     if (!confirm(pregunta)) return;
-    const boton = $('ri-enviar') as HTMLButtonElement;
+    const boton = $('ri-confirmar') as HTMLButtonElement;
     boton.disabled = true;
     msg.hidden = false; msg.className = 'ri-msg info'; msg.textContent = 'Enviando…';
     try {
-      const { data: { session } } = await supabase!.auth.getSession();
-      const resp = await fetch(`${URL_ENVIAR}?cliente=${encodeURIComponent(r.cliente.id)}&anio=${r.resumen.anio}&trimestre=${r.resumen.trimestre}`, { headers: { Authorization: `Bearer ${session?.access_token}` } });
-      const x = await resp.json().catch(() => ({ ok: false, error: 'Respuesta no válida de n8n.' })) as { ok: boolean; error?: string; email?: string; modelos?: { modelo: string; importe: number; resultado: string }[]; avisos?: string[] };
+      const { resp, x } = await pedirEnvio('', { method: 'POST', body: JSON.stringify({ asunto: ($('ri-envio-asunto') as HTMLInputElement).value, texto: ($('ri-envio-cuerpo') as HTMLTextAreaElement).value }) });
       if (!resp.ok || !x.ok) { msg.className = 'ri-msg mal'; msg.textContent = x.error || 'No se ha podido enviar.'; return; }
       const RES: Record<string, string> = { ingresar: 'a pagar', devolver: 'a devolver', compensar: 'a compensar', cero: 'a cero' };
+      cerrarPrevia();
       msg.className = 'ri-msg ok';
       msg.textContent = `Enviado a ${x.email}: ${(x.modelos || []).map((m) => `${m.modelo} ${RES[m.resultado] || m.resultado}${m.resultado === 'cero' ? '' : ' ' + eur(m.importe)}`).join(', ')}.` + ((x.avisos || []).length ? ' Avisos: ' + x.avisos!.join(' ') : '');
+      // El envío ya deja el estado en Notion; no se repinta para no borrar el mensaje.
+      estado = 'Borradores enviados';
+      $('ri-estado').textContent = $('ri-estado-borr').textContent = `En Notion: ${estado}`;
+      ($('ri-ok-borr') as HTMLInputElement).checked = true;
+      ($('ri-ok-borr') as HTMLInputElement).disabled = true;
     } catch {
       msg.className = 'ri-msg mal'; msg.textContent = 'No se ha podido conectar con n8n. Vuelve a probar.';
     } finally { boton.disabled = false; }
@@ -377,6 +432,7 @@ export const prerender = true;
       const r = (await resp.json().catch(() => ({ error: 'Respuesta no válida de n8n.' }))) as Resultado;
       if (!resp.ok || r.error) { mensaje(r.error || 'No se ha podido revisar.', 'mal'); return; }
       ultimo = r;
+      cerrarPrevia();
       estado = '';
       pestana = '';
       checks = {};
@@ -429,12 +485,20 @@ export const prerender = true;
       if (c.dataset.check) void marcar(c.checked ? 'check' : 'uncheck', '', c.dataset.check);
     });
     $('ri-excel').addEventListener('click', descargarExcel);
-    $('ri-enviar').addEventListener('click', () => void enviarBorradores());
+    $('ri-enviar').addEventListener('click', () => void prepararCorreo());
+    $('ri-confirmar').addEventListener('click', () => void enviarBorradores());
+    $('ri-cancelar').addEventListener('click', cerrarPrevia);
     $('ri-ok-conta').addEventListener('change', (e) => {
       const c = e.target as HTMLInputElement;
       const faltan = (ultimo?.secciones || []).filter((s) => s.id !== 'borradores' && (s.estado === 'revisar' || s.estado === 'aviso') && !checks[s.id]);
       if (c.checked && faltan.length && !confirm(`Quedan sin marcar: ${faltan.map((s) => s.titulo).join(', ')}.\n\n¿Marcar la contabilidad como revisada igualmente?`)) { c.checked = false; return; }
       void marcar(c.checked ? 'contabilidad' : 'quitar-contabilidad');
+    });
+    $('ri-ok-borr').addEventListener('change', (e) => {
+      const c = e.target as HTMLInputElement;
+      const b = ultimo?.secciones.find((s) => s.id === 'borradores');
+      if (c.checked && b && b.estado === 'revisar' && !confirm('La revisión dice que los borradores no cuadran con la contabilidad.\n\n¿Marcarlos como revisados igualmente?')) { c.checked = false; return; }
+      void marcar(c.checked ? 'borradores' : 'quitar-borradores');
     });
     $('ri-edurne').addEventListener('click', () => {
       const nota = ($('ri-nota') as HTMLTextAreaElement).value.trim();
