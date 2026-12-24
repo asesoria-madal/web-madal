@@ -72,6 +72,11 @@ export const prerender = true;
         <p id="ri-paso2-espera" class="ri-sub" hidden>La contabilidad todavía no está marcada como revisada: hasta entonces no se pueden enviar los borradores.</p>
         <div id="ri-paso2">
           <div id="ri-borradores"></div>
+          <div class="ri-marca">
+            <label class="ri-check"><input type="checkbox" id="ri-ok-borr" disabled> Borradores revisados</label>
+            <span id="ri-estado-borr" class="ri-sub"></span>
+            <p id="ri-marca-msg-borr" class="ri-msg" hidden></p>
+          </div>
         </div>
         <div id="ri-envio" class="ri-envio" hidden>
           <div>
@@ -196,7 +201,7 @@ export const prerender = true;
       : '<p class="ri-sub">La ficha no tiene modelos de este trimestre. Revisad su certificado censal.</p>';
   }
   function pintarPestana() {
-    const activa = pestana || (['Preparar borradores', 'Revisar borradores', 'Borradores enviados'].includes(estado) ? 'borr' : 'conta');
+    const activa = pestana || (['Preparar borradores', 'Revisar borradores', 'Borradores revisados', ...ENVIADOS].includes(estado) ? 'borr' : 'conta');
     $('ri-tab-conta').hidden = activa !== 'conta';
     $('ri-tab-borr').hidden = activa !== 'borr';
     document.querySelectorAll<HTMLButtonElement>('.ri-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === activa)));
@@ -205,7 +210,8 @@ export const prerender = true;
   // Comprobaciones ya marcadas como revisadas: sección → fecha.
   let checks: Record<string, string> = {};
   const URL_MARCAR = 'https://n8n.asesoriamadal.es/webhook/marcar-revision-impuestos';
-  const CONTA_OK = ['Contabilidad revisada', 'Preparar borradores', 'Revisar borradores', 'Borradores enviados'];
+  const ENVIADOS = ['Borradores enviados', 'Respuesta recibida', 'Sin respuesta', 'Todo acabado'];
+  const CONTA_OK = ['Contabilidad revisada', 'Preparar borradores', 'Revisar borradores', 'Borradores revisados', ...ENVIADOS];
 
   const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const eur = (n: number | null | undefined) => (n === null || n === undefined) ? '' : n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -260,7 +266,7 @@ export const prerender = true;
     const bloque = (s: Seccion) => `
       <details class="ri-sec${checks[s.id] ? ' hecho' : ''}" data-id="${esc(s.id)}" ${abiertas.has(s.id) ? (abiertas.get(s.id) ? 'open' : '') : (s.estado === 'revisar' || s.estado === 'aviso') && !checks[s.id] ? 'open' : ''}>
         <summary>${chip(s.estado)}<h3>${esc(s.titulo)}</h3><span class="ri-sec-res">${esc(s.resumen)}</span>
-          <label class="ri-check ri-hecho"><input type="checkbox" data-check="${esc(s.id)}" ${checks[s.id] ? 'checked' : ''}> Revisado${checks[s.id] ? ' el ' + new Date(checks[s.id]).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : ''}</label>
+          ${s.id === 'borradores' ? '' : `<label class="ri-check ri-hecho"><input type="checkbox" data-check="${esc(s.id)}" ${checks[s.id] ? 'checked' : ''}> Revisado${checks[s.id] ? ' el ' + new Date(checks[s.id]).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : ''}</label>`}
         </summary>
         <div class="ri-sec-cuerpo">
           <p class="ri-explica">${esc(s.explicacion)}</p>
@@ -285,10 +291,15 @@ export const prerender = true;
     const espera = !!estado && estado !== 'NA' && !CONTA_OK.includes(estado);
     $('ri-paso2-espera').hidden = !espera;
     const chkConta = $('ri-ok-conta') as HTMLInputElement;
-    const fijo = !estado || estado === 'Borradores enviados' || estado === 'NA';
+    const fijo = !estado || ENVIADOS.includes(estado) || estado === 'NA';
     chkConta.checked = CONTA_OK.includes(estado); chkConta.disabled = fijo;
     ($('ri-edurne') as HTMLButtonElement).disabled = fijo;
-    $('ri-estado').textContent = estado ? `En Notion: ${estado}` : '';
+    $('ri-estado').textContent = $('ri-estado-borr').textContent = estado ? `En Notion: ${estado}` : '';
+    // «Borradores revisados»: con la contabilidad revisada y algún borrador guardado, hasta que se envían.
+    const chkBorr = $('ri-ok-borr') as HTMLInputElement;
+    const bb = r.secciones.find((s) => s.id === 'borradores');
+    chkBorr.checked = estado === 'Borradores revisados' || ENVIADOS.includes(estado);
+    chkBorr.disabled = fijo || !CONTA_OK.includes(estado) || !bb || /^No hay borradores/.test(bb.resumen);
     pintarPestana();
     // Envío de los borradores al cliente: solo si hay borradores de este trimestre en su carpeta.
     const b = r.secciones.find((s) => s.id === 'borradores');
@@ -298,7 +309,9 @@ export const prerender = true;
     if (hay) $('ri-envio-texto').textContent = `Le llega un correo en su idioma con los PDF adjuntos y un enlace para decirnos cómo paga cada modelo. La hoja de la campaña queda en «Borrador enviado».${b!.estado === 'revisar' ? ' Ojo: los borradores no cuadran con la contabilidad.' : ''}`;
   }
 
-  function avisoMarca(t: string, clase: 'mal' | 'info' | 'ok') { const p = $('ri-marca-msg'); p.hidden = !t; p.textContent = t; p.className = 'ri-msg ' + clase; }
+  function avisoMarca(t: string, clase: 'mal' | 'info' | 'ok') {
+    for (const p of [$('ri-marca-msg'), $('ri-marca-msg-borr')]) { p.hidden = !t; p.textContent = t; p.className = 'ri-msg ' + clase; }
+  }
 
   async function marcar(accion: string, nota = '', seccion = '') {
     const r = ultimo; if (!r) return;
@@ -435,6 +448,12 @@ export const prerender = true;
       const faltan = (ultimo?.secciones || []).filter((s) => s.id !== 'borradores' && (s.estado === 'revisar' || s.estado === 'aviso') && !checks[s.id]);
       if (c.checked && faltan.length && !confirm(`Quedan sin marcar: ${faltan.map((s) => s.titulo).join(', ')}.\n\n¿Marcar la contabilidad como revisada igualmente?`)) { c.checked = false; return; }
       void marcar(c.checked ? 'contabilidad' : 'quitar-contabilidad');
+    });
+    $('ri-ok-borr').addEventListener('change', (e) => {
+      const c = e.target as HTMLInputElement;
+      const b = ultimo?.secciones.find((s) => s.id === 'borradores');
+      if (c.checked && b && b.estado === 'revisar' && !confirm('La revisión dice que los borradores no cuadran con la contabilidad.\n\n¿Marcarlos como revisados igualmente?')) { c.checked = false; return; }
+      void marcar(c.checked ? 'borradores' : 'quitar-borradores');
     });
     $('ri-edurne').addEventListener('click', () => {
       const nota = ($('ri-nota') as HTMLTextAreaElement).value.trim();
