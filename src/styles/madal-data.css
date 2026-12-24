@@ -192,7 +192,11 @@
 
 /* Casos de uso (2026-12-24): índice /data/casos-de-uso y página de cada caso. */
 .madal-data .cu-desde { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-dim); margin-top: 10px; }
+.madal-data .cu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.madal-data .cu-card { min-height: 150px; }
 .madal-data .cu-card h3 { font-size: 1.15rem; }
+@media (max-width: 900px) { .madal-data .cu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .madal-data .cu-grid { grid-template-columns: 1fr; } }
 .madal-data .cu-h1 { max-width: 900px; }
 .madal-data .cu-rapido { margin-top: 30px; padding: 26px 28px; }
 .madal-data .cu-rapido .caso-cols { margin-top: 0; }

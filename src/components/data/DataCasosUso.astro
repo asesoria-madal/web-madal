@@ -1,13 +1,13 @@
 ---
 // Índice de casos de uso de Madal Data (2026-12-24, Hugo): una sola pestaña que sustituye a
-// «Guías» y «Ejemplos». Nueve preguntas de directivo agrupadas por servicio; cada tarjeta lleva
+// «Guías» y «Ejemplos». Nueve preguntas de directivo en una parrilla de 3 × 3; cada tarjeta lleva
 // a su página (/data/casos-de-uso/<slug>). Contenido en casosDeUso.ts.
 import DataFrame from './DataFrame.astro';
 import { SERVICIOS, REVISION_MAILTO } from './dataServicios';
 import { CASOS_DE_USO } from './casosDeUso';
 
-const grupos = SERVICIOS.map((s) => ({ s, casos: CASOS_DE_USO.filter((c) => c.servicio === s.id) })).filter((g) => g.casos.length > 0);
-let n = 0;
+// Ordenados por servicio, con la etiqueta del servicio como categoría.
+const casos = SERVICIOS.flatMap((s) => CASOS_DE_USO.filter((c) => c.servicio === s.id).map((c) => ({ ...c, etiqueta: s.etiqueta })));
 ---
 
 <DataFrame current="casos">
@@ -19,31 +19,20 @@ let n = 0;
     </div>
   </header>
 
-  {grupos.map((g) => (
-    <section id={g.s.id}>
-      <div class="wrap">
-        <div class="section-head reveal">
-          <div class="fig">{g.s.etiqueta}</div>
-          <h2>{g.s.titulo}</h2>
-          <p class="mono cu-desde">DESDE {g.s.desde.toUpperCase()} SIN IVA · {g.s.formato.toUpperCase()}</p>
-        </div>
-        <div class="pp-grid reveal">
-          {g.casos.map((c) => {
-            n += 1;
-            return (
-              <a class="panel pp-card cu-card" href={`/data/casos-de-uso/${c.slug}`}>
-                <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
-                <span class="pp-card-meta mono">{String(n).padStart(2, '0')} · {g.s.etiqueta}</span>
-                <h3>{c.pregunta}</h3>
-                <p>{c.gancho}</p>
-                <span class="pp-card-more mono">VER EL CASO →</span>
-              </a>
-            );
-          })}
-        </div>
+  {/* Parrilla de 3 × 3 (Hugo, 2026-12-24): solo la categoría y la pregunta en cada tarjeta. */}
+  <section id="casos">
+    <div class="wrap">
+      <div class="cu-grid reveal">
+        {casos.map((c, i) => (
+          <a class="panel pp-card cu-card" href={`/data/casos-de-uso/${c.slug}`}>
+            <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+            <span class="pp-card-meta mono">{String(i + 1).padStart(2, '0')} · {c.etiqueta}</span>
+            <h3>{c.pregunta}</h3>
+          </a>
+        ))}
       </div>
-    </section>
-  ))}
+    </div>
+  </section>
 
   <section class="cta-final" id="cta">
     <div class="wrap">
