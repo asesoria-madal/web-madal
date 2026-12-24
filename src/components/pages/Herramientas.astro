@@ -46,7 +46,7 @@ const pricing = [
 {pricing.length > 0 && (
   <section class="page hr-bloque hr-ultimo" id="pricing">
     <h2 class="hr-h2">{ap.h2}</h2>
-    <p class="hr-pricing-dek" set:html={ap.dek(localizedPath(RUTAS_PRECIOS.pagina, lang), '/blog?cat=pricing')} />
+    <p class="hr-pricing-dek" set:html={ap.dek(localizedPath(RUTAS_PRECIOS.pagina, lang), `${localizedPath('/blog', ASESORIA_PRECIOS[lang].articulosLang)}?cat=pricing`)} />
     <div class="hr-tarjetas hr-tarjetas-inicio">
       {pricing.map((t) => (
         <a class="hr-tarjeta" href={t.href}>

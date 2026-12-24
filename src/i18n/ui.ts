@@ -282,7 +282,7 @@ export const ui = {
         { id: 'contabilidad', label: 'Contabilidad' },
         { id: 'laboral', label: 'Laboral' },
         { id: 'finanzas', label: 'Finanzas' },
-        // Solo en castellano (2026-12-12): los artículos de precios no tienen versión ca/en.
+        // Artículos de precios (2026-12-12): en castellano y, desde el 2026-12-24, en catalán (no en inglés).
         { id: 'pricing', label: 'Pricing' },
       ],
       articlesEmpty: 'No hemos encontrado ningún artículo con eso. Prueba con otra palabra o cambia de temática.',
@@ -1085,6 +1085,7 @@ export const ui = {
         { id: 'contabilidad', label: 'Comptabilitat' },
         { id: 'laboral', label: 'Laboral' },
         { id: 'finanzas', label: 'Finances' },
+        { id: 'pricing', label: 'Preus' },
       ],
       articlesEmpty: 'No hem trobat cap article amb això. Prova amb una altra paraula o canvia de temàtica.',
       faqGenerales: 'Generals',

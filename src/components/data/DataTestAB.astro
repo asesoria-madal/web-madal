@@ -1,6 +1,9 @@
 ---
 // Calculadora de tests A/B de Madal Data (2026-12-07): herramienta 1 de la hoja
 // de ruta. Todo se calcula en el navegador (src/lib/abtest.ts); no se envía nada.
+// 2026-12-24 (petición de Hugo: aprovechar las ideas de las calculadoras de Ubaldo Hervas sin copiarlas):
+// reparto desigual al planificar, y al analizar la probabilidad de que B sea mejor, la pérdida esperada
+// y el riesgo real de falso positivo. Fórmulas y fuentes en la cabecera de src/lib/abtest.ts.
 import DataFrame from './DataFrame.astro';
 import { REVISION_MAILTO } from './dataServicios';
 
@@ -10,7 +13,7 @@ const toolLd = {
   '@type': 'WebApplication',
   name: 'Calculadora de tests A/B',
   url: 'https://asesoriamadal.es/data/herramientas/test-ab',
-  description: 'Calcula cuántas visitas y días necesita un test A/B, qué mejora se puede detectar con el tráfico disponible y si un resultado es concluyente.',
+  description: 'Calcula cuántas visitas y días necesita un test A/B, qué mejora se puede detectar con el tráfico disponible, si un resultado es concluyente, la probabilidad de que B sea mejor y el riesgo de falso positivo.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Cualquiera (navegador)',
   inLanguage: 'es',
@@ -66,6 +69,11 @@ const toolLd = {
             <select name="pot"><option value="0.8" selected>80 %</option><option value="0.9">90 %</option></select>
             <small>Probabilidad de detectar la mejora si de verdad existe.</small>
           </label>
+          <label class="pp-field">
+            <span>Reparto del tráfico (A / B)</span>
+            <select name="rep"><option value="0.5" selected>50 / 50</option><option value="0.4">60 / 40</option><option value="0.3">70 / 30</option><option value="0.2">80 / 20</option></select>
+            <small>Mandar menos tráfico a la versión nueva arriesga menos, pero alarga el test.</small>
+          </label>
         </form>
         <div class="pp-result" aria-live="polite">
           <div class="pp-big">
@@ -74,10 +82,11 @@ const toolLd = {
             <span class="pp-big-sub mono" data-p="semanas"></span>
           </div>
           <dl>
-            <div><dt>Visitas por variante</dt><dd data-p="n">–</dd></div>
+            <div><dt>Visitas en A / en B</dt><dd data-p="n">–</dd></div>
             <div><dt>Visitas en total</dt><dd data-p="tot">–</dd></div>
-            <div><dt>Conversiones esperadas por variante</dt><dd data-p="conv">–</dd></div>
+            <div><dt>Conversiones esperadas en B</dt><dd data-p="conv">–</dd></div>
           </dl>
+          <p class="ab-warn" data-p="repAviso" hidden></p>
           <p class="ab-warn" data-p="aviso" hidden></p>
           <div>
             <p class="pp-table-title mono">CON TU TRÁFICO, QUÉ MEJORA PUEDES DETECTAR</p>
@@ -98,9 +107,18 @@ const toolLd = {
           <p class="pp-step mono pp-wide"><b>B</b> VERSIÓN NUEVA</p>
           <label class="pp-field"><span>Visitantes</span><input type="number" name="nB" inputmode="numeric" min="1" step="1" value="12100" /></label>
           <label class="pp-field"><span>Conversiones</span><input type="number" name="cB" inputmode="numeric" min="0" step="1" value="285" /></label>
-          <label class="pp-field pp-wide">
+          <label class="pp-field">
             <span>Confianza</span>
             <select name="conf"><option value="0.10">90 %</option><option value="0.05" selected>95 %</option><option value="0.01">99 %</option></select>
+          </label>
+          <label class="pp-field">
+            <span>Reparto previsto (A / B)</span>
+            <select name="rep"><option value="0.5" selected>50 / 50</option><option value="0.4">60 / 40</option><option value="0.3">70 / 30</option><option value="0.2">80 / 20</option></select>
+          </label>
+          <label class="pp-field pp-wide">
+            <span>De cada 10 cambios que pruebas, ¿cuántos suelen mejorar algo?</span>
+            <select name="prior"><option value="0.1">1 de cada 10</option><option value="0.25" selected>2 o 3 de cada 10</option><option value="0.5">5 de cada 10</option></select>
+            <small>Si no lo sabes, deja el valor por defecto. En las empresas que lo miden, la mayoría de las ideas no mueven la métrica.</small>
           </label>
         </form>
         <div class="pp-result" aria-live="polite">
@@ -119,6 +137,16 @@ const toolLd = {
             <div><dt>Conversión B</dt><dd data-r="pB">–</dd></div>
             <div><dt>p-valor</dt><dd data-r="pv">–</dd></div>
           </dl>
+          <div>
+            <p class="pp-table-title mono">LEÍDO EN CLARO</p>
+            <dl>
+              <div><dt>Probabilidad de que B sea mejor que A</dt><dd data-r="pBmejor">–</dd></div>
+              <div><dt>Si eliges B y te equivocas, pierdes de media</dt><dd data-r="perdB">–</dd></div>
+              <div><dt>Si te quedas con A y B era mejor, dejas de ganar de media</dt><dd data-r="perdA">–</dd></div>
+              <div><dt>Riesgo de que este resultado sea casualidad</dt><dd data-r="fpr">–</dd></div>
+            </dl>
+            <p class="pp-hint" data-r="fprTxt"></p>
+          </div>
           <p class="ab-warn" data-r="srm" hidden></p>
           <p class="ab-warn" data-r="pocas" hidden></p>
           <p class="pp-note mono">SI MIRASTE EL RESULTADO CADA DÍA Y PARASTE AL VER «SIGNIFICATIVO», ESTE CÁLCULO ES DEMASIADO OPTIMISTA: DECIDE LA DURACIÓN ANTES Y RESPÉTALA.</p>
@@ -137,7 +165,9 @@ const toolLd = {
         <li><strong>Tamaño de muestra.</strong> Fórmula clásica para comparar dos proporciones con contraste bilateral y reparto 50/50. Es la misma base que usan las calculadoras de referencia.</li>
         <li><strong>Duración.</strong> Visitas necesarias entre visitas diarias, redondeado a semanas completas: el comportamiento cambia según el día, y un test que no cubre semanas enteras mezcla efectos.</li>
         <li><strong>Resultado.</strong> Contraste de dos proporciones y un intervalo de confianza de la mejora relativa. Si el intervalo incluye el 0 %, el test no permite decir que B sea mejor ni peor.</li>
-        <li><strong>Reparto descompensado.</strong> Si las visitas no se reparten como deberían entre A y B, suele haber un fallo técnico en el test, y el resultado no es fiable aunque sea «significativo».</li>
+        <li><strong>Reparto descompensado.</strong> Si las visitas no se reparten como deberían entre A y B, suele haber un fallo técnico en el test, y el resultado no es fiable aunque sea «significativo». Se compara con el reparto que elijas (50/50, 80/20…).</li>
+        <li><strong>Probabilidad de que B sea mejor.</strong> La misma información contada como se hace una pregunta de negocio: con estos datos, qué probabilidad hay de que B convierta más que A, y cuánto pierdes de media si decides y te equivocas. Parte de no suponer nada de antemano (lectura bayesiana con previa uniforme).</li>
+        <li><strong>Riesgo de falso positivo.</strong> Un 95 % de confianza no quiere decir que haya un 95 % de probabilidad de que B gane. Si pocas de tus ideas funcionan, una parte grande de los «ganadores» son casualidad. Lo calculamos con el método de Colquhoun (2019) a partir del p-valor, de cuántas ideas suelen funcionar y de una potencia del 80 %.</li>
       </ol>
       <p>Supone una métrica de sí o no (compra o no compra) y visitantes independientes. Para ingresos por visitante, varias variantes o tests que se miran a diario, hace falta otro análisis: <a href={REVISION_MAILTO} style="color:var(--accent-strong)">te lo hacemos en la revisión gratuita</a>.</p>
     </div>
@@ -145,7 +175,7 @@ const toolLd = {
 </DataFrame>
 
 <script>
-  import { muestraPorVariante, mdeConMuestra, analizarTest } from '../../lib/abtest';
+  import { muestraConReparto, mdeConTotal, analizarTest, bayesTest, riesgoFalsoPositivo, pRepartoPrevisto } from '../../lib/abtest';
 
   function initAbTest() {
     const raiz = document.getElementById('abtest');
@@ -182,24 +212,33 @@ const toolLd = {
       const v = Number(d.get('v'));
       const alpha = Number(d.get('conf'));
       const pot = Number(d.get('pot'));
-      const n = muestraPorVariante(p, mde, alpha, pot);
+      const fracB = Number(d.get('rep')) || 0.5;
+      const m = muestraConReparto(p, mde, alpha, pot, fracB);
+      const n = m.total;
       const aviso = P('aviso');
+      const repAviso = P('repAviso');
       if (!Number.isFinite(n) || !(v > 0)) {
+        repAviso.hidden = true;
         P('dias').textContent = '–'; P('semanas').textContent = ''; P('n').textContent = '–'; P('tot').textContent = '–'; P('conv').textContent = '–'; P('tabla').innerHTML = '';
         aviso.hidden = false; aviso.textContent = 'Revisa los datos: la conversión con la mejora no puede pasar del 100 %.';
         return;
       }
-      const dias = Math.ceil((2 * n) / v);
+      const dias = Math.ceil(n / v);
       const semanas = Math.max(1, Math.ceil(dias / 7));
       P('dias').textContent = `${ent.format(dias)} ${dias === 1 ? 'día' : 'días'}`;
       P('semanas').textContent = `REDONDEA A ${semanas} ${semanas === 1 ? 'SEMANA COMPLETA' : 'SEMANAS COMPLETAS'} (${semanas * 7} DÍAS)`;
-      P('n').textContent = ent.format(n);
-      P('tot').textContent = ent.format(2 * n);
-      P('conv').textContent = ent.format(n * p);
+      P('n').textContent = `${ent.format(m.nA)} / ${ent.format(m.nB)}`;
+      P('tot').textContent = ent.format(n);
+      P('conv').textContent = ent.format(m.nB * p * (1 + mde));
       P('tabla').innerHTML = [1, 2, 4, 8].map((s) => {
-        const m = mdeConMuestra(p, (v * 7 * s) / 2, alpha, pot);
-        return `<tr><td>${s} ${s === 1 ? 'semana' : 'semanas'}</td><td>${Number.isFinite(m) ? '+' + pct(m, 0) : 'no detectable'}</td></tr>`;
+        const md = mdeConTotal(p, v * 7 * s, alpha, pot, fracB);
+        return `<tr><td>${s} ${s === 1 ? 'semana' : 'semanas'}</td><td>${Number.isFinite(md) ? '+' + pct(md, 0) : 'no detectable'}</td></tr>`;
       }).join('');
+      if (fracB !== 0.5) {
+        const base = muestraConReparto(p, mde, alpha, pot, 0.5).total;
+        repAviso.hidden = false;
+        repAviso.textContent = `Con este reparto el test necesita un ${pct(n / base - 1, 0)} más de visitas que con 50/50. A cambio, solo un ${pct(fracB, 0)} de tus visitas ve la versión nueva mientras dura.`;
+      } else repAviso.hidden = true;
       if (dias > 56) {
         aviso.hidden = false;
         aviso.textContent = 'Más de 8 semanas es demasiado: en ese tiempo cambian la temporada, las campañas y el propio tráfico. Prueba cambios más ambiciosos o una métrica con más conversiones (añadir al carrito en vez de comprar).';
@@ -216,10 +255,13 @@ const toolLd = {
       const d = new FormData(fr);
       const nA = Number(d.get('nA')), cA = Number(d.get('cA')), nB = Number(d.get('nB')), cB = Number(d.get('cB'));
       const alpha = Number(d.get('conf'));
+      const fracB = Number(d.get('rep')) || 0.5;
+      const prior = Number(d.get('prior')) || 0.25;
       const r = analizarTest(nA, cA, nB, cB, alpha);
       const ver = R('veredicto');
       if (!r) {
-        ['mejora', 'pA', 'pB', 'pv'].forEach((k) => (R(k).textContent = '–'));
+        ['mejora', 'pA', 'pB', 'pv', 'pBmejor', 'perdB', 'perdA', 'fpr'].forEach((k) => (R(k).textContent = '–'));
+        R('fprTxt').textContent = '';
         R('ic').textContent = ''; ver.className = 'ab-verdict'; ver.textContent = 'Revisa los datos: las conversiones no pueden superar a los visitantes y A necesita al menos una conversión.';
         R('srm').hidden = true; R('pocas').hidden = true; return;
       }
@@ -250,10 +292,25 @@ const toolLd = {
         ver.className = 'ab-verdict no';
         ver.textContent = `No concluyente al ${conf} %: con estos datos, la diferencia puede ser ruido. El intervalo incluye el 0 %, así que B podría ser igual o incluso peor que A.`;
       }
+      // Lectura en claro: probabilidad bayesiana, pérdida esperada y riesgo de falso positivo.
+      const b = bayesTest(nA, cA, nB, cB);
+      if (b) {
+        R('pBmejor').textContent = pct(b.probBMejor, 0);
+        R('perdB').textContent = pct(b.perdidaB, 1) + ' de tu conversión';
+        R('perdA').textContent = pct(b.perdidaA, 1) + ' de tu conversión';
+      }
+      const fpr = riesgoFalsoPositivo(r.pValor, prior, alpha, 0.8);
+      R('fpr').textContent = Number.isFinite(fpr) ? pct(fpr, 0) : '–';
+      const ideas = prior === 0.1 ? '1 de cada 10' : prior === 0.5 ? '5 de cada 10' : '2 o 3 de cada 10';
+      R('fprTxt').textContent = !Number.isFinite(fpr) ? '' : r.pValor < alpha
+        ? `Aunque el test sale significativo, si solo ${ideas} de tus cambios suelen funcionar, hay un ${pct(fpr, 0)} de probabilidad de que este «ganador» sea casualidad. ${fpr > 0.2 ? 'Antes de dar el cambio por bueno, conviene repetir el test o dejarlo correr más.' : 'Es un riesgo razonable para decidir.'}`
+        : `Con este p-valor, si ${ideas} de tus cambios suelen funcionar, hay un ${pct(fpr, 0)} de probabilidad de que B no tenga ningún efecto real.`;
+
       const srm = R('srm');
-      if (r.pReparto < 0.001) {
+      const pRep = pRepartoPrevisto(nA, nB, fracB);
+      if (pRep < 0.001) {
         srm.hidden = false;
-        srm.textContent = `Ojo: el reparto de visitas entre A y B está descompensado (p = ${r.pReparto.toExponential(1)}). Suele indicar un fallo técnico en el test; revísalo antes de fiarte del resultado.`;
+        srm.textContent = `Ojo: el reparto de visitas entre A y B no es el previsto (p = ${pRep.toExponential(1)}). Suele indicar un fallo técnico en el test; revísalo antes de fiarte del resultado.`;
       } else srm.hidden = true;
       const pocas = R('pocas');
       if (Math.min(cA, cB) < 100) {

@@ -51,21 +51,45 @@ const herramienta = claveHerramienta ? {
 } : null;
 
 // Calculadora o artículo de precios al final de algunos artículos (2026-11-21; desde el 2026-12-12 todo
-// vive en la asesoría: /herramientas y /blog). Solo castellano: estas piezas no tienen ca/en. Se muestra
-// además de la herramienta de la gestoría, si la hay.
-const PRICING_DE: Record<string, { href: string; titulo: string; desc: string }> = {
-  'margen-bruto-vs-margen-neto': { href: '/herramientas/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Pon horas, costes y margen, y mira cuánto cobrar por un encargo' },
-  'mejorar-rentabilidad-negocio': { href: '/blog/subir-precios-sin-perder-clientes', titulo: 'Cómo subir precios sin perder clientes', desc: 'Calcula cuántos clientes puedes perder y seguir ganando lo mismo' },
-  'tarifa-plana-cuota-autonomos-2026': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Cuánto cobrar por hora teniendo en cuenta tu cuota, tus gastos y tus impuestos' },
-  'reservar-dinero-impuestos-autonomo': { href: '/blog/cuanto-te-queda-de-cada-factura-autonomo', titulo: 'De cada 100 € que facturas, cuántos son tuyos', desc: 'Un ejemplo con IVA, retención, cuota, gastos e IRPF' },
-  'cuanto-cobrar-por-hora-autonomo': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Haz esta misma cuenta con tus horas, tus costes y el beneficio que quieres' },
-  'cuanto-te-queda-de-cada-factura-autonomo': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Pon tus costes y mira qué tarifa necesitas para que te quede lo que quieres' },
-  'por-que-poner-precio-te-cuesta-tanto': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Tu suelo en dos minutos: lo que vale tu hora, tus costes y tu beneficio' },
-  'precio-por-hora-o-por-proyecto': { href: '/herramientas/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Convierte las horas de un encargo en un precio cerrado y mira qué te come cada descuento' },
-  'subir-precios-sin-perder-clientes': { href: '/herramientas/tarifa-por-hora', titulo: 'Calculadora de tarifa por hora', desc: 'Mira desde qué precio empiezas a salir perdiendo' },
-  'leer-balance-y-pyg': { href: '/herramientas/precio-servicio', titulo: 'Calculadora de precio de un servicio', desc: 'Si tu margen sale bajo, mira qué precio necesitas para el margen que quieres' },
+// vive en la asesoría: /herramientas y /blog). Se muestra además de la herramienta de la gestoría, si la hay.
+// Desde el 2026-12-24 también en ca (calculadoras y artículos de precios existen en catalán) y en en (solo
+// las calculadoras: los artículos de precios no tienen versión inglesa).
+type PiezaPricing = { href: string; titulo: string; desc: string };
+const CALC_TARIFA = '/herramientas/tarifa-por-hora';
+const CALC_SERVICIO = '/herramientas/precio-servicio';
+const PRICING_DE: Record<'es' | 'ca' | 'en', Record<string, PiezaPricing>> = {
+  es: {
+    'margen-bruto-vs-margen-neto': { href: CALC_SERVICIO, titulo: 'Calculadora de precio de un servicio', desc: 'Pon horas, costes y margen, y mira cuánto cobrar por un encargo' },
+    'mejorar-rentabilidad-negocio': { href: '/blog/subir-precios-sin-perder-clientes', titulo: 'Cómo subir precios sin perder clientes', desc: 'Calcula cuántos clientes puedes perder y seguir ganando lo mismo' },
+    'tarifa-plana-cuota-autonomos-2026': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa por hora', desc: 'Cuánto cobrar por hora teniendo en cuenta tu cuota, tus gastos y tus impuestos' },
+    'reservar-dinero-impuestos-autonomo': { href: '/blog/cuanto-te-queda-de-cada-factura-autonomo', titulo: 'De cada 100 € que facturas, cuántos son tuyos', desc: 'Un ejemplo con IVA, retención, cuota, gastos e IRPF' },
+    'cuanto-cobrar-por-hora-autonomo': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa por hora', desc: 'Haz esta misma cuenta con tus horas, tus costes y el beneficio que quieres' },
+    'cuanto-te-queda-de-cada-factura-autonomo': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa por hora', desc: 'Pon tus costes y mira qué tarifa necesitas para que te quede lo que quieres' },
+    'por-que-poner-precio-te-cuesta-tanto': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa por hora', desc: 'Tu suelo en dos minutos: lo que vale tu hora, tus costes y tu beneficio' },
+    'precio-por-hora-o-por-proyecto': { href: CALC_SERVICIO, titulo: 'Calculadora de precio de un servicio', desc: 'Convierte las horas de un encargo en un precio cerrado y mira qué te come cada descuento' },
+    'subir-precios-sin-perder-clientes': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa por hora', desc: 'Mira desde qué precio empiezas a salir perdiendo' },
+    'leer-balance-y-pyg': { href: CALC_SERVICIO, titulo: 'Calculadora de precio de un servicio', desc: 'Si tu margen sale bajo, mira qué precio necesitas para el margen que quieres' },
+  },
+  ca: {
+    'margen-bruto-vs-margen-neto': { href: CALC_SERVICIO, titulo: 'Calculadora del preu d’un servei', desc: 'Posa hores, costos i marge, i mira quant cobrar per un encàrrec' },
+    'mejorar-rentabilidad-negocio': { href: '/blog/subir-precios-sin-perder-clientes', titulo: 'Com apujar preus sense perdre clients', desc: 'Calcula quants clients pots perdre i continuar guanyant el mateix' },
+    'tarifa-plana-cuota-autonomos-2026': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa per hora', desc: 'Quant cobrar per hora tenint en compte la teva quota, les teves despeses i els teus impostos' },
+    'reservar-dinero-impuestos-autonomo': { href: '/blog/cuanto-te-queda-de-cada-factura-autonomo', titulo: 'De cada 100 € que factures, quants són teus', desc: 'Un exemple amb IVA, retenció, quota, despeses i IRPF' },
+    'cuanto-cobrar-por-hora-autonomo': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa per hora', desc: 'Fes aquest mateix compte amb les teves hores, els teus costos i el benefici que vols' },
+    'cuanto-te-queda-de-cada-factura-autonomo': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa per hora', desc: 'Posa els teus costos i mira quina tarifa necessites perquè et quedi el que vols' },
+    'por-que-poner-precio-te-cuesta-tanto': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa per hora', desc: 'El teu terra en dos minuts: el que val la teva hora, els teus costos i el teu benefici' },
+    'precio-por-hora-o-por-proyecto': { href: CALC_SERVICIO, titulo: 'Calculadora del preu d’un servei', desc: 'Converteix les hores d’un encàrrec en un preu tancat i mira què et menja cada descompte' },
+    'subir-precios-sin-perder-clientes': { href: CALC_TARIFA, titulo: 'Calculadora de tarifa per hora', desc: 'Mira a partir de quin preu comences a sortir-hi perdent' },
+    'leer-balance-y-pyg': { href: CALC_SERVICIO, titulo: 'Calculadora del preu d’un servei', desc: 'Si el teu marge surt baix, mira quin preu necessites per al marge que vols' },
+  },
+  en: {
+    'margen-bruto-vs-margen-neto': { href: CALC_SERVICIO, titulo: 'Service price calculator', desc: 'Enter hours, costs and margin, and see what to charge for a job' },
+    'tarifa-plana-cuota-autonomos-2026': { href: CALC_TARIFA, titulo: 'Hourly rate calculator', desc: 'How much to charge per hour once your contribution, costs and taxes are counted' },
+    'leer-balance-y-pyg': { href: CALC_SERVICIO, titulo: 'Service price calculator', desc: 'If your margin comes out low, see the price you need for the margin you want' },
+  },
 };
-const pricingTool = lang === 'es' ? PRICING_DE[entry.data.slug] : undefined;
+const piezaPricing = PRICING_DE[lang]?.[entry.data.slug];
+const pricingTool = piezaPricing ? { ...piezaPricing, href: localizedPath(piezaPricing.href, lang) } : undefined;
 
 const articleUrl = new URL(localizedPath(`/blog/${entry.data.slug}`, lang), Astro.site).toString();
 
@@ -162,7 +186,7 @@ const faqLd = relatedFaqs.length > 0 ? {
 
   {pricingTool && (
     <a class="article-tool" href={pricingTool.href} data-umami-event="articulo_pricing" data-umami-event-articulo={entry.data.slug}>
-      <span class="article-tool-eyebrow">Herramienta gratuita</span>
+      <span class="article-tool-eyebrow">{({ es: 'Herramienta gratuita', ca: 'Eina gratuïta', en: 'Free tool' } as const)[lang]}</span>
       <strong>{pricingTool.titulo}</strong>
       <span>{pricingTool.desc} →</span>
     </a>

@@ -13,14 +13,17 @@ import { ASESORIA_PRECIOS, RUTAS_PRECIOS } from '../../i18n/asesoriaPrecios';
 
 interface Props { lang?: Locale }
 const { lang = 'es' } = Astro.props;
-const p = ASESORIA_PRECIOS[lang].pagina;
+const A = ASESORIA_PRECIOS[lang];
+const p = A.pagina;
+const artLang = A.articulosLang; // idioma en que existen los artículos de pricing
 
 const herramientas = [
   { ...p.calcTarifa, href: localizedPath(RUTAS_PRECIOS.tarifa, lang) },
   { ...p.calcServicio, href: localizedPath(RUTAS_PRECIOS.servicio, lang) },
 ];
-// Los artículos solo existen en castellano: se enlazan a su URL en es.
-const articulos = p.articulos.map((a) => ({ t: a.t, href: `/blog/${a.slug}` }));
+// Los artículos existen en es y ca; en inglés se enlaza la versión en castellano.
+const articulos = p.articulos.map((a) => ({ t: a.t, href: localizedPath(`/blog/${a.slug}`, artLang) }));
+const hreflangArt = artLang === lang ? undefined : artLang;
 const faq = p.faq;
 
 const CONTACTO = `mailto:contacto@asesoriamadal.es?subject=${encodeURIComponent(p.mailSubject)}`;
@@ -106,9 +109,9 @@ const faqLd = {
   <h3 class="ap-h3">{p.leerH}</h3>
   {p.leerNota && <p class="ap-sub">{p.leerNota}</p>}
   <ul class="ap-articulos">
-    {articulos.map((a) => <li><a href={a.href} hreflang={lang === 'es' ? undefined : 'es'}>{a.t}</a></li>)}
+    {articulos.map((a) => <li><a href={a.href} hreflang={hreflangArt}>{a.t}</a></li>)}
   </ul>
-  <a class="ap-todos" href="/blog?cat=pricing" hreflang={lang === 'es' ? undefined : 'es'}>{p.todos} →</a>
+  <a class="ap-todos" href={`${localizedPath('/blog', artLang)}?cat=pricing`} hreflang={hreflangArt}>{p.todos} →</a>
 </section>
 
 <section class="page ap-bloque">

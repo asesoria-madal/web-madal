@@ -2,8 +2,8 @@
 // todos los idiomas»). Cubre la página /asesoria-de-precios, las dos calculadoras
 // (/herramientas/tarifa-por-hora y /herramientas/precio-servicio) y los avisos que la enlazan desde el
 // menú, la home, /servicios y /herramientas.
-// Los 5 artículos de pricing del blog siguen solo en castellano: en ca/en se enlazan igual, avisando
-// de que están en castellano.
+// Los 5 artículos de pricing del blog están en castellano y catalán (traducidos el 2026-12-24); en inglés
+// se enlazan los de castellano, avisando. `articulosLang` dice en qué idioma se enlazan.
 // Norma de Hugo: nunca FAQs concretas de precios; solo la de si va incluida en la cuota (no). El
 // precio del servicio no se publica.
 // Las calculadoras usan este archivo también en el navegador (los textos con cifras son funciones).
@@ -12,6 +12,7 @@ import type { Locale } from './ui';
 
 const es = {
   intl: 'es-ES',
+  articulosLang: 'es' as Locale,
   menu: { title: 'Asesoría de precios', desc: 'Cuánto te cuesta cada servicio y qué deberías cobrar, con tus números.' },
   aviso: {
     eyebrow: 'Asesoría de precios',
@@ -198,6 +199,7 @@ type Textos = typeof es;
 
 const ca: Textos = {
   intl: 'ca-ES',
+  articulosLang: 'ca',
   menu: { title: 'Assessoria de preus', desc: 'Quant et costa cada servei i què hauries de cobrar, amb els teus números.' },
   aviso: {
     eyebrow: 'Assessoria de preus',
@@ -210,7 +212,7 @@ const ca: Textos = {
   },
   herramientas: {
     h2: 'Eines de preus',
-    dek: (asesoria, blog) => `Per posar preu a la teva feina amb números. Si ho vols revisar amb la teva comptabilitat, tens l’<a href="${asesoria}">assessoria de preus</a> i els <a href="${blog}">articles sobre preus</a> (en castellà).`,
+    dek: (asesoria, blog) => `Per posar preu a la teva feina amb números. Si ho vols revisar amb la teva comptabilitat, tens l’<a href="${asesoria}">assessoria de preus</a> i els <a href="${blog}">articles sobre preus</a>.`,
     tarifa: { titulo: 'Tarifa per hora', desc: 'Quant cobrar per hora segons el que val el teu temps, els teus costos fixos i variables i el benefici que vols treure.' },
     servicio: { titulo: 'Preu d’un servei', desc: 'El preu d’un encàrrec concret, el mínim per sota del qual perds i què et menja cada descompte.' },
   },
@@ -246,7 +248,7 @@ const ca: Textos = {
     calcServicio: { t: 'Calculadora del preu d’un servei', d: 'El preu d’un encàrrec i què et menja cada descompte.' },
     abrir: 'Obrir',
     leerH: 'Per llegir abans de canviar els teus preus',
-    leerNota: 'Aquests articles només estan en castellà.',
+    leerNota: '',
     articulos: [
       { t: 'Quant cobrar per hora com a autònom', slug: 'cuanto-cobrar-por-hora-autonomo' },
       { t: 'De cada 100 € que factures, quants són teus?', slug: 'cuanto-te-queda-de-cada-factura-autonomo' },
@@ -368,7 +370,7 @@ const ca: Textos = {
     explicaH: 'És un mínim, no un sostre',
     explicaP: (href) => `Si la feina li estalvia o li dona molts diners al client, pots cobrar més. El que no convé és baixar el preu sense saber què perds. La taula t’ho diu: un descompte petit es menja el benefici, i un de gran ja es menja el teu sou. Si vols revisar els teus serveis amb els teus números reals, ho fem amb el teu balanç a l’<a href="${href}">assessoria de preus</a>.`,
     btnRevisar: 'Revisar els meus preus amb el meu balanç →',
-    btnArticulo: 'Preu per hora o per projecte (en castellà)',
+    btnArticulo: 'Preu per hora o per projecte',
     tramos: { trabajo: 'Les teves hores de feina', gestion: 'Les teves hores de gestió', fijos: 'Estructura (fixos i gestió general)', variables: 'Despeses de l’encàrrec i comissions', beneficio: 'Benefici' },
     insGestion: (hd, hg, euros) => `Si cobres només les ${hd} hores de fer-lo, regales ${hg} hores de gestió: ${euros} d’aquest encàrrec.`,
     dtoQueda: (e) => `Et queden ${e} de benefici`,
@@ -380,6 +382,7 @@ const ca: Textos = {
 
 const en: Textos = {
   intl: 'en-GB',
+  articulosLang: 'es',
   menu: { title: 'Pricing advice', desc: 'What each service really costs you and what you should charge, based on your numbers.' },
   aviso: {
     eyebrow: 'Pricing advice',

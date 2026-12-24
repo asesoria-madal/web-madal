@@ -21,6 +21,7 @@ import { ASESORIA_PRECIOS, RUTAS_PRECIOS } from '../../i18n/asesoriaPrecios';
 interface Props { lang?: Locale }
 const { lang = 'es' } = Astro.props;
 const t = ASESORIA_PRECIOS[lang].servicio;
+const artLang = ASESORIA_PRECIOS[lang].articulosLang;
 
 const ENCARGO = (['materiales', 'subcontratas', 'desplazamientos', 'licencias'] as const).map((n) => ({ n, l: t.encargo[n] }));
 const tarifaHref = localizedPath(RUTAS_PRECIOS.tarifa, lang);
@@ -131,7 +132,7 @@ const asesoriaHref = localizedPath(RUTAS_PRECIOS.pagina, lang);
     <p set:html={t.explicaP(asesoriaHref)} />
     <div class="pp-botones">
         <a class="btn btn-primary" href={asesoriaHref}>{t.btnRevisar}</a>
-        <a class="btn btn-outline" href="/blog/precio-por-hora-o-por-proyecto" hreflang={lang === 'es' ? undefined : 'es'}>{t.btnArticulo}</a>
+        <a class="btn btn-outline" href={localizedPath('/blog/precio-por-hora-o-por-proyecto', artLang)} hreflang={artLang === lang ? undefined : artLang}>{t.btnArticulo}</a>
       </div>
   </div>
 </HerramientaShell>
