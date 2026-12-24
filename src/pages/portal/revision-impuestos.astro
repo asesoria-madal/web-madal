@@ -62,7 +62,6 @@ export const prerender = true;
         <p id="ri-paso2-espera" class="ri-sub" hidden>Primero revisad la contabilidad y marcadla como revisada. Después sacad los borradores en Cegid.</p>
         <div id="ri-paso2">
           <div id="ri-borradores"></div>
-          <div class="ri-marca"><label class="ri-check"><input type="checkbox" id="ri-ok-borr" disabled> Borradores revisados</label></div>
         </div>
         <div id="ri-envio" class="ri-envio" hidden>
           <div>
@@ -150,8 +149,7 @@ export const prerender = true;
   // Estado del cliente en la base «Impuestos» de Notion para el trimestre revisado; '' si no se puede marcar.
   let estado = '';
   const URL_MARCAR = 'https://n8n.asesoriamadal.es/webhook/marcar-revision-impuestos';
-  const CONTA_OK = ['Contabilidad revisada', 'Preparado', 'Borradores enviados'];
-  const BORR_OK = ['Preparado', 'Borradores enviados'];
+  const CONTA_OK = ['Contabilidad revisada', 'Preparar borradores', 'Revisar borradores', 'Borradores enviados'];
 
   const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const eur = (n: number | null | undefined) => (n === null || n === undefined) ? '' : n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -190,10 +188,9 @@ export const prerender = true;
     const espera = !!estado && estado !== 'NA' && !CONTA_OK.includes(estado);
     $('ri-paso2').hidden = espera;
     $('ri-paso2-espera').hidden = !espera;
-    const chkConta = $('ri-ok-conta') as HTMLInputElement, chkBorr = $('ri-ok-borr') as HTMLInputElement;
+    const chkConta = $('ri-ok-conta') as HTMLInputElement;
     const fijo = !estado || estado === 'Borradores enviados' || estado === 'NA';
     chkConta.checked = CONTA_OK.includes(estado); chkConta.disabled = fijo;
-    chkBorr.checked = BORR_OK.includes(estado); chkBorr.disabled = fijo;
     ($('ri-edurne') as HTMLButtonElement).disabled = fijo;
     $('ri-estado').textContent = estado ? `En Notion: ${estado}` : '';
     // Envío de los borradores al cliente: solo si hay borradores de este trimestre en su carpeta.
@@ -208,7 +205,8 @@ export const prerender = true;
 
   async function marcar(accion: string, nota = '') {
     const r = ultimo; if (!r) return;
-    if (accion !== 'leer') avisoMarca('Guardando…', 'info');
+    const callada = accion === 'leer' || accion === 'borradores-guardados';
+    if (!callada) avisoMarca('Guardando…', 'info');
     try {
       const { data: { session } } = await supabase!.auth.getSession();
       const q = new URLSearchParams({ cliente: r.cliente.id, anio: String(r.resumen.anio), trimestre: String(r.resumen.trimestre), accion, nota });
@@ -217,7 +215,7 @@ export const prerender = true;
       if (ultimo !== r) return;
       if (!resp.ok || x.error) { avisoMarca(x.error || 'No se ha podido guardar.', 'mal'); pintar(); return; }
       estado = x.estado || '';
-      avisoMarca(accion === 'edurne' ? 'Pasado a Edurne, con la nota en Notion.' : accion === 'leer' ? '' : 'Guardado en Notion.', 'ok');
+      avisoMarca(accion === 'edurne' ? 'Pasado a Edurne, con la nota en Notion.' : callada ? '' : 'Guardado en Notion.', 'ok');
       if (accion === 'edurne') ($('ri-nota') as HTMLTextAreaElement).value = '';
       pintar();
     } catch {
@@ -285,7 +283,9 @@ export const prerender = true;
       mensaje('', 'info');
       avisoMarca('', 'info');
       pintar();
-      void marcar('leer');
+      // Si ya están los PDF de los borradores, el cliente pasa a «Revisar borradores».
+      const b = r.secciones.find((s) => s.id === 'borradores');
+      void marcar(b && !/^No hay borradores/.test(b.resumen) ? 'borradores-guardados' : 'leer');
       try { localStorage.setItem('ri-ultimo', JSON.stringify({ cliente, anio, trimestre })); } catch { /* sin almacenamiento */ }
     } catch {
       mensaje('No se ha podido conectar con n8n. Vuelve a probar.', 'mal');
@@ -321,7 +321,6 @@ export const prerender = true;
     $('ri-excel').addEventListener('click', descargarExcel);
     $('ri-enviar').addEventListener('click', () => void enviarBorradores());
     $('ri-ok-conta').addEventListener('change', (e) => void marcar((e.target as HTMLInputElement).checked ? 'contabilidad' : 'quitar-contabilidad'));
-    $('ri-ok-borr').addEventListener('change', (e) => void marcar((e.target as HTMLInputElement).checked ? 'borradores' : 'quitar-borradores'));
     $('ri-edurne').addEventListener('click', () => {
       const nota = ($('ri-nota') as HTMLTextAreaElement).value.trim();
       if (nota) void marcar('edurne', nota); else avisoMarca('Escribid qué tiene que mirar Edurne.', 'mal');
