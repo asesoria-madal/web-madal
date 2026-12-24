@@ -9,7 +9,10 @@ import { LLAMADAS_ACTIVAS, LLAMADA } from '../../lib/llamadas';
 // (LLAMADAS_ACTIVAS = false) los botones de llamada no se pintan.
 export { LLAMADAS_ACTIVAS };
 export const BOOKING_URL = LLAMADA;
-export const REVISION_MAILTO = 'mailto:contacto@asesoriamadal.es?subject=Madal%20Data%20-%20Revisi%C3%B3n%20de%20mi%20caso';
+// «Revisión gratis»: desde el 2026-12-24 abre el formulario de /data/contacto (antes, un mailto).
+// Los casos de uso añaden ?caso=<slug>. El aviso lo manda n8n («Leads de Data») a contacto@.
+export const REVISION_URL = '/data/contacto';
+export const CORREO_DATA = 'contacto@asesoriamadal.es';
 
 export interface Servicio {
   id: string;

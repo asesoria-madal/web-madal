@@ -4,7 +4,7 @@
 // debajo, el caso ilustrativo, lo que conviene saber, la simulación si la hay, fuentes y
 // otros casos. Firma «Equipo Madal Data» (anonimato decidido por Hugo).
 import DataFrame from './DataFrame.astro';
-import { SERVICIOS, REVISION_MAILTO } from './dataServicios';
+import { SERVICIOS, REVISION_URL } from './dataServicios';
 import { CASOS_DE_USO, type CasoDeUso } from './casosDeUso';
 import Peeking from './interactivos/Peeking.astro';
 import PocoTrafico from './interactivos/PocoTrafico.astro';
@@ -56,7 +56,7 @@ const articleLd = {
           {servicio.etiqueta} · DESDE {servicio.desde.toUpperCase()} SIN IVA · {servicio.formato.toUpperCase()}
         </p>
         <div class="cu-btns">
-          <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_caso_uso_revision" data-umami-event-caso={c.slug}>Revisar mi caso gratis →</a>
+          <a class="btn btn-primary" href={`${REVISION_URL}?caso=${c.slug}`} data-umami-event="data_caso_uso_revision" data-umami-event-caso={c.slug}>Revisar mi caso gratis →</a>
           <a class="btn btn-ghost" href={`/data/servicios#${servicio.id}`}>Ver el servicio</a>
         </div>
       </div>
@@ -112,7 +112,7 @@ const articleLd = {
           <p>{servicio.resumen} Desde {servicio.desde} sin IVA.</p>
         </div>
         <div class="pp-cta-btns">
-          <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_caso_uso_revision" data-umami-event-caso={c.slug}>Revisar mi caso gratis →</a>
+          <a class="btn btn-primary" href={`${REVISION_URL}?caso=${c.slug}`} data-umami-event="data_caso_uso_revision" data-umami-event-caso={c.slug}>Revisar mi caso gratis →</a>
           <a class="btn btn-ghost" href="/data/precios">Ver precios</a>
         </div>
       </div>

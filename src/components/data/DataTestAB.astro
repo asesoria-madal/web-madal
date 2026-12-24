@@ -5,7 +5,7 @@
 // reparto desigual al planificar, y al analizar la probabilidad de que B sea mejor, la pérdida esperada
 // y el riesgo real de falso positivo. Fórmulas y fuentes en la cabecera de src/lib/abtest.ts.
 import DataFrame from './DataFrame.astro';
-import { REVISION_MAILTO } from './dataServicios';
+import { REVISION_URL } from './dataServicios';
 
 // Datos estructurados (2026-12-12, SEO): herramienta web gratuita.
 const toolLd = {
@@ -169,7 +169,7 @@ const toolLd = {
         <li><strong>Probabilidad de que B sea mejor.</strong> La misma información contada como se hace una pregunta de negocio: con estos datos, qué probabilidad hay de que B convierta más que A, y cuánto pierdes de media si decides y te equivocas. Parte de no suponer nada de antemano (lectura bayesiana con previa uniforme).</li>
         <li><strong>Riesgo de falso positivo.</strong> Un 95 % de confianza no quiere decir que haya un 95 % de probabilidad de que B gane. Si pocas de tus ideas funcionan, una parte grande de los «ganadores» son casualidad. Lo calculamos con el método de Colquhoun (2019) a partir del p-valor, de cuántas ideas suelen funcionar y de una potencia del 80 %.</li>
       </ol>
-      <p>Supone una métrica de sí o no (compra o no compra) y visitantes independientes. Para ingresos por visitante, varias variantes o tests que se miran a diario, hace falta otro análisis: <a href={REVISION_MAILTO} style="color:var(--accent-strong)">te lo hacemos en la revisión gratuita</a>.</p>
+      <p>Supone una métrica de sí o no (compra o no compra) y visitantes independientes. Para ingresos por visitante, varias variantes o tests que se miran a diario, hace falta otro análisis: <a href={REVISION_URL} style="color:var(--accent-strong)">te lo hacemos en la revisión gratuita</a>.</p>
     </div>
   </section>
 </DataFrame>

@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DataContacto from '../../components/data/DataContacto.astro';
+
+export const prerender = true;
+---
+
+<Layout
+  lang="es"
+  path="/data/contacto"
+  active="none"
+  title="Contacto y revisión gratuita · Madal Data"
+  description="Cuéntanos qué pregunta de negocio quieres responder con tus datos y te decimos qué se puede hacer con ellos. Revisión gratuita y sin compromiso."
+  showCtaFinal={false}
+  hideHeader={true}
+  localesAvailable={['es']}
+  breadcrumbs={[{ name: 'Madal Data', path: '/data' }, { name: 'Contacto', path: '/data/contacto' }]}
+>
+  <DataContacto />
+</Layout>

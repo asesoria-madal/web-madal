@@ -74,6 +74,7 @@ Línea de la misma marca para tiendas online y negocios con varios locales, sepa
   - [¿Qué tareas de mi equipo se pueden automatizar?](https://asesoriamadal.es/data/casos-de-uso/que-tareas-se-pueden-automatizar)
   - [¿Puede una IA leer nuestras facturas, pedidos y correos?](https://asesoriamadal.es/data/casos-de-uso/ia-para-leer-facturas-pedidos-y-correos)
 - [Equipo](https://asesoriamadal.es/data/equipo) y [metodología](https://asesoriamadal.es/data/metodologia): quién hay detrás y cómo se trabajan los datos y las cifras.
+- [Contacto](https://asesoriamadal.es/data/contacto): formulario para pedir la revisión gratuita de un caso.
 
 ## Quién está detrás
 

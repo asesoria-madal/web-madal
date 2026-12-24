@@ -6,7 +6,7 @@
 // No mencionar seguro de responsabilidad civil para Data: está pendiente de confirmar que lo cubra
 // (hoja de ruta, apartado 7).
 import DataFrame from './DataFrame.astro';
-import { REVISION_MAILTO } from './dataServicios';
+import { REVISION_URL } from './dataServicios';
 
 const ld = {
   '@context': 'https://schema.org',
@@ -50,7 +50,7 @@ const ld = {
           <p>Te respondemos con lo que se puede hacer con tus datos, y si no merece la pena, también te lo decimos.</p>
         </div>
         <div class="pp-cta-btns">
-          <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_equipo_revision">Pedir revisión gratis →</a>
+          <a class="btn btn-primary" href={REVISION_URL} data-umami-event="data_equipo_revision">Pedir revisión gratis →</a>
           <a class="btn btn-ghost" href="/data/servicios">Ver servicios</a>
         </div>
       </div>

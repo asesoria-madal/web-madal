@@ -5,7 +5,7 @@
 // Hugo) ni testimonios inventados (ver web/CLAUDE.md). Los cuatro gráficos del
 // hero son ilustrativos y lo dicen.
 import DataFrame from './DataFrame.astro';
-import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS, DATA_LD } from './dataServicios';
+import { SERVICIOS, BOOKING_URL, REVISION_URL, LLAMADAS_ACTIVAS, DATA_LD } from './dataServicios';
 
 import { CASOS_DE_USO } from './casosDeUso';
 
@@ -55,7 +55,7 @@ for (let i = 0; i < 70; i++) {
         <h1>Datos con criterio.<br /><em>Procesos que se hacen solos.</em></h1>
         <p class="dek">Te decimos quién te compra, qué te deja margen y dónde crecer, y automatizamos lo que hoy hacéis a mano. Para tiendas online y negocios con varios locales.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_hero_revision">Revisamos tu caso gratis →</a>
+          <a class="btn btn-primary" href={REVISION_URL} data-umami-event="data_hero_revision">Revisamos tu caso gratis →</a>
           <a class="btn btn-ghost" href="/data/herramientas">Probar las herramientas</a>
         </div>
         <p class="under mono">ECONOMÍA Y ESTADÍSTICA (UB · UPC) · PRECIOS PUBLICADOS · TUS DATOS SON TUYOS</p>
@@ -279,7 +279,7 @@ for (let i = 0; i < 70; i++) {
           <p>Te respondemos con lo que se puede hacer con tus datos, y si no merece la pena, también te lo decimos.</p>
         </div>
         <div class="cta-row" style="margin-top:0;">
-          <a class="btn btn-primary" href={REVISION_MAILTO} style="padding:14px 26px; font-size:14px;" data-umami-event="data_cta_revision">Pedir revisión gratis →</a>
+          <a class="btn btn-primary" href={REVISION_URL} style="padding:14px 26px; font-size:14px;" data-umami-event="data_cta_revision">Pedir revisión gratis →</a>
           {LLAMADAS_ACTIVAS && <a class="btn btn-ghost" href={BOOKING_URL} data-umami-event="data_cta_llamada">Reservar llamada</a>}
         </div>
       </div>

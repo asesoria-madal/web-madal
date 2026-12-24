@@ -9,7 +9,8 @@ export const prerender = false;
 // bots: quien lo rellena recibe un OK sin que se guarde nada.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TELEFONO_PATTERN = /^[+\d][\d\s-]{6,20}$/;
-const TIPOS = ['contacto', 'constituir_sl'];
+// 'data': formulario de Madal Data (/data/contacto, 2026-12-24); lo avisa n8n «Leads de Data», no «Leads web».
+const TIPOS = ['contacto', 'constituir_sl', 'data'];
 const IDIOMAS = ['es', 'ca', 'en'];
 const PERFILES = ['empezar', 'autonomo', 'sl', 'constituir_sl', 'otra'];
 const COMUNIDADES = ['andalucia', 'aragon', 'asturias', 'baleares', 'cantabria', 'castilla_la_mancha', 'castilla_y_leon', 'cataluna', 'ceuta', 'extremadura', 'galicia', 'madrid', 'melilla', 'murcia', 'la_rioja', 'valencia'];

@@ -6,7 +6,7 @@
 // (/asesoria-de-precios) y Data no la menciona. El «precio fundador» (50 % en los tres
 // primeros proyectos) se quitó el 2026-12-13 por decisión de Hugo.
 import DataFrame from './DataFrame.astro';
-import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS } from './dataServicios';
+import { SERVICIOS, BOOKING_URL, REVISION_URL, LLAMADAS_ACTIVAS } from './dataServicios';
 ---
 
 <DataFrame current="precios">
@@ -80,7 +80,7 @@ import { SERVICIOS, BOOKING_URL, REVISION_MAILTO, LLAMADAS_ACTIVAS } from './dat
         <p>Con una muestra de tus datos o una descripción del proceso se ve qué se puede hacer y desde cuánto, antes de pagar nada.</p>
       </div>
       <div class="cta-row reveal">
-        <a class="btn btn-primary" href={REVISION_MAILTO} data-umami-event="data_precios_revision">Pedir revisión gratis →</a>
+        <a class="btn btn-primary" href={REVISION_URL} data-umami-event="data_precios_revision">Pedir revisión gratis →</a>
         {LLAMADAS_ACTIVAS && <a class="btn btn-ghost" href={BOOKING_URL}>Reservar llamada</a>}
       </div>
     </div>

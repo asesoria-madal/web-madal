@@ -1,0 +1,161 @@
+---
+// Formulario de contacto de Madal Data (2026-12-24, Hugo). Sustituye al mailto de «revisión gratis».
+// Guarda en `leads` con tipo 'data' (api/lead.ts). n8n («Leads de Data») solo avisa a contacto@:
+// no crea nada en HubSpot ni escribe al contacto; el equipo contesta a mano (Data es anónima y sin
+// venta cruzada). Si viene de un caso de uso, la URL lleva ?caso=<slug>: se enseña la pregunta y
+// el origen queda como data_caso_<slug>. Sin promesas de plazo en los textos (tono de Data).
+import DataFrame from './DataFrame.astro';
+import { CASOS_DE_USO } from './casosDeUso';
+import { CORREO_DATA } from './dataServicios';
+
+const preguntas = Object.fromEntries(CASOS_DE_USO.map((c) => [c.slug, c.pregunta]));
+---
+
+<DataFrame current="contacto">
+  <article class="pp-article">
+    <div class="wrap pp-article-wrap">
+      <nav class="pp-crumb mono" aria-label="Migas de pan"><a href="/data">MADAL DATA</a> › CONTACTO</nav>
+      <h1>Cuéntanos qué quieres saber</h1>
+      <p class="pp-meta mono">REVISIÓN GRATUITA · SIN COMPROMISO</p>
+
+      <div class="pp-prose">
+        <p>Explícanos la pregunta de negocio y qué datos tienes (ventas, tickets, visitas, una hoja de cálculo…). Te contestamos por correo con lo que se puede hacer con ellos y, si no merece la pena, también te lo decimos.</p>
+        <p>No hace falta que nos mandes ningún archivo todavía.</p>
+      </div>
+
+      <p class="dc-caso mono" data-dc-caso hidden>SOBRE EL CASO: <span></span></p>
+
+      <form class="dc-form" data-dc-form data-preguntas={JSON.stringify(preguntas)} novalidate>
+        <label class="pp-field">
+          <span>Nombre <small>opcional</small></span>
+          <input type="text" name="nombre" maxlength="150" autocomplete="name" />
+        </label>
+        <label class="pp-field">
+          <span>Correo</span>
+          <input type="email" name="email" maxlength="254" autocomplete="email" required />
+        </label>
+        <label class="pp-field">
+          <span>Teléfono <small>opcional</small></span>
+          <input type="tel" name="telefono" maxlength="20" autocomplete="tel" />
+        </label>
+        <label class="pp-field dc-wide">
+          <span>¿Qué quieres saber?</span>
+          <textarea name="mensaje" rows="6" maxlength="2000" required placeholder="Por ejemplo: tenemos dos tiendas y queremos saber si una tercera en otro barrio tendría clientes suficientes."></textarea>
+        </label>
+
+        <label class="lead-web" aria-hidden="true">Web<input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
+
+        <label class="dc-consent dc-wide">
+          <input type="checkbox" name="privacidad" required />
+          <span>He leído y acepto la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
+        </label>
+
+        <p class="dc-error dc-wide" data-dc-error hidden></p>
+        <div class="dc-wide">
+          <button type="submit" class="btn btn-primary">Enviar</button>
+        </div>
+      </form>
+
+      <div class="dc-ok" data-dc-ok hidden>
+        <h2>Recibido.</h2>
+        <p>Te contestaremos por correo. Si no lo ves, revisa la carpeta de spam.</p>
+        <p><a href="/data/casos-de-uso">Ver casos de uso</a> · <a href="/data/herramientas">Herramientas gratuitas</a></p>
+      </div>
+
+      <p class="dc-alt">¿Prefieres el correo? Escríbenos a <a href={`mailto:${CORREO_DATA}?subject=Madal%20Data`}>{CORREO_DATA}</a>.</p>
+    </div>
+  </article>
+</DataFrame>
+
+<style>
+  .dc-caso { margin: 8px 0 18px; font-size: 12px; letter-spacing: 0.03em; color: var(--ink-soft); }
+  .dc-caso span { color: var(--accent-strong); }
+  .dc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; padding: 28px; border: 1px solid var(--line); }
+  .dc-wide { grid-column: 1 / -1; }
+  .dc-form input[type='text'], .dc-form input[type='email'], .dc-form input[type='tel'], .dc-form textarea {
+    font: inherit; font-size: 15px; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line-bright); padding: 10px 12px; width: 100%; border-radius: 0;
+  }
+  .dc-form textarea { resize: vertical; min-height: 140px; }
+  .dc-form input:focus-visible, .dc-form textarea:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+  .dc-form small { font-size: 11px; color: var(--ink-dim); }
+  .dc-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--ink-soft); }
+  .dc-consent input { margin-top: 3px; flex-shrink: 0; }
+  .dc-consent a, .dc-alt a, .dc-ok a { color: var(--accent-strong); }
+  .dc-error { color: #ff8a7a; font-size: 14px; margin: 0; }
+  .dc-ok { margin-top: 18px; padding: 28px; border: 1px solid var(--line); }
+  .dc-alt { margin-top: 22px; font-size: 13.5px; color: var(--ink-soft); }
+  .lead-web { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+  @media (max-width: 600px) { .dc-form { grid-template-columns: 1fr; padding: 20px; } }
+</style>
+
+<script>
+  import { track } from '../../scripts/analytics';
+
+  function initDataContacto() {
+    const form = document.querySelector<HTMLFormElement>('form[data-dc-form]');
+    if (!form || form.dataset.listo) return;
+    form.dataset.listo = '1';
+
+    const preguntas = JSON.parse(form.dataset.preguntas || '{}') as Record<string, string>;
+    const slug = new URLSearchParams(location.search).get('caso') || '';
+    const caso = preguntas[slug] ? slug : '';
+    if (caso) {
+      const el = document.querySelector<HTMLElement>('[data-dc-caso]')!;
+      el.querySelector('span')!.textContent = preguntas[caso];
+      el.hidden = false;
+    }
+    // Página desde la que llegó (solo de esta web), para el aviso a contacto@.
+    let desde = location.pathname;
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === location.origin) desde = ref.pathname;
+    } catch { /* sin referrer */ }
+
+    const error = form.querySelector<HTMLElement>('[data-dc-error]')!;
+    const boton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      error.hidden = true;
+      const privacidad = form.querySelector<HTMLInputElement>('[name="privacidad"]')!;
+      if (!form.checkValidity()) {
+        if (!privacidad.checked) {
+          error.textContent = 'Para enviarlo, acepta la política de privacidad.';
+          error.hidden = false;
+        }
+        form.reportValidity();
+        return;
+      }
+      const datos = Object.fromEntries(new FormData(form).entries());
+      boton.disabled = true;
+      boton.textContent = 'Enviando…';
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...datos,
+            privacidad: true,
+            tipo: 'data',
+            idioma: 'es',
+            origen: caso ? `data_caso_${caso}` : 'data_contacto',
+            pagina: desde,
+          }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        track('lead_enviado', { tipo: 'data', origen: caso ? `data_caso_${caso}` : 'data_contacto' });
+        form.hidden = true;
+        const ok = document.querySelector<HTMLElement>('[data-dc-ok]')!;
+        ok.hidden = false;
+        ok.scrollIntoView({ block: 'center' });
+      } catch {
+        error.textContent = 'No se ha podido enviar. Inténtalo de nuevo en unos minutos o escríbenos por correo.';
+        error.hidden = false;
+        boton.disabled = false;
+        boton.textContent = 'Enviar';
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', initDataContacto);
+</script>

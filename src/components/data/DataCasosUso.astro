@@ -3,7 +3,7 @@
 // «Guías» y «Ejemplos». Nueve preguntas de directivo en una parrilla de 3 × 3; cada tarjeta lleva
 // a su página (/data/casos-de-uso/<slug>). Contenido en casosDeUso.ts.
 import DataFrame from './DataFrame.astro';
-import { SERVICIOS, REVISION_MAILTO } from './dataServicios';
+import { SERVICIOS, REVISION_URL } from './dataServicios';
 import { CASOS_DE_USO } from './casosDeUso';
 
 // Ordenados por servicio, con la etiqueta del servicio como categoría.
@@ -43,7 +43,7 @@ const casos = SERVICIOS.flatMap((s) => CASOS_DE_USO.filter((c) => c.servicio ===
           <h2>Cuéntanos qué quieres saber.</h2>
           <p>Te decimos si se puede contestar con tus datos, cómo y desde cuánto, antes de que pagues nada.</p>
         </div>
-        <a class="btn btn-primary" href={REVISION_MAILTO} style="padding:14px 26px; font-size:14px;" data-umami-event="data_casos_uso_revision">Pedir revisión gratis →</a>
+        <a class="btn btn-primary" href={REVISION_URL} style="padding:14px 26px; font-size:14px;" data-umami-event="data_casos_uso_revision">Pedir revisión gratis →</a>
       </div>
     </div>
   </section>
