@@ -192,6 +192,8 @@ export const prerender = true;
     if (tipo === 'sl' && (q === 1 || q === 3)) lista.push('202');
     const anual: Record<string, string> = { '303': '390', '111': '190', '115': '180', '123': '193', '216': '296' };
     if (q === 4) lista.push(...lista.map((m) => anual[m]).filter(Boolean));
+    // Con 303, también el 347: se pone siempre y el equipo decide si aplica (Edurne, 2026-12-24).
+    if (q === 4 && lista.includes('303')) lista.push('347');
     return lista;
   }
   function pintarModelos(activa: string) {
