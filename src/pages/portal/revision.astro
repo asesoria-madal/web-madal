@@ -626,6 +626,7 @@ export const prerender = true;
     if (f.contabilizado_at) avisos.push(`<div class="rev-aviso info">Contabilizada en Cegid el ${fechaEs(f.contabilizado_at)}${f.cegid ? ` (empresa ${f.cegid.empresa}, registro ${f.cegid.registro})` : ''}. Para cambiarla, hazlo en Cegid.</div>`);
     if (f.decision === 'no_contabilizar') avisos.push(`<div class="rev-aviso info">Marcada como no contabilizada: ${esc(MOTIVOS[f.motivo_no || ''] || '')}${f.motivo_detalle ? '. ' + esc(f.motivo_detalle) : ''}. El cliente lo ve en su área. Puedes cambiar la decisión.</div>`);
     if (f.contabilizado_at && f.cegid && f.cegid.pdf === false && cli?.tipo_persona === 'sl') avisos.push(`<div class="rev-aviso naranja">El PDF no se ha adjuntado en Cegid${f.cegid.errorPdf ? ' (' + esc(String(f.cegid.errorPdf)) + ')' : ''}. Adjúntalo a mano si hace falta.</div>`);
+    if (f.contabilizado_at && f.cegid?.errorAsiento) avisos.push(`<div class="rev-aviso roja"><strong>Revisa el asiento en Cegid:</strong> la factura está dada de alta, pero no se ha podido poner la cuenta de la retención o del IVA (${esc(String(f.cegid.errorAsiento))}).</div>`);
     const dups = f.contabilizado_at ? [] : duplicadas(f, d);
     if (dups.length) avisos.push(`<div class="rev-aviso ${dups.some((x) => x.segura) ? 'roja' : 'naranja'}"><strong>${dups.some((x) => x.segura) ? 'Duplicada' : 'Posible duplicada'}</strong> : ${dups.map((x) => esc(x.texto)).join('; ')}.</div>`);
     $('rev-avisos').innerHTML = avisos.join('');
