@@ -253,6 +253,7 @@ export const prerender = true;
 
 <script>
   import { revisarIva } from '../../lib/revisarIva';
+  import { avisoNifMalEscrito } from '../../lib/nif';
   import { compararFacturas } from '../../lib/duplicadas';
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
   import { deducirPlantilla } from '../../lib/plantillaLectura';
@@ -303,7 +304,7 @@ export const prerender = true;
   type Enviado = { factura_id: number; tipo: string; asunto: string; enviado_a: string | null; enviado_at: string | null; enviado_por: string | null };
   let enviados: Enviado[] = [];
   let propuestos: AvisoCliente[] = [];
-  const esExtranjero = (nif: string) => !!nif && nif !== 'SINNIF' && !/^([\dXYZ]\d{7}[A-Z]|[A-W]\d{7}[0-9A-J])$/.test(nif);
+  const esExtranjero = (nif: string) => !!nif && nif !== 'SINNIF' && !avisoNifMalEscrito(nif) && !/^([\dXYZ]\d{7}[A-Z]|[A-W]\d{7}[0-9A-J])$/.test(nif);
   // Último grupo o cuenta usado con cada NIF, por separado para autónomos (a:) y sociedades (sl:), porque no son lo mismo.
   // De partida, los NIF con grupo fijo: nuestras facturas (Asesoría Madal, NIF de Hugo) van al grupo 14 «Servicios
   // profesionales independientes» en autónomos (Edurne, 2026-12-04) y a la cuenta 623, la equivalente, en sociedades.
@@ -424,6 +425,9 @@ export const prerender = true;
   // Comprobaciones fiscales (IVA intracomunitario, tipos, retenciones): las mismas que la lectura nocturna y
   // "Contabilizar en Cegid" (src/lib/revisarIva.ts). Los bloqueos impiden pulsar "Contabilizar en Cegid".
   function fiscal(d: Datos) {
+    // Con el NIF mal escrito, lo demás (extranjero, fuera de la UE…) saldría mal: solo se pide corregirlo.
+    const malNif = avisoNifMalEscrito(String(tercero(d).nif || ''));
+    if (malNif) return { bloqueos: [malNif], avisos: [] };
     return revisarIva(d, { tipoPersona: actual?.facturas_subidas?.clientes?.tipo_persona, grupo: ($('f-grupo') as HTMLSelectElement).value, actividadExenta: !!actividadSeleccionada()?.exenta });
   }
   function pintarFiscal(d: Datos) {
@@ -741,6 +745,8 @@ export const prerender = true;
     const faltan = [!grupo && (esSociedad(f) ? 'la cuenta' : 'el grupo'), !t.nif && 'el NIF', !d0.numero && 'el número', !d0.fecha && 'la fecha', !d0.lineas?.length && 'la base', (d0.total === null || d0.total === undefined) && 'el total'].filter(Boolean);
     if (faltan.length) return { d: d0, error: 'Para contabilizar falta: ' + faltan.join(', ') + '.' };
     const nifT = String(t.nif || '').toUpperCase().replace(/[\s-]/g, '');
+    const malNif = avisoNifMalEscrito(nifT);
+    if (malNif) return { d: d0, error: malNif };
     if (d0.tipo !== 'emitida' && esExtranjero(nifT) && !extranjeros.has(`${f.facturas_subidas?.cliente_id}|${nifT}`)) return { d: d0, error: `${t.nombre || nifT} es un proveedor extranjero sin clasificar: elige qué se le paga (modelo 216) y guarda la clasificación antes de contabilizar.` };
     const bloqueos = revisarIva(d0, { tipoPersona: f.facturas_subidas?.clientes?.tipo_persona, grupo: grupo || '' }).bloqueos;
     if (bloqueos.length) return { d: d0, error: 'No se puede contabilizar así: ' + bloqueos.join(' ') + ' Corrígela o márcala como «No contabilizar».' };

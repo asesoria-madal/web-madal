@@ -42,3 +42,14 @@ export function nifValido(entrada: string): boolean {
   if (/^[KLM][0-9]{7}[A-Z0-9]$/.test(v)) return true;
   return cifValido(v);
 }
+
+// NIF que parece español pero tiene cifras de más o de menos (p. ej. 213845033J), o lleva «ES» delante (Edurne, 2026-12-26).
+// Antes la revisión de facturas lo tomaba por un proveedor extranjero. Devuelve el mensaje que se enseña, o '' si no es el caso.
+// Un NIF extranjero con esta misma forma (p. ej. Singapur, 9 cifras y letra) se distingue poniéndole delante el código del país.
+export function avisoNifMalEscrito(entrada: string): string {
+  const v = String(entrada ?? '').toUpperCase().replace(/[\s.-]/g, '');
+  if (/^([0-9XYZ][0-9]{7}[A-Z]|[A-W][0-9]{7}[0-9A-J])$/.test(v)) return '';
+  if (/^ES[0-9A-Z]{8,10}$/.test(v)) return 'NIF mal escrito (' + v + '): quita el «ES» de delante.';
+  if (/^([XYZ]?[0-9]{6,10}[A-Z]|[A-W][0-9]{6,9}[0-9A-J]?)$/.test(v)) return 'NIF mal escrito, revísalo: ' + v + ' parece español, pero le sobran o le faltan cifras. Mira si está así en la factura: si es así, hay que pedir que la rectifiquen. Si es de otro país, pon delante el código del país (por ejemplo, SG).';
+  return '';
+}
