@@ -2008,3 +2008,34 @@ create table if not exists revision_impuestos_checks (
 );
 alter table revision_impuestos_checks enable row level security;
 grant all on revision_impuestos_checks to service_role;
+
+-- ---------------------------------------------------------------------------
+-- 2026-12-26 (Edurne): aceptar el presupuesto al enviar el formulario de traspaso. EJECUTAR UNA VEZ, ANTES de publicar
+-- la web (sin la tabla, el formulario de traspaso da error a quien elige plan).
+-- Una fila por aceptación, con la prueba completa: texto aceptado, resumen, IP, navegador, huella del PDF del
+-- presupuesto y el justificante en PDF. La escribe api/traspaso y la lee n8n («Responden formulario»). Sin políticas:
+-- solo service role. No se borra al borrar la ficha: es la prueba del contrato.
+-- traspasos_nuevos.aceptacion_id: null = eligió «No lo sé» (no ha aceptado nada) o formulario anterior a esta fecha.
+-- plan: el elegido, o 'personalizado' (presupuesto a medida; la cuota la escribe el cliente en importe_personalizado).
+create table if not exists aceptaciones_presupuesto (
+  id uuid primary key,
+  nif text not null,
+  nombre text not null,
+  email text not null,
+  tipo text not null,
+  idioma text not null,
+  plan text not null,
+  importe_personalizado numeric(10, 2),
+  inicio text not null, -- AAAA-MM
+  resumen jsonb not null,
+  declaraciones jsonb not null,
+  presupuesto_url text not null,
+  presupuesto_sha256 text not null,
+  ip text,
+  navegador text,
+  aceptado_at timestamptz not null,
+  pdf_base64 text not null
+);
+alter table aceptaciones_presupuesto enable row level security;
+grant all on aceptaciones_presupuesto to service_role;
+alter table traspasos_nuevos add column if not exists aceptacion_id uuid;

@@ -45,6 +45,14 @@ Datos que Edurne necesita para tramitar el alta en Hacienda/Seguridad Social tra
 
 `privacy_accepted_at` es obligatorio aquí (a diferencia de otros formularios opcionales): el formulario recoge NIF, IBAN y domicilio sí o sí.
 
+### `aceptaciones_presupuesto` — prueba de la aceptación del presupuesto (2026-12-26)
+
+Al enviar el formulario de traspaso con un plan elegido, el cliente acepta el presupuesto y contrata (decisión de Edurne). `api/traspaso` guarda aquí la prueba **antes** de insertar en `traspasos_nuevos`, que la enlaza con `aceptacion_id`: resumen de lo contratado, textos aceptados, IP, navegador, fecha, huella SHA-256 del PDF del presupuesto y el justificante en PDF (`pdf_base64`). Sin plan («No lo sé») no hay fila. RLS activado y sin políticas: solo la lee la service role.
+
+- Textos y versión vigente: `src/lib/aceptacion.ts`. PDF: `src/lib/aceptacionPdf.ts`.
+- Los presupuestos están en `public/presupuestos/` con la fecha en el nombre. **Si cambian precios o condiciones:** añadir los PDF nuevos, cambiar `VERSION_PRESUPUESTO` y no borrar nunca los anteriores.
+- El plan «personalizado» se guarda en esta tabla con la cuota que escribe el cliente; en `traspasos_nuevos.plan` queda `null` para que el equipo lo complete.
+
 ### `traspasos_nuevos` — clientes que vienen de otra gestoría
 
 **Dos páginas, una tabla**: `/formulario-traspaso-autonomo` y `/formulario-traspaso-sl` son el mismo componente Astro con un prop `tipo`, y la columna `tipo` (`'autonomo' | 'sl'`) distingue el origen de cada fila. Las columnas que solo aplican a un tipo quedan `NULL` en las filas del otro.
@@ -201,7 +209,7 @@ Las políticas de `storage.objects` para `facturas` están creadas **a mano en e
 | `POST /api/portal-login` | `portal_accesos` (insert) | 10 / 10 min / IP | Pide un correo de acceso (`tipo`: `contrasena` o `entrar`); lo envía n8n. Respuesta genérica siempre. |
 | `POST /api/alta-cliente` | `clientes` | — | Solo admin (`portal_admins`, validado con el token de sesión). Inserta la ficha con idioma, plan, teléfono, `alta_hecha`, `reporting` y `enviar_formulario`; no envía nada, lo hace n8n a partir del INSERT. |
 | `POST /api/alta-autonomo` | `alta_nuevos_autonomos` | Sí | Normaliza NIF a mayúsculas e IBAN sin espacios. |
-| `POST /api/traspaso` | `traspasos_nuevos` | Sí | Ídem; ramifica el insert según `tipo`. |
+| `POST /api/traspaso` | `aceptaciones_presupuesto` y `traspasos_nuevos` | Sí | Ídem; ramifica el insert según `tipo`. Con plan elegido exige la aceptación del presupuesto y devuelve el justificante en PDF (`justificante`, base64). |
 | `POST /api/documentos-alta` | — (no lee ni escribe) | 30 / 10 min / IP | Desde 2026-11-16. Lo llama n8n ("Mandato Seguridad Social") con `respuestas.f` del formulario de alta. Devuelve en base64 el mandato TC 1/15-3 rellenado (plantilla en `docs-publicos`) y, si `poder: true`, el poder de representación en es/ca/en. Sin clave porque solo rellena lo que recibe; los datos del apoderado los manda n8n. |
 | `POST /api/alta-trabajador` | `altas_trabajadores` | Sí | Ídem; exige causa concreta (≥ 30 caracteres) en temporales, tutor y plan en formativos, horas y distribución en parcial, NUSS salvo «no tiene», apellidos y dirección desglosada, y (con modelo 145) NIF del cónyuge en la situación 2 y hijos/ascendientes uno a uno. |
 

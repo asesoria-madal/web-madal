@@ -33,6 +33,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Quién te lleva ahora la contabilidad', programaFacturacion: 'Programa de facturación', contactoGestoriaAnterior: 'Contacto de la gestoría anterior',
     autorizaSolicitarHistorico: 'Autorización para solicitar el histórico', modelos: 'Modelos que presentas',
     detalleRequerimientosAeat: 'Detalle de los requerimientos de la AEAT', plan: 'Plan', privacyAccepted: 'Política de privacidad',
+    importePersonalizado: 'Cuota del presupuesto personalizado', inicio: 'Mes en que empezamos', aceptaPresupuesto: 'Aceptación del presupuesto', representaSociedad: 'Declaración de que puedes contratar por la sociedad',
     ibanImpuestos: 'Cuenta para domiciliar los impuestos (IBAN)', diaCobro: 'Día de cobro de la cuota', nss: 'Número de la Seguridad Social', ccc: 'Código de cuenta de cotización (CCC)',
   },
   ca: {
@@ -45,6 +46,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Qui et porta ara la comptabilitat', programaFacturacion: 'Programa de facturació', contactoGestoriaAnterior: 'Contacte de la gestoria anterior',
     autorizaSolicitarHistorico: 'Autorització per demanar l’històric', modelos: 'Models que presentes',
     detalleRequerimientosAeat: 'Detall dels requeriments de l’AEAT', plan: 'Pla', privacyAccepted: 'Política de privacitat',
+    importePersonalizado: 'Quota del pressupost personalitzat', inicio: 'Mes en què comencem', aceptaPresupuesto: 'Acceptació del pressupost', representaSociedad: 'Declaració que pots contractar per la societat',
     ibanImpuestos: 'Compte per domiciliar els impostos (IBAN)', diaCobro: 'Dia de cobrament de la quota', nss: 'Número de la Seguretat Social', ccc: 'Codi de compte de cotització (CCC)',
   },
   en: {
@@ -57,6 +59,7 @@ export const CAMPOS: Record<FormLang, Record<string, string>> = {
     quienLleva: 'Who keeps your accounts now', programaFacturacion: 'Invoicing software', contactoGestoriaAnterior: 'Contact details of your previous accountant',
     autorizaSolicitarHistorico: 'Authorisation to request your records', modelos: 'Tax forms you file',
     detalleRequerimientosAeat: 'Details of the Tax Agency (AEAT) requests', plan: 'Plan', privacyAccepted: 'Privacy Policy',
+    importePersonalizado: 'Fee in the personalised quote', inicio: 'Starting month', aceptaPresupuesto: 'Acceptance of the quote', representaSociedad: 'Declaration that you can contract for the company',
     ibanImpuestos: 'Account for tax direct debits (IBAN)', diaCobro: 'Fee collection day', nss: 'Social Security number', ccc: 'Employer account code (CCC)',
   },
 };

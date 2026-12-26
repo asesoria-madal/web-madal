@@ -13,6 +13,7 @@
 import { CAMPOS, MODELOS_AUTONOMO, MODELOS_SL, MSG_CAMPO, PRIVACIDAD_HREF, TRASPASO, type FormLang } from '../../i18n/formularios';
 import { useTranslations } from '../../i18n/utils';
 import { guiaApoderamientoAeat, guiaApoderamientoSs } from '../../lib/guias';
+import { TEXTOS_ACEPTACION, pdfPresupuesto, type PlanInfo } from '../../lib/aceptacion';
 
 interface Props { tipo: 'autonomo' | 'sl'; lang?: FormLang; }
 const { tipo, lang = 'es' } = Astro.props;
@@ -25,6 +26,9 @@ const modelos = isAutonomo ? MODELOS_AUTONOMO : MODELOS_SL;
 // Planes y precios de la web (ui.ts), para que no se desfasen.
 const precios = useTranslations(lang).precios;
 const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) => ({ key: p.key, texto: `${p.name} · ${p.amount}${p.unit}` }));
+// Aceptación del presupuesto (2026-12-26): ver src/lib/aceptacion.ts.
+const a = TEXTOS_ACEPTACION[lang];
+const planesInfo: PlanInfo[] = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) => ({ key: p.key, nombre: p.name, precio: p.amount, iva: p.ivaNote ?? '', duracion: ((p as { durationNote?: string }).durationNote ?? '').replace(/\n/g, ' ') }));
 ---
 
 <div id="view-traspaso-form">
@@ -35,7 +39,7 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
     <p class="field-hint">{t.obligatorios}</p>
   </div>
 
-  <form id="traspasoForm" class="alta-form page view-block" novalidate data-tipo={tipo} data-lang={lang} data-campos={JSON.stringify(CAMPOS[lang])} data-msg-campo={MSG_CAMPO[lang]}>
+  <form id="traspasoForm" class="alta-form page view-block" novalidate data-tipo={tipo} data-lang={lang} data-campos={JSON.stringify(CAMPOS[lang])} data-msg-campo={MSG_CAMPO[lang]} data-planes={JSON.stringify(planesInfo)} data-enviar={t.enviar} data-aceptar={a.boton}>
     {isAutonomo ? (
       <fieldset class="alta-section">
         <legend>{t.idDigital}</legend>
@@ -209,7 +213,11 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
         <p class="field-group-label">{t.plan}</p>
         <div class="radio-group" data-field="plan">
           {planes.map((p) => <label class="radio-option"><input type="radio" name="plan" value={p.key} /> {p.texto}</label>)}
+          <label class="radio-option"><input type="radio" name="plan" value="personalizado" /> {a.personalizado}</label>
           <label class="radio-option"><input type="radio" name="plan" value="no_sabe" /> {t.planNoSe}</label>
+        </div>
+        <div id="bloqueImporte" hidden>
+          <label class="field">{a.importe} <input type="text" id="fImporte" inputmode="decimal" maxlength="10" placeholder="€" /></label>
         </div>
       </div>
       <div class="field-group">
@@ -229,6 +237,12 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
         </select>
       </label>
       <p class="field-hint">{t.diaCobroHint}</p>
+      <div id="bloqueInicio" hidden>
+        <label class="field">{a.inicio}
+          <select id="fInicio"><option value="">-</option></select>
+        </label>
+        <p class="field-hint">{a.inicioHint}</p>
+      </div>
       <p class="field-hint">{t.mandatoHint}</p>
     </fieldset>
 
@@ -257,6 +271,26 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
     </fieldset>
     )}
 
+    {/* Aceptar el presupuesto (Edurne, 2026-12-26): con un plan elegido, enviar el formulario es contratar. */}
+    <fieldset class="alta-section" id="bloqueAceptacion" hidden>
+      <legend>{a.titulo}</legend>
+      <p id="aceptaNoSabe" class="field-hint" hidden>{a.noSabe}</p>
+      <div id="aceptaPlan">
+        <p class="field-group-label">{a.intro}</p>
+        <dl class="resumen" id="resumenPlan" aria-live="polite"></dl>
+        <ul class="plain-list">
+          <li>{a.clave1}</li>
+          <li>{isAutonomo ? a.clave2_autonomo : a.clave2_sl}</li>
+          {!isAutonomo && <li>{a.clave4_sl}</li>}
+          <li>{a.clave3}</li>
+        </ul>
+        <p><a href={pdfPresupuesto(tipo, lang)} target="_blank" rel="noopener">{a.ver}</a></p>
+        <label class="consent"><input type="checkbox" id="fAcepta" /> <span>{a.acepto} *</span></label>
+        {!isAutonomo && <label class="consent"><input type="checkbox" id="fRepresenta" /> <span>{a.representa} *</span></label>}
+        <p class="field-hint">{a.proceso}</p>
+      </div>
+    </fieldset>
+
     <label class="consent">
       <input type="checkbox" id="fPrivacy" required />
       <span>{t.privacyPre} <a href={PRIVACIDAD_HREF[lang]} target="_blank" rel="noopener">{t.privacyLink}</a> {t.privacyPost}</span>
@@ -272,12 +306,14 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
     <p class="eyebrow">{t.recibido}</p>
     <h2 class="section-title">{t.gracias}</h2>
     <p class="section-sub">{t.graciasSub}</p>
+    <p id="justificante" hidden><a class="btn btn-primary" id="justificanteEnlace" download={a.archivo}>{a.descargar}</a></p>
   </div>
 </div>
 
 <script>
   import { track } from '../../scripts/analytics';
   import { limpiarIban, ibanValido } from '../../lib/iban';
+  import { mesTexto, mesesInicio, resumenContratado, type Idioma, type PlanInfo } from '../../lib/aceptacion';
 
   (function () {
     const form = document.getElementById('traspasoForm') as HTMLFormElement | null;
@@ -360,6 +396,30 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
       casillasModelos.forEach((x) => { if (x !== c && (x.value === 'no_sabe') !== (c.value === 'no_sabe')) x.checked = false; });
     }));
 
+    // Aceptación del presupuesto: el resumen se rehace con cada cambio de plan, programa, día o mes de inicio.
+    const lang = (form.dataset.lang || 'es') as Idioma;
+    const PLANES: PlanInfo[] = JSON.parse(form.dataset.planes || '[]');
+    const inicio = el<HTMLSelectElement>('fInicio')!;
+    for (const m of mesesInicio()) inicio.add(new Option(mesTexto(m, lang), m));
+    const importe = () => Number(valor('fImporte').replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+    function pintarAceptacion(e?: Event) {
+      const plan = radioValue('plan');
+      const contrata = !!plan && plan !== 'no_sabe';
+      el('bloqueAceptacion')!.hidden = !plan;
+      el('aceptaNoSabe')!.hidden = contrata;
+      el('aceptaPlan')!.hidden = !contrata;
+      el('bloqueImporte')!.hidden = plan !== 'personalizado';
+      el('bloqueInicio')!.hidden = !contrata;
+      submitBtn.textContent = (contrata ? form!.dataset.aceptar : form!.dataset.enviar) ?? '';
+      const info = PLANES.find((p) => p.key === plan) ?? { key: 'personalizado', nombre: '', precio: '', iva: '', duracion: '' };
+      const filas = contrata ? resumenContratado({ tipo, plan: info, importe: plan === 'personalizado' ? importe() : null, facturacion: radioValue('programaFacturacion'), diaCobro: Number(valor('fDiaCobro')) || null, inicio: inicio.value }, lang) : [];
+      el('resumenPlan')!.replaceChildren(...filas.flatMap(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; return [dt, dd]; }));
+      // Si cambia lo que contrata, tiene que volver a aceptarlo.
+      if (e) ['fAcepta', 'fRepresenta'].forEach((id) => { const c = el<HTMLInputElement>(id); if (c) c.checked = false; });
+    }
+    [...radios('plan'), ...radios('programaFacturacion'), el<HTMLSelectElement>('fDiaCobro')!, inicio, el<HTMLInputElement>('fImporte')!].forEach((x) => x.addEventListener(x.id === 'fImporte' ? 'input' : 'change', pintarAceptacion));
+    pintarAceptacion();
+
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       errorEl.hidden = true;
@@ -387,6 +447,12 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
         privacyAccepted: !!el<HTMLInputElement>('fPrivacy')?.checked,
         idioma: form.dataset.lang,
       };
+      if (body.plan && body.plan !== 'no_sabe') {
+        body.inicio = inicio.value;
+        if (body.plan === 'personalizado') body.importePersonalizado = importe();
+        body.aceptaPresupuesto = !!el<HTMLInputElement>('fAcepta')?.checked;
+        if (!isAutonomo) body.representaSociedad = !!el<HTMLInputElement>('fRepresenta')?.checked;
+      }
       if (valor('fDomicilioNotif')) body.domicilioNotificaciones = valor('fDomicilioNotif');
       // Nº de la Seguridad Social: solo cifras (se quitan espacios, barras y guiones).
       if (valor('fNss')) body.nss = valor('fNss').replace(/\D/g, '');
@@ -425,6 +491,12 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
         });
         if (!res.ok) { await mostrarError(res); submitBtn.disabled = false; return; }
         track('formulario_enviado', { tipo: 'traspaso', variante: tipo });
+        const pdf = (await res.json().catch(() => null))?.justificante;
+        if (pdf) {
+          const bytes = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
+          el<HTMLAnchorElement>('justificanteEnlace')!.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+          el('justificante')!.hidden = false;
+        }
         form.hidden = true;
         success.hidden = false;
         window.scrollTo({ top: 0 });
@@ -437,6 +509,12 @@ const planes = (isAutonomo ? precios.autonomoTiers : precios.pymeTiers).map((p) 
 </script>
 
 <style>
+  .resumen { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.2rem; margin: 0 0 1rem; padding: 1rem 1.2rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper-raised); font-size: 0.92rem; }
+  .resumen :global(dt) { color: var(--ink-soft, inherit); }
+  .resumen :global(dd) { margin: 0; font-weight: 600; }
+  @media (max-width: 520px) { .resumen { grid-template-columns: 1fr; gap: 0.1rem; } .resumen :global(dd) { margin-bottom: 0.5rem; } }
+  #aceptaPlan { display: flex; flex-direction: column; gap: 0.9rem; }
+  #aceptaPlan[hidden] { display: none; }
   .plain-list { list-style: disc; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.88rem; color: var(--ink); }
   .modelos { flex-direction: row; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
   #bloqueGestoria { display: flex; flex-direction: column; gap: inherit; }

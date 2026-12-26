@@ -4,6 +4,8 @@ import { MODELOS_AUTONOMO, MODELOS_SL } from '../../i18n/formularios';
 import { useTranslations } from '../../i18n/utils';
 import { limpiarIban, ibanValido } from '../../lib/iban';
 import { nifValido } from '../../lib/nif';
+import { TEXTOS_ACEPTACION, VERSION_PRESUPUESTO, mesesInicio, pdfPresupuesto, resumenContratado, type Idioma, type PlanInfo, type TipoCliente } from '../../lib/aceptacion';
+import { justificantePdf } from '../../lib/aceptacionPdf';
 
 export const prerender = false;
 
@@ -26,8 +28,8 @@ const FACTURACION_VALUES = ['si', 'no', 'no_sabe'];const IDIOMAS = ['es', 'ca', 
 // Planes: los mismos de la web (ui.ts), más "no lo sé".
 const precios = useTranslations('es').precios;
 const PLANES: Record<string, string[]> = {
-  autonomo: [...precios.autonomoTiers.map((p) => p.key), 'no_sabe'],
-  sl: [...precios.pymeTiers.map((p) => p.key), 'no_sabe'],
+  autonomo: [...precios.autonomoTiers.map((p) => p.key), 'personalizado', 'no_sabe'],
+  sl: [...precios.pymeTiers.map((p) => p.key), 'personalizado', 'no_sabe'],
 };
 const MODELOS: Record<string, string[]> = { autonomo: MODELOS_AUTONOMO, sl: MODELOS_SL };
 
@@ -114,6 +116,13 @@ function primerCampoInvalido(body: unknown): string | null {
   if (isAutonomo ? (typeof b.nss !== 'string' || !/^\d{12}$/.test(b.nss)) : (b.nss !== undefined && (typeof b.nss !== 'string' || !/^\d{12}$/.test(b.nss)))) return 'nss';
   // Día de cobro de la cuota, del 1 al 15 (Edurne, 2026-11-30).
   if (typeof b.diaCobro !== 'number' || !Number.isInteger(b.diaCobro) || b.diaCobro < 1 || b.diaCobro > 15) return 'diaCobro';
+  // Aceptación del presupuesto (2026-12-26): obligatoria salvo que todavía no sepa qué plan quiere.
+  if (b.plan !== 'no_sabe') {
+    if (b.plan === 'personalizado' && (typeof b.importePersonalizado !== 'number' || !(b.importePersonalizado > 0 && b.importePersonalizado < 10000))) return 'importePersonalizado';
+    if (!mesesInicio().includes(b.inicio as string)) return 'inicio';
+    if (b.aceptaPresupuesto !== true) return 'aceptaPresupuesto';
+    if (!isAutonomo && b.representaSociedad !== true) return 'representaSociedad';
+  }
   if (b.privacyAccepted !== true) return 'privacyAccepted';
 
   return null;
@@ -137,7 +146,42 @@ function isRateLimited(ip: string): boolean {
   return recent.length > RATE_LIMIT_MAX;
 }
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+// Guarda la prueba de la aceptación (tabla aceptaciones_presupuesto) y devuelve su id y el PDF. El plan y el precio
+// salen de aquí, no de lo que mande el navegador. Lanza error si no se puede guardar: sin prueba no se da por aceptado.
+async function guardarAceptacion(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, b: Record<string, any>, ip: string, navegador: string, origen: string) {
+  const idioma = (IDIOMAS.includes(b.idioma) ? b.idioma : 'es') as Idioma;
+  const tipo = b.tipo as TipoCliente;
+  const t = TEXTOS_ACEPTACION[idioma];
+  const pr = useTranslations(idioma).precios;
+  const tier = (tipo === 'autonomo' ? pr.autonomoTiers : pr.pymeTiers).find((p) => p.key === b.plan) as { key: string; name: string; amount: string; ivaNote?: string; durationNote?: string } | undefined;
+  const personalizado = b.plan === 'personalizado';
+  const plan: PlanInfo = tier
+    ? { key: tier.key, nombre: tier.name, precio: tier.amount, iva: tier.ivaNote ?? '', duracion: (tier.durationNote ?? '').replace(/\n/g, ' ') }
+    : { key: 'personalizado', nombre: '', precio: '', iva: '', duracion: '' };
+  const resumen = resumenContratado({ tipo, plan, importe: personalizado ? b.importePersonalizado : null, facturacion: b.programaFacturacion, diaCobro: b.diaCobro, inicio: b.inicio }, idioma);
+  const declaraciones = [t.acepto, ...(tipo === 'sl' ? [t.representa] : [])];
+  const ruta = pdfPresupuesto(tipo, idioma);
+  const r = await fetch(new URL(ruta, origen));
+  if (!r.ok) throw new Error('No se ha podido leer ' + ruta);
+  const presupuesto = new Uint8Array(await r.arrayBuffer());
+  const huella = [...new Uint8Array(await crypto.subtle.digest('SHA-256', presupuesto))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const id = crypto.randomUUID();
+  const fecha = new Date();
+  const pdf = Buffer.from(await justificantePdf({
+    id, idioma, fecha, ip, navegador, nombre: b.nombreRazonSocial.trim(), nif: b.nifCif.trim().toUpperCase(), email: b.email.trim().toLowerCase(), telefono: b.telefono.trim(),
+    representante: tipo === 'sl' ? `${b.adminNombre.trim()}, ${b.adminDni.trim().toUpperCase()}` : undefined,
+    personalizado, resumen, declaraciones, version: VERSION_PRESUPUESTO, huella,
+  }, presupuesto)).toString('base64');
+  const { error } = await supabase.from('aceptaciones_presupuesto').insert({
+    id, nif: b.nifCif.trim().toUpperCase(), nombre: b.nombreRazonSocial.trim(), email: b.email.trim().toLowerCase(), tipo, idioma, plan: b.plan,
+    importe_personalizado: personalizado ? b.importePersonalizado : null, inicio: b.inicio, resumen, declaraciones,
+    presupuesto_url: ruta, presupuesto_sha256: huella, ip, navegador, aceptado_at: fecha.toISOString(), pdf_base64: pdf,
+  });
+  if (error) throw new Error(error.message);
+  return { id, pdf };
+}
+
+export const POST: APIRoute = async ({ request, clientAddress, url }) => {
   if (isRateLimited(clientAddress)) {
     return json({ error: 'Demasiadas peticiones. Inténtalo de nuevo en unos minutos.' }, 429);
   }
@@ -186,8 +230,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     dia_cobro: b.diaCobro,
     nss: b.nss ?? null,
     tiene_requerimientos_aeat: b.tieneRequerimientosAeat,
-    // "no_sabe" se guarda como null: la ficha se queda sin plan y lo completáis vosotros.
-    plan: b.plan === 'no_sabe' ? null : b.plan,
+    // "no_sabe" y "personalizado" se guardan como null: la ficha se queda sin plan y lo completáis vosotros.
+    plan: ['no_sabe', 'personalizado'].includes(b.plan) ? null : b.plan,
     privacy_accepted_at: new Date().toISOString(),
     // Idioma de la página del formulario: si aún no hay ficha, n8n la crea con este idioma.
     idioma: IDIOMAS.includes(b.idioma) ? b.idioma : 'es',
@@ -214,10 +258,24 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
   if (b.tieneRequerimientosAeat) fila.detalle_requerimientos_aeat = b.detalleRequerimientosAeat.trim();
 
+  // Primero la aceptación: el webhook de traspasos_nuevos avisa a n8n, que ya tiene que encontrar el PDF.
+  let aceptacion: { id: string; pdf: string } | null = null;
+  if (b.plan !== 'no_sabe') {
+    try {
+      aceptacion = await guardarAceptacion(supabase, b, clientAddress, (request.headers.get('user-agent') ?? '').slice(0, 300), url.origin);
+      fila.aceptacion_id = aceptacion.id;
+    } catch (e) {
+      console.error('aceptación del presupuesto', e);
+      return json({ error: 'No se han podido guardar los datos' }, 500);
+    }
+  }
+
   const { error: insertError } = await supabase.from('traspasos_nuevos').insert(fila);
   if (insertError) {
+    // Sin formulario no hay contrato: se quita la aceptación para que al reintentar no queden dos.
+    if (aceptacion) await supabase.from('aceptaciones_presupuesto').delete().eq('id', aceptacion.id);
     return json({ error: 'No se han podido guardar los datos' }, 500);
   }
 
-  return json({ persisted: true });
+  return json({ persisted: true, justificante: aceptacion?.pdf ?? null });
 };
