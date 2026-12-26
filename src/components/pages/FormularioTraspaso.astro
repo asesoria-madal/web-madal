@@ -305,8 +305,8 @@ const planesInfo: PlanInfo[] = (isAutonomo ? precios.autonomoTiers : precios.pym
   <div class="page view-block form-success" id="formSuccess" hidden>
     <p class="eyebrow">{t.recibido}</p>
     <h2 class="section-title">{t.gracias}</h2>
-    <p class="section-sub">{t.graciasSub}</p>
-    <p id="justificante" hidden><a class="btn btn-primary" id="justificanteEnlace" download={a.archivo}>{a.descargar}</a></p>
+    <p class="section-sub" style="margin-inline: auto">{t.graciasSub}</p>
+    <p id="justificante" style="margin: 1.5rem auto 0" hidden><a class="btn btn-primary" id="justificanteEnlace" download={a.archivo}>{a.descargar}</a></p>
   </div>
 </div>
 
