@@ -20,6 +20,7 @@
 //                           se paga. Solo si el equipo no lo ha clasificado todavía.
 // Sin rayas largas (regla de los correos). Catalán e inglés: primer borrador sin revisión nativa, como el resto de la web.
 import type { DatosIva } from './revisarIva';
+import { avisoNifMalEscrito } from './nif';
 
 export type Idioma = 'es' | 'ca' | 'en';
 export type AvisoCliente = { tipo: string; titulo: string; asunto: string; cuerpo: string };
@@ -141,7 +142,7 @@ export function avisosCliente(d: (DatosIva & { tipo?: string | null; emisor?: { 
     out.push({ tipo: 'emitida_ue_con_iva', titulo: 'Factura emitida a la UE con IVA', ...t });
   }
 
-  if (!emitida && !espanol && !ctx.clasificado) {
+  if (!emitida && !espanol && !ctx.clasificado && !avisoNifMalEscrito(nif)) {
     const t = {
       es: montar('Pago a ' + quien + ': ¿qué es?', [
         'Hemos recibido la factura de ' + quien + ' ' + fact + ', un proveedor de fuera de España.',
