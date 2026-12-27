@@ -7,7 +7,7 @@
 // lo que aceptaron los clientes de antes), y cambiar VERSION_PRESUPUESTO.
 export type Idioma = 'es' | 'ca' | 'en';
 export type TipoCliente = 'autonomo' | 'sl';
-export const VERSION_PRESUPUESTO = '2026-11';
+export const VERSION_PRESUPUESTO = '2026-12';
 export const pdfPresupuesto = (tipo: TipoCliente, lang: Idioma) => `/presupuestos/presupuesto-${tipo}-${lang}-${VERSION_PRESUPUESTO}.pdf`;
 
 // Plan 'personalizado' = el presupuesto a medida que le mandamos por correo; el cliente escribe la cuota.
