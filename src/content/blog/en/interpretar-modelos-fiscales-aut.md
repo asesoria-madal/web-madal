@@ -27,11 +27,11 @@ This is the final settlement of your annual IRPF, and it isn't limited to your b
 
 ## Modelo 111: withholdings on employees and professionals
 
-This is the quarterly return for the withholdings that you, as the payer, apply to your employees' payslips (if you have any) and to invoices from other professionals who bill you with a withholding applied (for example, another self-employed worker or a lawyer). That money isn't yours: you've deducted it from that person's payment and you pay it to the tax agency on their behalf. If you have no employees and receive no invoices with withholding, this doesn't affect you.
+This is the quarterly return for the withholdings that you, as the payer, apply to your employees' payslips (if you have any) and to invoices from other professionals who bill you with a withholding applied (for example, another self-employed worker or a lawyer). That money isn't yours: you've deducted it from that person's payment and you pay it to the tax agency on their behalf. If you have no employees and receive no invoices with withholding, this doesn't affect you. With an example and the deadlines: [Modelo 111, step by step](/en/blog/modelo-111-retenciones).
 
 ## Modelo 115: withholdings on rent
 
-Similar to Modelo 111 but only for rent: if your business pays rent for premises or an office, you have to withhold 19% of that rent and declare it here every quarter. This only applies if you rent business premises. If you work from home, or your landlord is a company exempt from withholding (such as some SOCIMIs), this doesn't affect you.
+Similar to Modelo 111 but only for rent: if your business pays rent for premises or an office, you have to withhold 19% of that rent and declare it here every quarter. This only applies if you rent business premises. If you work from home, or your landlord is a company exempt from withholding (such as some SOCIMIs), this doesn't affect you. With an example and the deadlines: [Modelo 115, step by step](/en/blog/modelo-115-retenciones-alquiler).
 
 ## Modelo 130: quarterly IRPF payment on account
 

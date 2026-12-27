@@ -40,15 +40,15 @@ Below is the detail on each one: what it means, where the amount comes from, and
 
 ## Modelo 111: withholdings on employees and professionals
 
-This is the quarterly return for the withholdings that you, as the payer, apply to your employees' payslips (if you have any) and to invoices from other professionals who bill you with a withholding applied (for example, another self-employed worker or a lawyer). That money isn't yours: you've deducted it from that person's payment and you pay it to Hacienda on their behalf. If you have no employees and receive no invoices with withholding, this doesn't affect you.
+This is the quarterly return for the withholdings that you, as the payer, apply to your employees' payslips (if you have any) and to invoices from other professionals who bill you with a withholding applied (for example, another self-employed worker or a lawyer). That money isn't yours: you've deducted it from that person's payment and you pay it to Hacienda on their behalf. If you have no employees and receive no invoices with withholding, this doesn't affect you. With an example and the deadlines: [Modelo 111, step by step](/en/blog/modelo-111-retenciones).
 
 ## Modelo 115: withholdings on rent
 
-Similar to Modelo 111 but only for rent: if your business pays rent for premises or an office, you have to withhold 19% of that rent and declare it here every quarter. This only applies if you rent business premises. If you work from home, or your landlord is a company exempt from withholding (such as some SOCIMIs), this doesn't affect you.
+Similar to Modelo 111 but only for rent: if your business pays rent for premises or an office, you have to withhold 19% of that rent and declare it here every quarter. This only applies if you rent business premises. If you work from home, or your landlord is a company exempt from withholding (such as some SOCIMIs), this doesn't affect you. With an example and the deadlines: [Modelo 115, step by step](/en/blog/modelo-115-retenciones-alquiler).
 
 ## Modelo 200: Corporate Tax (annual)
 
-This is the final settlement of Corporate Tax (Impuesto de Sociedades), equivalent to Modelo 100 for individuals but for the company: it starts from the year's accounting result, applies the tax adjustments (non-deductible expenses, depreciation, offsetting negative bases from previous years) and calculates the final amount owed on that base. This is where you see whether what was paid via Modelo 202 during the year matches what was actually owed. It's filed in July of the following year.
+This is the final settlement of Corporate Tax (Impuesto de Sociedades), equivalent to Modelo 100 for individuals but for the company: it starts from the year's accounting result, applies the tax adjustments (non-deductible expenses, depreciation, offsetting negative bases from previous years) and calculates the final amount owed on that base. This is where you see whether what was paid via Modelo 202 during the year matches what was actually owed. It's filed in July of the following year. With an example and the deadlines: [Modelo 200, step by step](/en/blog/modelo-200-impuesto-sociedades).
 
 ## Modelo 202: Corporate Tax installment payments
 

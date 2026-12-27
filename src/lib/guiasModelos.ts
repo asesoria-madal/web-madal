@@ -9,6 +9,9 @@ import type { Locale } from '../i18n/ui';
 const PROPIOS: Record<string, { articulo: string; ancla: boolean }> = {
   '303': { articulo: 'modelo-303-paso-a-paso', ancla: false },
   '130': { articulo: 'calculo-irpf-trimestral', ancla: false },
+  '111': { articulo: 'modelo-111-retenciones', ancla: false },
+  '115': { articulo: 'modelo-115-retenciones-alquiler', ancla: false },
+  '200': { articulo: 'modelo-200-impuesto-sociedades', ancla: false },
   '390': { articulo: 'modelos-390-190-180', ancla: true },
   '190': { articulo: 'modelos-390-190-180', ancla: true },
   '180': { articulo: 'modelos-390-190-180', ancla: true },

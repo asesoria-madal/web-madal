@@ -26,11 +26,11 @@ Cada trimestre t'enviem còpia dels models presentats, i és habitual que generi
 
 ## Model 111 - Retencions a treballadors i professionals
 
-És la declaració trimestral de les retencions que tu, com a pagador, practiques sobre les nòmines dels teus empleats (si en tens) i sobre les factures d'altres professionals que et facturen amb retenció (per exemple, un altre autònom o un advocat). Aquests diners no són teus: els has descomptat a aquesta persona en el pagament i els ingresses a Hisenda en nom seu. Si no tens treballadors ni reps factures amb retenció, no t'afecta.
+És la declaració trimestral de les retencions que tu, com a pagador, practiques sobre les nòmines dels teus empleats (si en tens) i sobre les factures d'altres professionals que et facturen amb retenció (per exemple, un altre autònom o un advocat). Aquests diners no són teus: els has descomptat a aquesta persona en el pagament i els ingresses a Hisenda en nom seu. Si no tens treballadors ni reps factures amb retenció, no t'afecta. Amb un exemple i els terminis: [model 111, pas a pas](/ca/blog/modelo-111-retenciones).
 
 ## Model 115 - Retencions al lloguer
 
-Igual que el 111 però només per a lloguers: si la teva activitat paga el lloguer d'un local o oficina, has de retenir un 19% sobre aquesta renda i declarar-ho aquí cada trimestre. Només aplica si llogues un local. Si treballes des de casa o l'arrendador és una empresa exempta de retenció (com algunes SOCIMIs), no t'afecta.
+Igual que el 111 però només per a lloguers: si la teva activitat paga el lloguer d'un local o oficina, has de retenir un 19% sobre aquesta renda i declarar-ho aquí cada trimestre. Només aplica si llogues un local. Si treballes des de casa o l'arrendador és una empresa exempta de retenció (com algunes SOCIMIs), no t'afecta. Amb un exemple i els terminis: [model 115, pas a pas](/ca/blog/modelo-115-retenciones-alquiler).
 
 ## Model 130: el pagament fraccionat d'IRPF
 
