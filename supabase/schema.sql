@@ -277,7 +277,7 @@ alter table traspasos_nuevos enable row level security;
 -- cliente_id references clientes(id) y su propia política RLS igual
 -- que la de abajo (using (auth.uid() = (select auth_user_id from clientes where id = cliente_id))).
 -- "tipo_persona" ('autonomo' | 'sl') decide, en el panel de Documentación
--- del portal, qué PDF de presentación de servicios genérica le corresponde
+-- del portal, qué artículos de los modelos fiscales se le enlazan (antes, el PDF de presentación)
 -- a cada cliente (ver Portal.astro; no confundir con el presupuesto
 -- individual ya firmado, que se envía por otra vía). Igual que "reporting", lo rellena el equipo
 -- a mano al dar de alta al cliente. Esta columna ya existía en el

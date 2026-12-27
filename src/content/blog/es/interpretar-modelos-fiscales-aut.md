@@ -7,12 +7,14 @@ seoDescription: "Qué es cada modelo fiscal que presenta un autónomo (100, 111,
 seoTitle: "Cómo interpretar tus modelos fiscales de autónomo"
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-08-20
+updatedDate: 2026-12-27
 sources:
   - label: 'Reglamento del IRPF (Real Decreto 439/2007), art. 100 - retención del 19% en el modelo 115 (alquileres)'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820'
   - label: 'Real Decreto 1065/2007 - regula el modelo 347 y el umbral de 3.005,06 € con terceros'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984'
+  - label: 'Real Decreto-ley 43/2026, de 24 de noviembre, art. 2 - pago fraccionado del 19 % desde 2027 (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
 ---
 
 Cada trimestre te enviamos copia de los modelos presentados, y es habitual que generen dudas: qué es cada uno, por qué el importe es ese y no otro. Aquí va la referencia rápida.
@@ -33,7 +35,11 @@ Igual que el 111 pero solo para alquileres: si tu actividad paga el alquiler de 
 
 ## Modelo 130: el pago fraccionado de IRPF
 
-Es tu adelanto trimestral del IRPF sobre el beneficio de tu actividad. Se calcula acumulando ingresos y gastos desde enero, aplicando el 20% y restando lo ya pagado en trimestres anteriores y las retenciones que te han practicado en las facturas que has emitido. Lo explicamos con un ejemplo en [cómo se calcula el IRPF trimestral](/blog/calculo-irpf-trimestral).
+Es tu adelanto trimestral del IRPF sobre el beneficio de tu actividad. Se calcula acumulando ingresos y gastos desde enero, aplicando un porcentaje y restando lo ya pagado en trimestres anteriores y las retenciones que te han practicado en las facturas que has emitido.
+
+**El porcentaje baja en 2027:** pasa del 20 % al 19 % si la cifra de negocios de tu actividad en la última Renta cuyo plazo ya terminó fue inferior a 250.000 € (casi todos los autónomos). Se aplica por primera vez en el primer trimestre de 2027, que se presenta en abril. **El cuarto trimestre de 2026, que se presenta hasta el 1 de febrero de 2027, se sigue calculando con el 20 %.**
+
+Lo explicamos con un ejemplo en [cómo se calcula el IRPF trimestral](/blog/calculo-irpf-trimestral).
 
 ## Modelo 303: el IVA trimestral
 
