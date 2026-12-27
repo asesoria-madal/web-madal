@@ -14,6 +14,8 @@ export const prerender = true;
     <div id="rev-sin-sesion" hidden><p>Entra primero en el <a href="/portal" data-astro-reload>área de clientes</a> con tu cuenta de administrador y vuelve aquí.</p></div>
     <div id="rev-no-admin" hidden><p>Esta pantalla es solo para el equipo de Asesoría Madal.</p></div>
 
+    <div id="rev-cola-fin" hidden><p>No quedan más facturas por contabilizar en esta lista. Ya puedes cerrar esta pestaña.</p></div>
+
     <div id="rev-app" hidden>
       <div class="rev-cabecera">
         <div>
@@ -205,6 +207,7 @@ export const prerender = true;
   .p-verde { background: #2e7d5b; } .p-naranja { background: #d97a00; } .p-roja { background: #c0392b; }
   .rev-pill { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
   .rev-pill.verde { background: #2e7d5b; color: #fff; } .rev-pill.naranja { background: #d97a00; color: #fff; }
+  .rev-cola .rev-cabecera, .rev-cola .rev-filtros, .rev-cola .rev-intervalo, .rev-cola .rev-tabla-caja { display: none; }
   .rev-detalle { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.2rem; align-items: flex-start; }
   .rev-doc { flex: 1 1 460px; min-width: 0; }
   .rev-doc-barra { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
@@ -616,6 +619,7 @@ export const prerender = true;
     const cli = fs.clientes;
     $('rev-detalle').hidden = false;
     $('rev-ref').textContent = fs.referencia;
+    pintarPosicionCola();
     const pill = $('rev-estado');
     pill.textContent = situacion(f).texto;
     $('rev-cliente-info').textContent = `${cli?.nombre || ''} (${fs.cliente_id}) · ${cli?.tipo_persona === 'sl' ? 'Sociedad' : 'Autónomo'} · empresa ${cli?.cegid_empresa_codigo || 'sin código'} de Cegid`;
@@ -816,6 +820,8 @@ export const prerender = true;
     const hecho = decision === 'contabilizar' ? 'Mandando a Cegid…' : decision === 'no_contabilizar' ? 'Marcada como no contabilizada. El cliente verá el motivo en su área.' : 'Guardada.';
     pintarLista();
     if (decision === 'contabilizar') void seguirEnCegid(actual);
+    // En una cola (doble clic desde el panel del equipo), cualquier guardado pasa a la siguiente y, tras la última, se cierra la pestaña.
+    if (cola.length) { await avanzarCola(hecho + notaPlantilla); return; }
     // Tras contabilizar, a la siguiente naranja pendiente (Edurne, 2026-12-06: «que salte a la siguiente amarilla»).
     if (decision === 'contabilizar') {
       const ref = actual.facturas_subidas?.referencia || '';
@@ -827,6 +833,26 @@ export const prerender = true;
     }
     await abrir(actual);
     mensaje(hecho + notaPlantilla, true);
+  }
+
+  // Cola de facturas (Edurne, 2026-12-27): el panel del equipo abre /portal/revision?factura=<id>&cola=<id>,<id>… con las facturas
+  // por contabilizar que había en su lista, la pulsada la primera. Aquí se ve solo el PDF a la izquierda y los datos a la derecha.
+  // Al guardar (contabilizar, no contabilizar o guardar sin decidir) se pasa a la siguiente que siga pendiente de decidir; al llegar
+  // a la última se cierra la pestaña (la abrió el panel con window.open, así que el navegador deja cerrarla).
+  const cola: number[] = (new URLSearchParams(location.search).get('cola') || '').split(',').map(Number).filter((n) => n > 0);
+  if (cola.length) document.body.classList.add('rev-cola');
+  function pintarPosicionCola() {
+    if (!cola.length || !actual) return;
+    const n = cola.indexOf(actual.factura_id) + 1;
+    if (n > 0) $('rev-ref').textContent += ` (${n} de ${cola.length})`;
+  }
+  async function avanzarCola(hecho: string) {
+    const desde = cola.indexOf(actual!.factura_id);
+    const sig = cola.slice(desde + 1).map((id) => filas.find((f) => f.factura_id === id)).find((f) => f && situacion(f).clave === 'pendientes');
+    if (sig) { await abrir(sig); mensaje(hecho + ' Ahora, la siguiente.', true); return; }
+    $('rev-detalle').hidden = true;
+    $('rev-cola-fin').hidden = false;
+    window.close(); // si el navegador no la deja cerrar, queda el aviso de que ya no hay más
   }
 
   // Siguiente factura naranja pendiente de decidir, en el orden de la lista y después de la actual (vuelve al principio
@@ -1052,7 +1078,8 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     // Desde el panel del equipo (/portal/equipo, 2026-12-12): ?factura=<id> abre esa factura directamente.
     const pedida = Number(new URLSearchParams(location.search).get('factura'));
     const fila = pedida ? filas.find((f) => f.factura_id === pedida) : null;
-    if (fila) { ($('rev-filtro') as HTMLSelectElement).value = 'todas'; ($('rev-cliente') as HTMLSelectElement).value = fila.facturas_subidas?.cliente_id || ''; pintarLista(); void abrir(fila); }
+    if (fila && cola.length) void abrir(fila);
+    else if (fila) { ($('rev-filtro') as HTMLSelectElement).value = 'todas'; ($('rev-cliente') as HTMLSelectElement).value = fila.facturas_subidas?.cliente_id || ''; pintarLista(); void abrir(fila); }
   }
   void iniciar();
 </script>

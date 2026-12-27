@@ -375,9 +375,23 @@ export const prerender = true;
       if (i.clave === seleccion) tr.className = 'sel';
       tr.innerHTML = i.celdas.map((c, n) => `<td class="${i.num.includes(n) ? 'num' : ''}" title="${modulo === 'facturas' && n === 0 ? '' : esc(c)}">${modulo === 'facturas' && n === 0 ? c : esc(c)}</td>`).join('');
       tr.addEventListener('click', () => { seleccion = i.clave; for (const x of tb.querySelectorAll('tr.sel')) x.classList.remove('sel'); tr.classList.add('sel'); void mostrar(i); });
+      // Doble clic en una factura (Edurne, 2026-12-27): se abre la revisión en otra pestaña, con el PDF a la izquierda y los datos a la
+      // derecha. Si está por contabilizar, lleva la cola de las que hay por contabilizar en la lista (empezando por esta, y después
+      // las siguientes y las anteriores); al guardar pasa a la siguiente y, tras la última, la pestaña se cierra.
+      if (modulo === 'facturas' && i.revision) tr.addEventListener('dblclick', () => abrirRevision(i, visibles));
       tb.appendChild(tr);
     }
     $('eq-vacio').hidden = visibles.length > 0;
+  }
+
+  function abrirRevision(i: Item, visibles: Item[]) {
+    let url = `/portal/revision?factura=${i.revision}`;
+    if (i.estado === 'porcontabilizar') {
+      const cola = visibles.filter((x) => x.estado === 'porcontabilizar' && x.revision).map((x) => x.revision as number);
+      const n = cola.indexOf(i.revision as number);
+      url += '&cola=' + [...cola.slice(n), ...cola.slice(0, n)].join(',');
+    }
+    window.open(url, '_blank');
   }
 
   // --- Panel derecho: documento y datos ---
