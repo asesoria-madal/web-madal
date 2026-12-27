@@ -1,7 +1,7 @@
 ---
 // Asesoría de precios (2026-12-12). Sustituye a la línea Madal Pricing (/pricing, tema oscuro propio):
 // ahora es un servicio más de la asesoría, con el diseño de la gestoría. En los tres idiomas desde el
-// 2026-12-24 (textos en src/i18n/asesoriaPrecios.ts); los artículos de pricing siguen solo en castellano.
+// 2026-12-24 (textos en src/i18n/asesoriaPrecios.ts); los artículos de pricing están en los tres idiomas (2026-12-27).
 // Contenido de partida: los pilares y el proceso de la antigua /pricing/que-hacemos. La experimentación
 // de precios con tests pasó a Madal Data (/data/servicios), por eso aquí no está.
 // Norma de Hugo (2026-12-12): NUNCA FAQs concretas de precios aquí ni en otra parte de la web; solo la
@@ -21,7 +21,7 @@ const herramientas = [
   { ...p.calcTarifa, href: localizedPath(RUTAS_PRECIOS.tarifa, lang) },
   { ...p.calcServicio, href: localizedPath(RUTAS_PRECIOS.servicio, lang) },
 ];
-// Los artículos existen en es y ca; en inglés se enlaza la versión en castellano.
+// Los artículos existen en los tres idiomas.
 const articulos = p.articulos.map((a) => ({ t: a.t, href: localizedPath(`/blog/${a.slug}`, artLang) }));
 const hreflangArt = artLang === lang ? undefined : artLang;
 const faq = p.faq;

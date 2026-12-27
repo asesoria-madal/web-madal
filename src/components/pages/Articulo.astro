@@ -52,8 +52,8 @@ const herramienta = claveHerramienta ? {
 
 // Calculadora o artículo de precios al final de algunos artículos (2026-11-21; desde el 2026-12-12 todo
 // vive en la asesoría: /herramientas y /blog). Se muestra además de la herramienta de la gestoría, si la hay.
-// Desde el 2026-12-24 también en ca (calculadoras y artículos de precios existen en catalán) y en en (solo
-// las calculadoras: los artículos de precios no tienen versión inglesa).
+// Desde el 2026-12-24 también en ca y en en (calculadoras y
+// artículos de precios existen en los tres idiomas).
 type PiezaPricing = { href: string; titulo: string; desc: string };
 const CALC_TARIFA = '/herramientas/tarifa-por-hora';
 const CALC_SERVICIO = '/herramientas/precio-servicio';
@@ -85,6 +85,13 @@ const PRICING_DE: Record<'es' | 'ca' | 'en', Record<string, PiezaPricing>> = {
   en: {
     'margen-bruto-vs-margen-neto': { href: CALC_SERVICIO, titulo: 'Service price calculator', desc: 'Enter hours, costs and margin, and see what to charge for a job' },
     'tarifa-plana-cuota-autonomos-2026': { href: CALC_TARIFA, titulo: 'Hourly rate calculator', desc: 'How much to charge per hour once your contribution, costs and taxes are counted' },
+    'mejorar-rentabilidad-negocio': { href: '/blog/subir-precios-sin-perder-clientes', titulo: 'How to raise prices without losing clients', desc: 'Work out how many clients you can lose and still earn the same' },
+    'reservar-dinero-impuestos-autonomo': { href: '/blog/cuanto-te-queda-de-cada-factura-autonomo', titulo: 'Of every €100 you invoice, how much is yours', desc: 'An example with VAT, withholding, contribution, costs and income tax' },
+    'cuanto-cobrar-por-hora-autonomo': { href: CALC_TARIFA, titulo: 'Hourly rate calculator', desc: 'Do this same calculation with your hours, your costs and the profit you want' },
+    'cuanto-te-queda-de-cada-factura-autonomo': { href: CALC_TARIFA, titulo: 'Hourly rate calculator', desc: 'Enter your costs and see what rate you need to keep what you want' },
+    'por-que-poner-precio-te-cuesta-tanto': { href: CALC_TARIFA, titulo: 'Hourly rate calculator', desc: 'Your floor in two minutes: what your hour is worth, your costs and your profit' },
+    'precio-por-hora-o-por-proyecto': { href: CALC_SERVICIO, titulo: 'Service price calculator', desc: 'Turn the hours of a job into a fixed price and see what each discount eats into' },
+    'subir-precios-sin-perder-clientes': { href: CALC_TARIFA, titulo: 'Hourly rate calculator', desc: 'See below what price you start losing out' },
     'leer-balance-y-pyg': { href: CALC_SERVICIO, titulo: 'Service price calculator', desc: 'If your margin comes out low, see the price you need for the margin you want' },
   },
 };

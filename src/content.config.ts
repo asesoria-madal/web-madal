@@ -18,7 +18,7 @@ const blog = defineCollection({
     // y la descripción de las tarjetas siguen siendo title y description.
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
-    // 'pricing' (2026-12-12): artículos de la asesoría de precios, solo en castellano.
+    // 'pricing' (2026-12-12): artículos de la asesoría de precios.
     cat: z.enum(['fiscalidad', 'contabilidad', 'laboral', 'finanzas', 'pricing']),
     date: z.coerce.date(),
     // Fecha de la última revisión de contenido. Opcional: si no se indica,
