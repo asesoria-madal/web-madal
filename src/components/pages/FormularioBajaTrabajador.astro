@@ -13,6 +13,7 @@
 // parte médico se piden por correo (como en el alta). Qué pasa después: api/baja-trabajador.ts guarda la fila en
 // bajas_trabajadores y el workflow «Baja de trabajador» crea el cobro en la facturación de Cegid y avisa al equipo.
 // No toca DiezNom: la baja en nómina y los trámites oficiales los hace el equipo.
+import { primeraCapa } from '../../i18n/primeraCapa';
 import { BAJA, type BajaLang } from '../../i18n/formularioBaja';
 
 interface Props { lang?: BajaLang; }
@@ -174,6 +175,8 @@ const EMAIL_CONTACTO = 'contacto@asesoriamadal.es';
       <p class="field-hint">{t.autorizacion}</p>
       <p class="field-hint">{t.cobro}</p>
     </fieldset>
+
+    <Fragment set:html={primeraCapa(lang, 'trabajador')} />
 
     <label class="consent">
       <input type="checkbox" id="fPrivacy" required />

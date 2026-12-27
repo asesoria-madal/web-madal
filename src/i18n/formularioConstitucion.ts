@@ -322,8 +322,7 @@ const FILAS: [string, string, string][] = [
   ['Mandato de domiciliación rellenado y firmado por cada administrador que no era autónomo (os lo enviamos nosotros)', 'Mandat de domiciliació omplert i signat per cada administrador que no era autònom (us l’enviem nosaltres)', 'Direct debit mandate filled in and signed by each director who was not self-employed (we will send it to you)'],
   // Envío
   ['Revisión y envío', 'Revisió i enviament', 'Review and send'],
-  ['Autorizo a', 'Autoritzo', 'I authorise'],
-  ['a tratar estos datos, incluidos los de las personas que figuran en el formulario (con su conocimiento), para tramitar la constitución de la sociedad, según la', 'a tractar aquestes dades, incloses les de les persones que figuren al formulari (amb el seu coneixement), per tramitar la constitució de la societat, segons la', 'to process this data, including that of the people named in the form (with their knowledge), to carry out the company’s incorporation, in accordance with the'],
+  ['Confirmo que las personas que figuran en el formulario saben que facilito sus datos para tramitar la constitución de la sociedad, y he leído la', 'Confirmo que les persones que figuren al formulari saben que facilito les seves dades per tramitar la constitució de la societat, i he llegit la', 'I confirm that the people named in the form know that I am providing their data to incorporate the company, and I have read the'],
   ['política de privacidad', 'política de privacitat', 'privacy policy'],
   ['Enviar a Asesoría Madal', 'Enviar a Asesoría Madal', 'Send to Asesoría Madal'],
   ['Descargar resumen', 'Descarregar resum', 'Download summary'],

@@ -4,6 +4,7 @@
 // no crea nada en HubSpot ni escribe al contacto; el equipo contesta a mano (Data es anónima y sin
 // venta cruzada). Si viene de un caso de uso, la URL lleva ?caso=<slug>: se enseña la pregunta y
 // el origen queda como data_caso_<slug>. Sin promesas de plazo en los textos (tono de Data).
+import { primeraCapa } from '../../i18n/primeraCapa';
 import DataFrame from './DataFrame.astro';
 import { CASOS_DE_USO } from './casosDeUso';
 import { CORREO_DATA } from './dataServicios';
@@ -45,9 +46,11 @@ const preguntas = Object.fromEntries(CASOS_DE_USO.map((c) => [c.slug, c.pregunta
 
         <label class="lead-web" aria-hidden="true">Web<input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
 
+        <div class="dc-wide" set:html={primeraCapa('es', 'contacto')} />
+
         <label class="dc-consent dc-wide">
           <input type="checkbox" name="privacidad" required />
-          <span>He leído y acepto la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
+          <span>He leído la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
         </label>
 
         <p class="dc-error dc-wide" data-dc-error hidden></p>
@@ -121,7 +124,7 @@ const preguntas = Object.fromEntries(CASOS_DE_USO.map((c) => [c.slug, c.pregunta
       const privacidad = form.querySelector<HTMLInputElement>('[name="privacidad"]')!;
       if (!form.checkValidity()) {
         if (!privacidad.checked) {
-          error.textContent = 'Para enviarlo, acepta la política de privacidad.';
+          error.textContent = 'Para enviarlo, marca que has leído la política de privacidad.';
           error.hidden = false;
         }
         form.reportValidity();

@@ -6,6 +6,7 @@
 // precios salen de ui.ts, para que no se desfasen de la web.
 import marcado from './formulario-alta-autonomo.html?raw';
 import { textosAltaAutonomo, traducirMarcadoAlta, type FormLang } from '../../i18n/formularioAltaAutonomo';
+import { primeraCapa } from '../../i18n/primeraCapa';
 import { useTranslations } from '../../i18n/utils';
 
 interface Props { lang?: FormLang; }
@@ -15,7 +16,7 @@ const planes = useTranslations(lang).precios.autonomoTiers
   .map((t) => `<label><input type="radio" name="plan" value="${esc(t.key)}">${esc(t.name)} · ${esc(t.amount)}${esc(t.unit)}</label>`)
   .join('\n        ');
 const privacidad = lang === 'es' ? '/privacidad' : `/${lang}/privacidad`;
-const html = traducirMarcadoAlta(marcado, lang).replace('{{PRIVACIDAD}}', privacidad).replace('{{PLANES}}', planes);
+const html = traducirMarcadoAlta(marcado, lang).replace('{{PRIVACIDAD}}', privacidad).replace('{{PRIMERA_CAPA}}', primeraCapa(lang, 'alta')).replace('{{PLANES}}', planes);
 const textos = JSON.stringify(textosAltaAutonomo(lang)).replace(/</g, '\\u003c');
 ---
 
