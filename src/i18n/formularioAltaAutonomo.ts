@@ -249,7 +249,7 @@ const FILAS: [string, string, string][] = [
   ['Mandato de domiciliación de la Seguridad Social y poder de representación, firmados (te los enviamos nosotros por correo, ya rellenados)', 'Mandat de domiciliació de la Seguretat Social i poder de representació, signats (te’ls enviem nosaltres per correu, ja omplerts)', 'Social Security direct debit mandate and power of representation, signed (we will email them to you, already filled in)'],
   // Envío
   ['Revisión y envío', 'Revisió i enviament', 'Review and send'],
-  ['Autorizo a Asesoría Madal a tratar estos datos para tramitar mi alta como autónomo/a, según la', 'Autoritzo Asesoría Madal a tractar aquestes dades per tramitar la meva alta com a autònom/a, segons la', 'I authorise Asesoría Madal to process this data to carry out my self-employed registration, in accordance with the'],
+  ['Si he indicado una discapacidad u otra situación protegida, consiento que Asesoría Madal trate ese dato para tramitar mi alta. He leído la', 'Si he indicat una discapacitat o una altra situació protegida, consento que Asesoría Madal tracti aquesta dada per tramitar la meva alta. He llegit la', 'If I have indicated a disability or another protected situation, I consent to Asesoría Madal processing that data to carry out my registration. I have read the'],
   ['política de privacidad', 'política de privacitat', 'privacy policy'],
   ['Enviar a Asesoría Madal', 'Enviar a Asesoría Madal', 'Send to Asesoría Madal'],
   ['Descargar resumen', 'Descarregar resum', 'Download summary'],

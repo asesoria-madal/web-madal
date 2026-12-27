@@ -9,10 +9,10 @@
 // denominación social, CIF, domicilio social y datos de inscripción en el
 // Registro Mercantil (Tomo, Folio, Hoja), en las tres versiones.
 //
-// Colegiación: ninguno de los socios está colegiado todavía. Si en el futuro
-// alguno se colegia (previsiblemente en el Colegio de Economistas de
-// Cataluña), la LSSI obliga a añadir aquí colegio, número de colegiado y
-// título oficial.
+// Colegiación (2026-12-27): Hugo es economista colegiado ejerciente (nº 17914) del Col·legi
+// d'Economistes de Catalunya; el art. 10 de la LSSI pide colegio, número, título, país donde se
+// obtuvo y normas profesionales. El número sale también en EntidadesBanner.astro. Con la SL,
+// revisar si estos datos siguen aquí.
 import type { Locale } from '../../i18n/ui';
 import { localizedPath } from '../../i18n/utils';
 
@@ -25,33 +25,33 @@ const content: Record<Locale, { eyebrow: string; title: string; sections: { head
     eyebrow: 'Legal',
     title: 'Aviso legal',
     sections: [
-      { heading: '1. Titular', html: 'Hugo Madrid Rodríguez, con NIF 23845033J, con domicilio a efectos de notificaciones en Avinguda de Madrid, 27, 08028 Barcelona, actuando bajo el nombre comercial "Asesoría Madal". Correo de contacto: <a href="mailto:contacto@asesoriamadal.es">contacto@asesoriamadal.es</a>.' },
+      { heading: '1. Titular', html: 'Hugo Madrid Rodríguez, con NIF 23845033J, con domicilio a efectos de notificaciones en Avinguda de Madrid, 27, 08028 Barcelona, actuando bajo el nombre comercial "Asesoría Madal". Correo de contacto: <a href="mailto:contacto@asesoriamadal.es">contacto@asesoriamadal.es</a>.<br><br>Economista colegiado ejerciente nº 17914 del Col·legi d\'Economistes de Catalunya. Título: Grado en Economía, obtenido en España. Normas profesionales: estatutos y código deontológico del Col·legi, en <a href="https://www.coleconomistes.cat/ca/normativa" target="_blank" rel="noopener">coleconomistes.cat</a>.' },
       { heading: '2. Objeto', html: 'Esta web informa sobre los servicios de gestoría y asesoría ofrecidos por el titular y permite reservar una llamada informativa. Los servicios de gestoría se contratan aceptando el presupuesto, por correo, con firma o al enviar el formulario de cambio de gestoría con la casilla de aceptación marcada.' },
-      { heading: '3. Condiciones de uso', html: `El acceso a esta web no exige registro. El uso del formulario de contacto implica la aceptación de esta información legal y de la <a href="${privacidadHref}">política de privacidad</a>.` },
+      { heading: '3. Condiciones de uso', html: `El acceso a esta web no exige registro, salvo el área de clientes, a la que solo entran los clientes con su correo y su contraseña. Los datos que nos envías con los formularios se tratan como explica la <a href="${privacidadHref}">política de privacidad</a>.` },
       { heading: '4. Propiedad intelectual', html: 'Los textos, el diseño y los contenidos de esta web son propiedad del titular, salvo que se indique lo contrario. No está permitida su reproducción sin autorización.' },
-      { heading: '5. Legislación aplicable', html: 'Esta web se rige por la legislación española. Para la resolución de cualquier controversia, las partes se someten a los juzgados y tribunales de Barcelona.' },
+      { heading: '5. Legislación aplicable', html: 'Esta web se rige por la legislación española. Para la resolución de cualquier controversia, las partes se someten a los juzgados y tribunales de Barcelona, salvo que el usuario sea consumidor; en ese caso serán competentes los de su domicilio.' },
     ],
   },
   ca: {
     eyebrow: 'Legal',
     title: 'Avís legal',
     sections: [
-      { heading: '1. Titular', html: 'Hugo Madrid Rodríguez, amb NIF 23845033J, amb domicili a efectes de notificacions a Avinguda de Madrid, 27, 08028 Barcelona, actuant sota el nom comercial "Asesoría Madal". Correu de contacte: <a href="mailto:contacto@asesoriamadal.es">contacto@asesoriamadal.es</a>.' },
+      { heading: '1. Titular', html: 'Hugo Madrid Rodríguez, amb NIF 23845033J, amb domicili a efectes de notificacions a Avinguda de Madrid, 27, 08028 Barcelona, actuant sota el nom comercial "Asesoría Madal". Correu de contacte: <a href="mailto:contacto@asesoriamadal.es">contacto@asesoriamadal.es</a>.<br><br>Economista col·legiat exercent núm. 17914 del Col·legi d\'Economistes de Catalunya. Títol: Grau en Economia, obtingut a Espanya. Normes professionals: estatuts i codi deontològic del Col·legi, a <a href="https://www.coleconomistes.cat/ca/normativa" target="_blank" rel="noopener">coleconomistes.cat</a>.' },
       { heading: '2. Objecte', html: 'Aquesta web informa sobre els serveis de gestoria i assessoria oferts pel titular i permet reservar una trucada informativa. Els serveis de gestoria es contracten acceptant el pressupost, per correu, amb signatura o en enviar el formulari de canvi de gestoria amb la casella d\'acceptació marcada.' },
-      { heading: '3. Condicions d\'ús', html: `L'accés a aquesta web no exigeix registre. L'ús del formulari de contacte implica l'acceptació d'aquesta informació legal i de la <a href="${privacidadHref}">política de privacitat</a>.` },
+      { heading: '3. Condicions d\'ús', html: `L'accés a aquesta web no exigeix registre, excepte l'àrea de clients, on només entren els clients amb el seu correu i la seva contrasenya. Les dades que ens envies amb els formularis es tracten com explica la <a href="${privacidadHref}">política de privacitat</a>.` },
       { heading: '4. Propietat intel·lectual', html: 'Els textos, el disseny i els continguts d\'aquesta web són propietat del titular, llevat que s\'indiqui el contrari. No està permesa la seva reproducció sense autorització.' },
-      { heading: '5. Legislació aplicable', html: 'Aquesta web es regeix per la legislació espanyola. Per a la resolució de qualsevol controvèrsia, les parts se sotmeten als jutjats i tribunals de Barcelona.' },
+      { heading: '5. Legislació aplicable', html: 'Aquesta web es regeix per la legislació espanyola. Per a la resolució de qualsevol controvèrsia, les parts se sotmeten als jutjats i tribunals de Barcelona, llevat que l\'usuari sigui consumidor; en aquest cas seran competents els del seu domicili.' },
     ],
   },
   en: {
     eyebrow: 'Legal',
     title: 'Legal notice',
     sections: [
-      { heading: '1. Owner', html: 'Hugo Madrid Rodríguez, with Spanish tax ID (NIF) 23845033J, with an address for notifications at Avinguda de Madrid, 27, 08028 Barcelona, Spain, trading as "Asesoría Madal". Contact email: <a href="mailto:contacto@asesoriamadal.es">contacto@asesoriamadal.es</a>.' },
+      { heading: '1. Owner', html: 'Hugo Madrid Rodríguez, with Spanish tax ID (NIF) 23845033J, with an address for notifications at Avinguda de Madrid, 27, 08028 Barcelona, Spain, trading as "Asesoría Madal". Contact email: <a href="mailto:contacto@asesoriamadal.es">contacto@asesoriamadal.es</a>.<br><br>Practising economist, member no. 17914 of the Col·legi d\'Economistes de Catalunya (Catalan Association of Economists). Degree: Bachelor\'s degree in Economics (Grado en Economía), obtained in Spain. Professional rules: the association\'s statutes and code of ethics, at <a href="https://www.coleconomistes.cat/ca/normativa" target="_blank" rel="noopener">coleconomistes.cat</a>.' },
       { heading: '2. Purpose', html: 'This website provides information about the accounting and advisory services offered by the owner and lets you book an informational call. Accounting services are contracted by accepting the quote: by email, by signing it, or by sending the form to switch accountants with the acceptance box ticked.' },
-      { heading: '3. Terms of use', html: `Access to this website does not require registration. Using the contact form implies acceptance of this legal notice and of the <a href="${privacidadHref}">privacy policy</a>.` },
+      { heading: '3. Terms of use', html: `Access to this website does not require registration, except for the client area, which only clients can enter with their email and password. The data you send us through the forms is processed as described in the <a href="${privacidadHref}">privacy policy</a>.` },
       { heading: '4. Intellectual property', html: 'The text, design and content of this website are the property of the owner, unless stated otherwise. Reproduction without authorisation is not permitted.' },
-      { heading: '5. Applicable law', html: 'This website is governed by Spanish law. Any dispute will be submitted to the courts of Barcelona, Spain.' },
+      { heading: '5. Applicable law', html: 'This website is governed by Spanish law. Any dispute will be submitted to the courts of Barcelona, Spain, unless the user is a consumer, in which case the courts of their place of residence will have jurisdiction.' },
     ],
   },
 };

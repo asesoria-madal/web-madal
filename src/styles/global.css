@@ -2210,3 +2210,8 @@ a.hr-eyebrow:hover { background: rgba(166, 227, 216, 0.28); }
 .ayudas-meta { color: var(--ink-soft); font-size: 0.88rem; }
 .ayudas-enlaces { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.92rem; }
 .ayudas-nota { color: var(--ink-soft); font-size: 0.9rem; }
+
+/* Información básica de protección de datos, junto al botón de envío (i18n/primeraCapa.ts). */
+.primera-capa { margin: 0.9rem 0; padding: 0.8rem 0.95rem; border: 1px solid var(--line); border-radius: 8px; font-size: 0.8rem; line-height: 1.45; text-align: left; color: var(--ink-soft); }
+.primera-capa p { margin: 0 0 0.2rem; }
+.primera-capa a { color: var(--accent); text-decoration: underline; }

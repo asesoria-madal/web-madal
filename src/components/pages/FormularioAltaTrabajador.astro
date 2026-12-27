@@ -18,6 +18,7 @@
 // guardan en Drive. Lo que es decisión técnica de la gestoría (grupo de
 // cotización, CNO, convenio, bonificaciones) se pregunta como opcional, "si lo
 // sabes": si no, lo decide Edurne.
+import { primeraCapa } from '../../i18n/primeraCapa';
 import { TRABAJADOR, type TrabajadorLang } from '../../i18n/formularioTrabajador';
 
 interface Props { lang?: TrabajadorLang; }
@@ -266,6 +267,8 @@ const ANIO_ACTUAL = new Date().getFullYear();
       </ul>
       <p class="field-hint">{t.autorizacion}</p>
     </fieldset>
+
+    <Fragment set:html={primeraCapa(lang, 'trabajador')} />
 
     <label class="consent">
       <input type="checkbox" id="fPrivacy" required />

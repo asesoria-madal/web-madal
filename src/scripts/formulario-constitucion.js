@@ -26,7 +26,6 @@ const valorParticipacion = () => parseFloat(state.f.cap_nominal) || 1;
 const eur = n => n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
 
 $("#envio-hint").textContent = tr("Al pulsar “Enviar” los datos nos llegan directamente. La documentación (DNI, escrituras…) enviadla aparte a {email}.", { email: CONFIG.email });
-$("#rgpd-gestoria").textContent = CONFIG.gestoria;
 
 /* ---------- Guardado ---------- */
 let saveTimer;

@@ -10,6 +10,7 @@
 // (tabla traspasos_nuevos) para el porqué de compartir tabla también.
 //
 // Revisión del 2026-11-11: ver la cabecera de i18n/formularios.ts.
+import { primeraCapa } from '../../i18n/primeraCapa';
 import { CAMPOS, MODELOS_AUTONOMO, MODELOS_SL, MSG_CAMPO, PRIVACIDAD_HREF, TRASPASO, type FormLang } from '../../i18n/formularios';
 import { useTranslations } from '../../i18n/utils';
 import { guiaApoderamientoAeat, guiaApoderamientoSs } from '../../lib/guias';
@@ -290,6 +291,8 @@ const planesInfo: PlanInfo[] = (isAutonomo ? precios.autonomoTiers : precios.pym
         <p class="field-hint">{a.proceso}</p>
       </div>
     </fieldset>
+
+    <Fragment set:html={primeraCapa(lang, 'cliente')} />
 
     <label class="consent">
       <input type="checkbox" id="fPrivacy" required />
