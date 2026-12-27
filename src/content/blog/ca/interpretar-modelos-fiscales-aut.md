@@ -6,12 +6,14 @@ description: 'Models 100, 111, 115, 130, 303, 390, 180, 190, 347 i 349, explicat
 seoDescription: "Què és cada model fiscal que presenta un autònom (100, 111, 115, 130, 303, 390, 180, 190, 347 i 349) i per què l'import és aquest: guia de referència ràpida."
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-08-20
+updatedDate: 2026-12-27
 sources:
   - label: 'Reglamento del IRPF (Real Decreto 439/2007), art. 100 - retenció del 19% al model 115 (lloguers)'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820'
   - label: 'Real Decreto 1065/2007 - regula el model 347 i el llindar de 3.005,06 € amb tercers'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984'
+  - label: 'Real Decreto-ley 43/2026, de 24 de noviembre, art. 2 - pagament fraccionat del 19 % des del 2027 (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
 ---
 
 Cada trimestre t'enviem còpia dels models presentats, i és habitual que generin dubtes: què és cadascun, per què l'import és aquest i no un altre. Aquí va la referència ràpida.
@@ -32,7 +34,11 @@ Igual que el 111 però només per a lloguers: si la teva activitat paga el llogu
 
 ## Model 130: el pagament fraccionat d'IRPF
 
-És el teu avançament trimestral de l'IRPF sobre el benefici de la teva activitat. Es calcula acumulant ingressos i despeses des de gener, aplicant el 20% i restant el que ja s'ha pagat en trimestres anteriors i les retencions que t'han practicat en les factures que has emès. Ho expliquem amb un exemple a [com es calcula l'IRPF trimestral](/ca/blog/calculo-irpf-trimestral).
+És el teu avançament trimestral de l'IRPF sobre el benefici de la teva activitat. Es calcula acumulant ingressos i despeses des de gener, aplicant un percentatge i restant el que ja s'ha pagat en trimestres anteriors i les retencions que t'han practicat en les factures que has emès.
+
+**El percentatge baixa el 2027:** passa del 20 % al 19 % si la xifra de negocis de la teva activitat a l'última Renda el termini de la qual ja ha acabat va ser inferior a 250.000 € (gairebé tots els autònoms). S'aplica per primera vegada en el primer trimestre del 2027, que es presenta a l'abril. **El quart trimestre del 2026, que es presenta fins a l'1 de febrer del 2027, es continua calculant amb el 20 %.**
+
+Ho expliquem amb un exemple a [com es calcula l'IRPF trimestral](/ca/blog/calculo-irpf-trimestral).
 
 ## Model 303: l'IVA trimestral
 

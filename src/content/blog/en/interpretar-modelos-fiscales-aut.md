@@ -7,12 +7,14 @@ seoDescription: "What each tax form a self-employed worker files means (Modelo 1
 seoTitle: "How to read your self-employed tax forms in Spain"
 cat: fiscalidad
 date: 2026-08-19
-updatedDate: 2026-08-20
+updatedDate: 2026-12-27
 sources:
   - label: 'IRPF Regulation (Real Decreto 439/2007), art. 100 - 19% withholding on Modelo 115 (rent)'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820'
   - label: 'Real Decreto 1065/2007 - governs Modelo 347 and the €3,005.06 threshold with third parties'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984'
+  - label: 'Real Decreto-ley 43/2026, of 24 November, art. 2 - 19% payment on account from 2027 (BOE 25-11-2026)'
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701'
 ---
 
 Every quarter we send you a copy of the forms we've filed, and it's normal for them to raise questions: what each one is, why the amount is what it is. Here's a quick reference.
@@ -33,7 +35,11 @@ Similar to Modelo 111 but only for rent: if your business pays rent for premises
 
 ## Modelo 130: quarterly IRPF payment on account
 
-This is your quarterly advance payment of income tax on your business profit. It's calculated by adding up income and expenses since January, applying 20%, and subtracting what you've already paid in previous quarters and any withholdings applied on the invoices you've issued. We explain it with an example in [how quarterly IRPF is calculated](/en/blog/calculo-irpf-trimestral).
+This is your quarterly advance payment of income tax on your business profit. It's calculated by adding up income and expenses since January, applying a percentage, and subtracting what you've already paid in previous quarters and any withholdings applied on the invoices you've issued.
+
+**The percentage drops in 2027:** it goes from 20% to 19% if your business turnover in the last income tax return whose deadline has already passed was under €250,000 (almost every self-employed person). It applies for the first time to the first quarter of 2027, filed in April. **The fourth quarter of 2026, filed by 1 February 2027, is still calculated at 20%.**
+
+We explain it with an example in [how quarterly IRPF is calculated](/en/blog/calculo-irpf-trimestral).
 
 ## Modelo 303: quarterly VAT return
 
