@@ -2,8 +2,8 @@
 // todos los idiomas»). Cubre la página /asesoria-de-precios, las dos calculadoras
 // (/herramientas/tarifa-por-hora y /herramientas/precio-servicio) y los avisos que la enlazan desde el
 // menú, la home, /servicios y /herramientas.
-// Los 5 artículos de pricing del blog están en castellano y catalán (traducidos el 2026-12-24); en inglés
-// se enlazan los de castellano, avisando. `articulosLang` dice en qué idioma se enlazan.
+// Los 5 artículos de pricing del blog están en los tres idiomas (catalán desde el
+// 2026-12-24, inglés desde el 2026-12-27). `articulosLang` dice en qué idioma se enlazan.
 // Norma de Hugo: nunca FAQs concretas de precios; solo la de si va incluida en la cuota (no). El
 // precio del servicio no se publica.
 // Las calculadoras usan este archivo también en el navegador (los textos con cifras son funciones).
@@ -382,7 +382,7 @@ const ca: Textos = {
 
 const en: Textos = {
   intl: 'en-GB',
-  articulosLang: 'es',
+  articulosLang: 'en',
   menu: { title: 'Pricing advice', desc: 'What each service really costs you and what you should charge, based on your numbers.' },
   aviso: {
     eyebrow: 'Pricing advice',
@@ -395,7 +395,7 @@ const en: Textos = {
   },
   herramientas: {
     h2: 'Pricing tools',
-    dek: (asesoria, blog) => `To price your work with numbers. If you want to check it against your accounts, there is our <a href="${asesoria}">pricing advice</a> service and our <a href="${blog}">pricing articles</a> (in Spanish).`,
+    dek: (asesoria, blog) => `To price your work with numbers. If you want to check it against your accounts, there is our <a href="${asesoria}">pricing advice</a> service and our <a href="${blog}">pricing articles</a>.`,
     tarifa: { titulo: 'Hourly rate', desc: 'How much to charge per hour based on what your time is worth, your fixed and variable costs and the profit you want to make.' },
     servicio: { titulo: 'Price of a service', desc: 'The price of a specific job, the minimum below which you lose money and what each discount eats into.' },
   },
@@ -431,7 +431,7 @@ const en: Textos = {
     calcServicio: { t: 'Service price calculator', d: 'The price of a job and what each discount eats into.' },
     abrir: 'Open',
     leerH: 'To read before you change your prices',
-    leerNota: 'These articles are only available in Spanish.',
+    leerNota: '',
     articulos: [
       { t: 'How much to charge per hour as a freelancer', slug: 'cuanto-cobrar-por-hora-autonomo' },
       { t: 'Of every €100 you invoice, how much is yours?', slug: 'cuanto-te-queda-de-cada-factura-autonomo' },
@@ -553,7 +553,7 @@ const en: Textos = {
     explicaH: 'It’s a floor, not a ceiling',
     explicaP: (href) => `If the work saves or earns the client a lot of money, you can charge more. What you shouldn’t do is lower the price without knowing what you lose. The table tells you: a small discount eats your profit, and a big one eats into your salary. If you want to review your services with your real numbers, we do it with your accounts through our <a href="${href}">pricing advice</a> service.`,
     btnRevisar: 'Review my prices against my accounts →',
-    btnArticulo: 'Hourly or per-project pricing (in Spanish)',
+    btnArticulo: 'Hourly or per-project pricing',
     tramos: { trabajo: 'Your working hours', gestion: 'Your admin hours', fijos: 'Overheads (fixed costs and general admin)', variables: 'Job costs and fees', beneficio: 'Profit' },
     insGestion: (hd, hg, euros) => `If you only charge for the ${hd} hours of doing it, you give away ${hg} hours of admin: ${euros} on this job.`,
     dtoQueda: (e) => `You keep ${e} profit`,

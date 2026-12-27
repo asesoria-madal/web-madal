@@ -1881,6 +1881,7 @@ export const ui = {
         { id: 'contabilidad', label: 'Accounting' },
         { id: 'laboral', label: 'Employment' },
         { id: 'finanzas', label: 'Finance' },
+        { id: 'pricing', label: 'Pricing' },
       ],
       articlesEmpty: 'No articles matched that. Try another word, or change the topic.',
       faqGenerales: 'General',
