@@ -5,7 +5,7 @@ title: 'Quota d’autònoms per trams: com es calcula i quant pagues'
 description: 'La quota depèn del que guanyes, no del que factures. Així es calcula el rendiment net, quin tram et toca i què passa si t’equivoques.'
 seoTitle: 'Quota d’autònoms per trams: taula i com calcular-la'
 seoDescription: 'Com es calcula la quota d’autònoms per ingressos reals: rendiment net, deducció per despeses genèriques, taula de trams del 2027 (de 206,53 € a 609,28 €), canvis de tram i regularització.'
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 cat: laboral
 date: 2026-12-07
 sources:
@@ -54,6 +54,8 @@ Cada tram té una **base mínima**. Pots cotitzar per una base més alta dins de
 | Més de 6.000 € | 1.928,10 € | 609,28 € |
 
 **Les bases del 2027 són les mateixes que el 2025 i el 2026.** El Reial decret llei 46/2026 (BOE del 16 de desembre de 2026) prorroga les taules mentre no hi hagi Pressupostos nous. Només canvien dues coses: el MEI, que puja la quota uns cèntims o un parell d’euros segons el tram, i la base màxima dels dos últims trams, que puja amb el topall màxim del règim general. La base mínima de cada tram no canvia. Pots fer el càlcul amb [la calculadora de la quota d’autònoms](/ca/herramientas/cuota-autonomos).
+
+**Si ets autònom societari o familiar col·laborador**, aquesta taula no et marca el mínim: la teva base no pot baixar de la del grup 7 del règim general, uns 1.500 € al mes el 2027 (quota d’uns 474 €). La comparació completa amb el 2026 és a [quotes d’autònoms 2027](/ca/blog/cuotas-autonomos-2027).
 
 Si és la teva primera alta, durant el primer any pagues la **tarifa plana** en lloc de la taula: 80 € al mes el 2027, uns 89,51 € amb el MEI. Ho expliquem a [tarifa plana d’autònoms](/ca/blog/tarifa-plana-cuota-autonomos-2026).
 

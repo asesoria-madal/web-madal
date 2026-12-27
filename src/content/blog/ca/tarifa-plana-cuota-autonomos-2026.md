@@ -7,7 +7,7 @@ seoTitle: "Tarifa plana d'autònoms 2027: 80 € al mes i quan s'acaba"
 seoDescription: "La tarifa plana d'autònoms continua en 80 € el 2027 (uns 89,51 € amb el MEI). Quant dura, requisits, quant pagues el segon any i com triar tram."
 cat: fiscalidad
 date: 2026-09-21
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 sources:
   - label: 'Real Decreto-ley 46/2026, de 15 de diciembre, art. 3 - cotització del 2027: tarifa plana de 80 € i taules de trams'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-26373'
@@ -37,7 +37,7 @@ Dura 12 mesos. Si els teus rendiments nets previstos per als 12 mesos següents 
 
 És la pregunta que més arriba quan s'acosta el mes 13. Depèn de quant guanyis:
 
-- **Si preveus que els teus rendiments nets del segon any quedaran per sota del Salari Mínim Interprofessional**, pots demanar que la tarifa plana s'allargui 12 mesos més. Continues pagant uns 89,51 € al mes. No és automàtic: s'ha de sol·licitar.
+- **Si preveus que els teus rendiments nets del segon any quedaran per sota del Salari Mínim Interprofessional** (18.004 € l’any el 2027), pots demanar que la tarifa plana s'allargui 12 mesos més. Continues pagant uns 89,51 € al mes. No és automàtic: s'ha de sol·licitar.
 - **Si guanyes més**, el mes 13 passes a la quota per trams. El tram més baix de la taula general costa uns **300,51 € al mes** el 2027, i a la taula reduïda (per a qui guanya menys de 1.166,70 € al mes) la quota comença en uns **206,53 €**.
 
 Així que, si el negoci funciona, el salt del primer al segon any és de 89 € a 300 € o més. Convé tenir-ho previst a la caixa des del principi. La taula completa és a [quota d'autònoms per trams](/ca/blog/cuota-autonomos-tramos).

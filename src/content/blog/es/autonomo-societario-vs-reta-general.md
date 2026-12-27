@@ -7,6 +7,7 @@ seoTitle: "Autónomo societario: cuándo debe cotizar el socio de una SL"
 seoDescription: "Cuándo un socio de una SL tiene que darse de alta como autónomo societario, qué control cuenta y en qué se diferencia del RETA general."
 cat: laboral
 date: 2026-09-30
+updatedDate: 2026-12-27
 sources:
   - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social, art. 305 - inclusión en el RETA de socios de sociedades mercantiles capitalistas'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -34,7 +35,7 @@ Estos porcentajes concretos conviene comprobarlos caso a caso - la casuística r
 
 El autónomo societario cotiza en el mismo régimen (RETA) que cualquier otro autónomo, pero con condiciones distintas a las de un autónomo "normal":
 - **Sí puede acceder a la tarifa plana** de inicio de actividad (art. 38 ter.9 de la Ley 20/2007, LETA), igual que el autónomo general, pero no puede beneficiarse de bases de cotización por debajo del Grupo 7 del Régimen General - a diferencia del margen más amplio que tiene el autónomo general en el sistema de tramos por rendimientos reales.
-- Tiene una **base mínima de cotización más alta** que la del autónomo general, independientemente de lo que gane realmente ese mes - es una peculiaridad del sistema de cotización por rendimientos reales vigente desde 2023.
+- Tiene una **base mínima de cotización más alta** que la del autónomo general, independientemente de lo que gane realmente ese mes - es una peculiaridad del sistema de cotización por rendimientos reales vigente desde 2023. En 2026 es de 1.424,40 € al mes (cuota de unos 449 €) y en 2027 sube a unos 1.500 € (cuota de unos 474 €), a falta de que se publique la orden de cotización. Lo explicamos en [cuotas de autónomos 2027](/blog/cuotas-autonomos-2027).
 - El resto del funcionamiento (cotizar según previsión de rendimientos, regularización posterior) sigue el mismo esquema que el autónomo general - ver el artículo de esta serie sobre la regularización del RETA.
 
 ## Por qué importa acertar desde el principio

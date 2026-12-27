@@ -32,7 +32,7 @@ export const HERRAMIENTAS: Record<Locale, {
     metaTitle: string; metaDesc: string; card: string; title: string; dek: string;
     ingresos: string; gastos: string; gastosHint: string; societario: string;
     rendimiento: string; tramo: string; tablaReducida: string; tablaGeneral: string; base: string; cuotaMes: string; cuotaAno: string;
-    tarifaPlana: string; nota: string; tablaTitle: string; colTramo: string; colRend: string; colBase: string; colCuota: string;
+    tarifaPlana: string; nota: string; notaSocietario: string; tablaTitle: string; colTramo: string; colRend: string; colBase: string; colCuota: string;
     infoTitle: string; info: { q: string; a: string }[];
   };
   impuestos: {
@@ -55,7 +55,7 @@ export const HERRAMIENTAS: Record<Locale, {
       abrir: 'Abrir',
     },
     comun: {
-      aviso: 'Cálculo orientativo con la normativa vigente en 2026. No sustituye el asesoramiento de tu caso concreto.',
+      aviso: 'Cálculo orientativo con la normativa de 2027. No sustituye el asesoramiento de tu caso concreto.',
       ctaTitle: '¿Lo revisamos con tus números?',
       ctaText: 'Te decimos qué te toca de verdad y cómo pagar menos dentro de la ley. Respondemos en menos de 24 horas.',
       ctaBtn: 'Escríbenos',
@@ -109,6 +109,7 @@ export const HERRAMIENTAS: Record<Locale, {
       cuotaAno: 'Al año',
       tarifaPlana: 'Si es tu primera alta (o no has sido autónomo en los dos últimos años), el primer año puedes pagar la tarifa plana: 80 € al mes, unos 89,51 € con el MEI.',
       nota: 'A lo que ganas se le resta un 7 % de gastos genéricos (3 % si eres societario). Puedes elegir una base más alta que la mínima de tu tramo; al año siguiente la Seguridad Social regulariza con tus ingresos reales.',
+      notaSocietario: 'Como societario no puedes cotizar por menos de la base mínima del grupo 7 del régimen general: 1.500,30 € al mes en 2027, según el proyecto de orden de cotización, aún sin publicar.',
       tablaTitle: 'Tabla de tramos de 2027',
       colTramo: 'Tramo',
       colRend: 'Rendimiento neto al mes',
@@ -177,7 +178,7 @@ export const HERRAMIENTAS: Record<Locale, {
       abrir: 'Obrir',
     },
     comun: {
-      aviso: 'Càlcul orientatiu amb la normativa vigent el 2026. No substitueix l’assessorament del teu cas concret.',
+      aviso: 'Càlcul orientatiu amb la normativa del 2027. No substitueix l’assessorament del teu cas concret.',
       ctaTitle: 'Ho revisem amb els teus números?',
       ctaText: 'Et diem què et toca de veritat i com pagar menys dins de la llei. Responem en menys de 24 hores.',
       ctaBtn: 'Escriu-nos',
@@ -231,6 +232,7 @@ export const HERRAMIENTAS: Record<Locale, {
       cuotaAno: 'A l’any',
       tarifaPlana: 'Si és la teva primera alta (o no has estat autònom els dos últims anys), el primer any pots pagar la tarifa plana: 80 € al mes, uns 89,51 € amb el MEI.',
       nota: 'Al que guanyes se li resta un 7 % de despeses genèriques (3 % si ets societari). Pots triar una base més alta que la mínima del teu tram; l’any següent la Seguretat Social regularitza amb els teus ingressos reals.',
+      notaSocietario: 'Com a societari no pots cotitzar per menys de la base mínima del grup 7 del règim general: 1.500,30 € al mes el 2027, segons el projecte d’ordre de cotització, encara sense publicar.',
       tablaTitle: 'Taula de trams del 2027',
       colTramo: 'Tram',
       colRend: 'Rendiment net al mes',
@@ -299,7 +301,7 @@ export const HERRAMIENTAS: Record<Locale, {
       abrir: 'Open',
     },
     comun: {
-      aviso: 'Guide figures based on the rules in force in 2026. Not a substitute for advice on your specific case.',
+      aviso: 'Guide figures based on the 2027 rules. Not a substitute for advice on your specific case.',
       ctaTitle: 'Shall we check it with your numbers?',
       ctaText: 'We’ll tell you what really applies to you and how to pay less, legally. We reply in under 24 hours.',
       ctaBtn: 'Write to us',
@@ -353,6 +355,7 @@ export const HERRAMIENTAS: Record<Locale, {
       cuotaAno: 'Per year',
       tarifaPlana: 'If this is your first registration (or you haven’t been self-employed in the last two years), in your first year you can pay the flat rate: €80 a month, about €89.51 with the MEI.',
       nota: 'A 7% allowance for general expenses is deducted from your earnings (3% for company self-employed workers). You can choose a higher base than your bracket’s minimum; the following year Social Security adjusts it to your actual income.',
+      notaSocietario: 'As a company self-employed worker you cannot contribute on less than the group 7 minimum base of the general scheme: €1,500.30 a month in 2027, according to the draft contributions order, not yet published.',
       tablaTitle: '2027 bracket table',
       colTramo: 'Bracket',
       colRend: 'Monthly net earnings',
@@ -431,6 +434,10 @@ export const TRAMOS_2027: { tabla: 'reducida' | 'general'; n: number; desde: num
   { tabla: 'general', n: 12, desde: 6000, hasta: null, base: 1928.1 },
 ];
 export const TIPO_RETA_2027 = 0.316;
+// Societarios: base no inferior a la mínima del grupo 7 del régimen general (LGSS art. 308.1.a) 4.ª). 1.424,40 € en 2026;
+// en 2027 sube como el SMI (RDL 46/2026, art. 3.1). Cifra del PROYECTO de orden de cotización (2026-12-27): confirmar al
+// publicarse en el BOE (también en el artículo cuotas-autonomos-2027 y en `notaSocietario`).
+export const BASE_MIN_SOCIETARIO_2027 = 1500.3;
 
 export const RUTAS_HERRAMIENTAS = {
   factura: '/herramientas/calculadora-factura',

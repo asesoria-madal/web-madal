@@ -6,7 +6,7 @@ description: 'Si un familiar t''ajuda al negoci de manera habitual, hi ha una fi
 seoTitle: "Autònom col·laborador: com donar d'alta un familiar"
 cat: laboral
 date: 2026-10-13
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 sources:
   - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social, art. 305 - inclusió de familiars col·laboradors al RETA'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -36,6 +36,8 @@ Per fomentar que aquestes col·laboracions es declarin en lloc de quedar a l'eco
 - **25 %** durant els **6 mesos següents** (mesos 19 a 24).
 
 La base de càlcul és la quota corresponent a la base mínima del Tram 1 de la taula general de bases, no la base que es triï lliurement. I hi ha un requisit previ: no haver estat d'alta al RETA (ni al Règim de Treballadors del Mar) en els 5 anys immediatament anteriors. La regulació és a l'art. 35 de la Ley 20/2007 (LETA), en la redacció donada pel RDL 13/2022.
+
+Tingues en compte també la **base mínima**: un familiar col·laborador no pot cotitzar per menys que la base mínima del grup 7 del règim general, uns 1.500 € al mes el 2027. Sense la bonificació, això és una quota d’uns 474 € al mes. Més detall a [quotes d’autònoms 2027](/ca/blog/cuotas-autonomos-2027).
 
 ## I si no viviu junts?
 

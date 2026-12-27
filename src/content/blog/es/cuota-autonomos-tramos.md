@@ -5,7 +5,7 @@ title: 'Cuota de autónomos por tramos: cómo se calcula y cuánto pagas'
 description: 'La cuota depende de lo que ganas, no de lo que facturas. Así se calcula tu rendimiento neto, qué tramo te toca y qué pasa si te equivocas.'
 seoTitle: 'Cuota de autónomos por tramos: tabla y cómo calcularla'
 seoDescription: 'Cómo se calcula la cuota de autónomos por ingresos reales en 2027: rendimiento neto, gastos genéricos, tabla de tramos (de 206,53 € a 609,28 €), cambios de tramo y regularización.'
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 cat: laboral
 date: 2026-12-07
 sources:
@@ -54,6 +54,8 @@ Cada tramo tiene una **base mínima**. Puedes cotizar por una base más alta den
 | Más de 6.000 € | 1.928,10 € | 609,28 € |
 
 **Las bases de 2027 son las mismas que en 2025 y 2026.** El Real Decreto-ley 46/2026 (BOE del 16 de diciembre de 2026) prorroga las tablas mientras no haya Presupuestos nuevos. Solo cambian dos cosas: el MEI, que sube la cuota unos céntimos o un par de euros según el tramo, y la base máxima de los dos últimos tramos, que sube con el tope máximo del régimen general. La base mínima de cada tramo no cambia.
+
+**Si eres autónomo societario o familiar colaborador**, esta tabla no te marca el mínimo: tu base no puede bajar de la del grupo 7 del régimen general, unos 1.500 € al mes en 2027 (cuota de unos 474 €). La comparación completa con 2026 está en [cuotas de autónomos 2027](/blog/cuotas-autonomos-2027).
 
 Si es tu primera alta, durante el primer año pagas la **tarifa plana** en lugar de la tabla: 80 € al mes en 2027, unos 89,51 € con el MEI. Lo explicamos en [tarifa plana de autónomos](/blog/tarifa-plana-cuota-autonomos-2026).
 
