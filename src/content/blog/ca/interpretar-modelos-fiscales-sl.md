@@ -40,15 +40,15 @@ A sota tens el detall de cadascun: què significa, d'on surt l'import i en quins
 
 ## Model 111 - Retencions a treballadors i professionals
 
-És la declaració trimestral de les retencions que tu, com a pagador, practiques sobre les nòmines dels teus empleats (si en tens) i sobre les factures d'altres professionals que et facturen amb retenció (per exemple, un altre autònom o un advocat). Aquests diners no són teus: els has descomptat a aquesta persona en el pagament i els ingresses a Hisenda en nom seu. Si no tens treballadors ni reps factures amb retenció, no t'afecta.
+És la declaració trimestral de les retencions que tu, com a pagador, practiques sobre les nòmines dels teus empleats (si en tens) i sobre les factures d'altres professionals que et facturen amb retenció (per exemple, un altre autònom o un advocat). Aquests diners no són teus: els has descomptat a aquesta persona en el pagament i els ingresses a Hisenda en nom seu. Si no tens treballadors ni reps factures amb retenció, no t'afecta. Amb un exemple i els terminis: [model 111, pas a pas](/ca/blog/modelo-111-retenciones).
 
 ## Model 115 - Retencions al lloguer
 
-Igual que el 111 però només per a lloguers: si la teva activitat paga el lloguer d'un local o oficina, has de retenir un 19% sobre aquesta renda i declarar-ho aquí cada trimestre. Només aplica si llogues un local. Si treballes des de casa o l'arrendador és una empresa exempta de retenció (com algunes SOCIMIs), no t'afecta.
+Igual que el 111 però només per a lloguers: si la teva activitat paga el lloguer d'un local o oficina, has de retenir un 19% sobre aquesta renda i declarar-ho aquí cada trimestre. Només aplica si llogues un local. Si treballes des de casa o l'arrendador és una empresa exempta de retenció (com algunes SOCIMIs), no t'afecta. Amb un exemple i els terminis: [model 115, pas a pas](/ca/blog/modelo-115-retenciones-alquiler).
 
 ## Model 200 - Impost de Societats (anual)
 
-És l'ajust definitiu de l'IS, equivalent al 100 de la Renda però per a la societat: es parteix del resultat comptable de l'exercici, s'apliquen els ajustos fiscals (despeses no deduïbles, amortitzacions, compensació de bases negatives d'anys anteriors) i sobre aquesta base es calcula la quota final. Aquí es veu si el que s'ha pagat en els 202 durant l'any coincideix amb el que realment corresponia. Es presenta al juliol de l'any següent.
+És l'ajust definitiu de l'IS, equivalent al 100 de la Renda però per a la societat: es parteix del resultat comptable de l'exercici, s'apliquen els ajustos fiscals (despeses no deduïbles, amortitzacions, compensació de bases negatives d'anys anteriors) i sobre aquesta base es calcula la quota final. Aquí es veu si el que s'ha pagat en els 202 durant l'any coincideix amb el que realment corresponia. Es presenta al juliol de l'any següent. Amb un exemple i els terminis: [model 200, pas a pas](/ca/blog/modelo-200-impuesto-sociedades).
 
 ## Model 202: pagaments fraccionats de l'Impost de Societats
 

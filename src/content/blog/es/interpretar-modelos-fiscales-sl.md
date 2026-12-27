@@ -40,15 +40,15 @@ Debajo tienes el detalle de cada uno: qué significa, de dónde sale el importe 
 
 ## Modelo 111 - Retenciones a trabajadores y profesionales
 
-Es la declaración trimestral de las retenciones que tú, como pagador, practicas sobre las nóminas de tus empleados (si los tienes) y sobre las facturas de otros profesionales que te facturan con retención (por ejemplo, otro autónomo o un abogado). Ese dinero no es tuyo: se lo has descontado a esa persona en el pago y lo ingresas en Hacienda en su nombre. Si no tienes trabajadores ni recibes facturas con retención, no te afecta.
+Es la declaración trimestral de las retenciones que tú, como pagador, practicas sobre las nóminas de tus empleados (si los tienes) y sobre las facturas de otros profesionales que te facturan con retención (por ejemplo, otro autónomo o un abogado). Ese dinero no es tuyo: se lo has descontado a esa persona en el pago y lo ingresas en Hacienda en su nombre. Si no tienes trabajadores ni recibes facturas con retención, no te afecta. Con un ejemplo y los plazos: [modelo 111, paso a paso](/blog/modelo-111-retenciones).
 
 ## Modelo 115 - Retenciones al alquiler
 
-Igual que el 111 pero solo para alquileres: si tu actividad paga el alquiler de un local u oficina, tienes que retener un 19% sobre esa renta y declararlo aquí cada trimestre. Solo aplica si alquilas un local. Si trabajas desde casa o el arrendador es una empresa exenta de retención (como algunas SOCIMIs), no te afecta.
+Igual que el 111 pero solo para alquileres: si tu actividad paga el alquiler de un local u oficina, tienes que retener un 19% sobre esa renta y declararlo aquí cada trimestre. Solo aplica si alquilas un local. Si trabajas desde casa o el arrendador es una empresa exenta de retención (como algunas SOCIMIs), no te afecta. Con un ejemplo y los plazos: [modelo 115, paso a paso](/blog/modelo-115-retenciones-alquiler).
 
 ## Modelo 200 - Impuesto de Sociedades (anual)
 
-Es el ajuste definitivo del IS, equivalente al 100 de la Renta pero para la sociedad: se parte del resultado contable del ejercicio, se aplican los ajustes fiscales (gastos no deducibles, amortizaciones, compensación de bases negativas de años anteriores) y sobre esa base se calcula la cuota final. Aquí se ve si lo pagado en los 202 durante el año coincide con lo que realmente correspondía. Se presenta en julio del año siguiente.
+Es el ajuste definitivo del IS, equivalente al 100 de la Renta pero para la sociedad: se parte del resultado contable del ejercicio, se aplican los ajustes fiscales (gastos no deducibles, amortizaciones, compensación de bases negativas de años anteriores) y sobre esa base se calcula la cuota final. Aquí se ve si lo pagado en los 202 durante el año coincide con lo que realmente correspondía. Se presenta en julio del año siguiente. Con un ejemplo y los plazos: [modelo 200, paso a paso](/blog/modelo-200-impuesto-sociedades).
 
 ## Modelo 202: pagos fraccionados del Impuesto de Sociedades
 
