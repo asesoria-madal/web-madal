@@ -94,7 +94,7 @@ No es una ficha de cliente: es solo el registro de qué avisos ya se mandaron pa
   - **Correos de acceso:** "¿Has olvidado tu contraseña?" y "Entrar sin contraseña" llaman a `api/portal-login.ts`, que solo apunta la petición en `portal_accesos` (tipo `contrasena` o `entrar`). El correo lo manda n8n (`Accesos del portal`), en el idioma del cliente y solo si el email es de una ficha o de un admin. El endpoint responde siempre `{ ok: true }`, para no revelar qué emails son clientes. Rate limit en memoria: 10 por 10 min y por IP.
   - **Elegir la contraseña:** los enlaces `recovery` (ya tiene cuenta) e `invite` (primer acceso) llevan al portal con `#type=recovery|invite`. El portal lo lee antes de crear el cliente de Supabase y muestra el formulario para elegirla (`auth.updateUser`, mínimo 8 caracteres).
   - **Primer acceso:** el correo del primer formulario (`Responden formulario`) ya no lleva un enlace mágico, sino el de elegir la contraseña.
-- `reporting` (boolean) decide si el portal muestra el panel de dashboards o el CTA para contratarlo. `tipo_persona` (`'autonomo' | 'sl'`, puede ser `NULL`) decide qué PDF de presentación de servicios se le ofrece en el panel de Documentación.
+- `reporting` (boolean) decide si el portal muestra el panel de dashboards o el CTA para contratarlo. `tipo_persona` (`'autonomo' | 'sl'`, puede ser `NULL`) decide qué artículos de los modelos se le enlazan en «Documentos útiles» (`src/lib/guiasModelos.ts`; los PDF de presentación de servicios se quitaron el 2026-12-27) y qué carpetas ve.
 - `alta_hecha` (boolean, nullable) es **para la automatización de onboarding de n8n**, y solo aplica cuando `tipo_persona = 'autonomo'`:
 
   | `tipo_persona` | `alta_hecha` | Interpretación |

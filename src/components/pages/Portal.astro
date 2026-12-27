@@ -18,6 +18,7 @@ import CarpetaDocumentos from '../CarpetaDocumentos.astro';
 import PortalLaboral from '../PortalLaboral.astro';
 import { LABORAL } from '../../i18n/laboral';
 import { guiaAreaClientes, guiaApoderamientoAeat, guiaApoderamientoSs, guiaExportarCertificado } from '../../lib/guias';
+import { guiasModelos } from '../../lib/guiasModelos';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
@@ -29,6 +30,8 @@ const localeTag: Record<Locale, string> = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB
 const locale = localeTag[lang];
 
 const EMAIL = CONTACT_EMAIL;
+const modelosAutonomo = await guiasModelos(lang, 'autonomo');
+const modelosSl = await guiasModelos(lang, 'sl');
 
 // Carpetas de la pestaña Documentación. Los códigos se guardan en
 // facturas_subidas.carpeta y los usa n8n para decidir la carpeta de Drive
@@ -463,7 +466,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             <p class="ayudas-nota">{t.ayudas.nota}</p>
           </section>
 
-          <!-- Documentos de Asesoría Madal: guía, presentación, apoderamiento y RGPD. Separados
+          <!-- Documentos de Asesoría Madal: guía, artículos de cada modelo, apoderamiento y RGPD. Separados
                de "Mis documentos" a petición de Edurne (2026-11-12). -->
           <section class="app-panel" data-panel="documentacion" hidden>
             <h2>{t.doc.grupoNuestros}</h2>
@@ -479,25 +482,15 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               </ul>
             </div>
 
+            {/* Qué es y cómo se calcula cada modelo (Edurne, 2026-12-27): enlaces a los artículos del blog, según el tipo de cliente. */}
             <div class="field-group">
-              <p class="field-group-label">{t.doc.presentacionGroup}</p>
-              <ul id="doc-presentacion-autonomo" class="doc-list" hidden>
-                <li>
-                  <a href="https://suslwmgqdzingeqhfrpw.supabase.co/storage/v1/object/public/docs-publicos/Presentacion_Autonomos.pdf" target="_blank" rel="noopener">
-                    {t.doc.presentacionAutonomo}
-                  </a>
-                </li>
+              <p class="field-group-label">{t.doc.guiasModelosGroup}</p>
+              <ul id="doc-modelos-autonomo" class="doc-list">
+                {modelosAutonomo.map((m) => <li><a href={m.href} target="_blank" rel="noopener">{m.texto}</a></li>)}
               </ul>
-              <ul id="doc-presentacion-sl" class="doc-list" hidden>
-                <li>
-                  <a href="https://suslwmgqdzingeqhfrpw.supabase.co/storage/v1/object/public/docs-publicos/Presentacion_SL.pdf" target="_blank" rel="noopener">
-                    {t.doc.presentacionSl}
-                  </a>
-                </li>
+              <ul id="doc-modelos-sl" class="doc-list" hidden>
+                {modelosSl.map((m) => <li><a href={m.href} target="_blank" rel="noopener">{m.texto}</a></li>)}
               </ul>
-              <p id="doc-presentacion-pendiente" class="field-hint" hidden>
-                {t.doc.presentacionPendientePre}<a href={`mailto:${EMAIL}`}>{EMAIL}</a>{t.doc.presentacionPendientePost}
-              </p>
             </div>
 
             {/* Apoderamiento: solo autónomos; a una SL le pedimos siempre el certificado digital
@@ -741,9 +734,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   const dudaRapidaWhatsappEl = document.getElementById('duda-rapida-whatsapp') as HTMLAnchorElement;
   const dudaRapidaEmailEl = document.getElementById('duda-rapida-email') as HTMLAnchorElement;
 
-  const docPresentacionAutonomoEl = document.getElementById('doc-presentacion-autonomo') as HTMLElement;
-  const docPresentacionSlEl = document.getElementById('doc-presentacion-sl') as HTMLElement;
-  const docPresentacionPendienteEl = document.getElementById('doc-presentacion-pendiente') as HTMLElement;
+  const docModelosAutonomoEl = document.getElementById('doc-modelos-autonomo') as HTMLElement;
+  const docModelosSlEl = document.getElementById('doc-modelos-sl') as HTMLElement;
   const docApoderamientoEl = document.getElementById('doc-apoderamiento') as HTMLElement;
 
   const navLinks = Array.from(document.querySelectorAll<HTMLButtonElement>('.app-nav-link'));
@@ -879,9 +871,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
   // tipo_persona: 'autonomo' | 'sl' | null (todavía sin marcar por el equipo).
   function renderDocumentacionPanel(tipoPersona: string | null) {
-    docPresentacionAutonomoEl.hidden = tipoPersona !== 'autonomo';
-    docPresentacionSlEl.hidden = tipoPersona !== 'sl';
-    docPresentacionPendienteEl.hidden = tipoPersona === 'autonomo' || tipoPersona === 'sl';
+    docModelosAutonomoEl.hidden = tipoPersona === 'sl';
+    docModelosSlEl.hidden = tipoPersona !== 'sl';
     docApoderamientoEl.hidden = tipoPersona === 'sl';
     ajustarCarpetas(tipoPersona);
   }
