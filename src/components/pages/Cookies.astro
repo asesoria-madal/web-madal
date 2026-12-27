@@ -3,9 +3,9 @@
 // titular (antes era solo castellano); sin revisión legal formal en las
 // versiones catalana/inglesa.
 //
-// Texto escrito ya en su forma final, describiendo las cookies de Google
-// Ads como si el tracking estuviera activo - así queda listo para publicar
-// el día que se encienda la campaña, sin tener que volver a redactarlo.
+// El apartado de cookies de Google Ads está escrito, pero solo se enseña
+// cuando hay ID de conversión (2026-12-27): antes salía como si estuvieran
+// activas sin estarlo. El día que se encienda la campaña aparece solo.
 //
 // El mecanismo real (banner de aceptar/rechazar + carga condicionada del
 // tag) YA está montado en CookieConsent.astro, pero permanece invisible e
@@ -15,10 +15,12 @@
 // cuenta de Google Ads real, el banner empieza a aparecer solo.
 import type { Locale } from '../../i18n/ui';
 import { localizedPath } from '../../i18n/utils';
+import { GOOGLE_ADS_CONVERSION_ID } from '../../lib/ads-config';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const privacidadHref = localizedPath('/privacidad', lang);
+const ADS = GOOGLE_ADS_CONVERSION_ID.length > 0;
 
 interface Section { heading: string; intro?: string; items?: string[]; outro?: string }
 const content: Record<Locale, { eyebrow: string; title: string; sections: Section[] }> = {
@@ -26,12 +28,17 @@ const content: Record<Locale, { eyebrow: string; title: string; sections: Sectio
     eyebrow: 'Legal',
     title: 'Política de cookies',
     sections: [
-      { heading: 'Qué cookies usamos', intro: 'No instalamos cookies para seguirte, mostrarte anuncios personalizados ni analizar tu comportamiento individual, salvo las de Google Ads descritas más abajo. El botón de reserva de llamada te lleva a HubSpot en una ventana aparte, no está incrustado en la página.' },
-      { heading: 'Medición de visitas', intro: 'Usamos Umami, alojado en nuestro propio servidor, para saber cuántas visitas recibe la web y qué páginas se leen más. No usa cookies ni identificadores que permitan reconocerte entre visitas: los datos se agregan de forma anónima. Por eso no te pedimos consentimiento para esto.' },
-      { heading: 'Cookies de publicidad (Google Ads)', intro: 'Nos anunciamos en Google Ads y usamos su seguimiento de conversiones para saber qué visitas llegan desde nuestros anuncios. Estas cookies solo se instalan si aceptas el aviso que te mostramos al entrar en la web; si lo rechazas o lo ignoras, no se cargan.', items: [
+      { heading: 'Qué cookies usamos', intro: `No instalamos cookies para seguirte, mostrarte anuncios personalizados ni analizar tu comportamiento individual${ADS ? ', salvo las de Google Ads descritas más abajo' : ''}. La reserva de llamadas se hace en Calendly, en una ventana aparte, con su propia política de cookies.` },
+      { heading: 'Almacenamiento técnico en tu navegador', intro: "Para que la web funcione, guardamos algunos datos en tu propio navegador (almacenamiento local). Son imprescindibles para lo que pides o recuerdan una elección tuya, por eso no requieren consentimiento:", items: [
+        "<strong>Sesión del área de clientes</strong>: te mantiene dentro hasta que cierras la sesión.",
+        "<strong>Borrador de los formularios de alta y de constitución</strong>: guarda lo que vas escribiendo para que no lo pierdas. Se queda en tu dispositivo hasta que lo borras; si usas un ordenador compartido, bórralo al terminar.",
+        "<strong>Avisos cerrados</strong>: recuerda los avisos que ya has cerrado para no repetirlos.",
+      ], outro: "Puedes borrarlo todo cuando quieras desde los ajustes de tu navegador." },
+      { heading: 'Medición de visitas', intro: 'Usamos Umami, alojado en nuestro servidor, para saber cuántas visitas recibe la web y qué páginas se leen más. No usa cookies ni identificadores que permitan reconocerte entre visitas: los datos se agregan de forma anónima. Por eso no te pedimos consentimiento para esto.' },
+      ...(ADS ? [{ heading: 'Cookies de publicidad (Google Ads)', intro: 'Nos anunciamos en Google Ads y usamos su seguimiento de conversiones para saber qué visitas llegan desde nuestros anuncios. Estas cookies solo se instalan si aceptas el aviso que te mostramos al entrar en la web; si lo rechazas o lo ignoras, no se cargan.', items: [
         '<strong>_gcl_au</strong>: mide qué anuncio te trajo a la web, para atribuir conversiones. Caduca a los 90 días.',
         '<strong>_gcl_aw</strong>: registra que has hecho clic en un anuncio de Google, para poder contar la conversión si acabas contactando con nosotros. Caduca a los 90 días.',
-      ], outro: 'Puedes cambiar tu decisión en cualquier momento borrando estas cookies desde los ajustes de tu navegador; la próxima visita te volveremos a preguntar.' },
+      ], outro: 'Puedes cambiar tu decisión en cualquier momento borrando estas cookies desde los ajustes de tu navegador; la próxima visita te volveremos a preguntar.' }] : []),
       { heading: 'Más información', intro: `Para saber qué datos personales tratamos cuando reservas una llamada, consulta la <a href="${privacidadHref}">política de privacidad</a>.` },
     ],
   },
@@ -39,12 +46,17 @@ const content: Record<Locale, { eyebrow: string; title: string; sections: Sectio
     eyebrow: 'Legal',
     title: 'Política de cookies',
     sections: [
-      { heading: 'Quines cookies fem servir', intro: 'No instal·lem cookies per seguir-te, mostrar-te anuncis personalitzats ni analitzar el teu comportament individual, excepte les de Google Ads descrites més avall. El botó de reserva de trucada et porta a HubSpot en una finestra a part, no està incrustat a la pàgina.' },
-      { heading: 'Mesura de visites', intro: 'Fem servir Umami, allotjat al nostre propi servidor, per saber quantes visites rep la web i quines pàgines es llegeixen més. No fa servir cookies ni identificadors que permetin reconèixer-te entre visites: les dades s\'agreguen de forma anònima. Per això no et demanem consentiment per a això.' },
-      { heading: 'Cookies de publicitat (Google Ads)', intro: 'Ens anunciem a Google Ads i fem servir el seu seguiment de conversions per saber quines visites arriben des dels nostres anuncis. Aquestes cookies només s\'instal·len si acceptes l\'avís que et mostrem en entrar a la web; si el rebutges o l\'ignores, no es carreguen.', items: [
+      { heading: 'Quines cookies fem servir', intro: `No instal·lem cookies per seguir-te, mostrar-te anuncis personalitzats ni analitzar el teu comportament individual${ADS ? ', excepte les de Google Ads descrites més avall' : ''}. La reserva de trucades es fa a Calendly, en una finestra a part, amb la seva pròpia política de cookies.` },
+      { heading: 'Emmagatzematge tècnic al teu navegador', intro: "Perquè la web funcioni, desem algunes dades al teu propi navegador (emmagatzematge local). Són imprescindibles per al que demanes o recorden una elecció teva, per això no requereixen consentiment:", items: [
+        "<strong>Sessió de l’àrea de clients</strong>: et manté dins fins que tanques la sessió.",
+        "<strong>Esborrany dels formularis d’alta i de constitució</strong>: desa el que vas escrivint perquè no ho perdis. Es queda al teu dispositiu fins que l’esborres; si fas servir un ordinador compartit, esborra’l en acabar.",
+        "<strong>Avisos tancats</strong>: recorda els avisos que ja has tancat per no repetir-los.",
+      ], outro: "Ho pots esborrar tot quan vulguis des dels ajustos del teu navegador." },
+      { heading: 'Mesura de visites', intro: 'Fem servir Umami, allotjat al nostre servidor, per saber quantes visites rep la web i quines pàgines es llegeixen més. No fa servir cookies ni identificadors que permetin reconèixer-te entre visites: les dades s\'agreguen de forma anònima. Per això no et demanem consentiment per a això.' },
+      ...(ADS ? [{ heading: 'Cookies de publicitat (Google Ads)', intro: 'Ens anunciem a Google Ads i fem servir el seu seguiment de conversions per saber quines visites arriben des dels nostres anuncis. Aquestes cookies només s\'instal·len si acceptes l\'avís que et mostrem en entrar a la web; si el rebutges o l\'ignores, no es carreguen.', items: [
         '<strong>_gcl_au</strong>: mesura quin anunci et va portar a la web, per atribuir conversions. Caduca als 90 dies.',
         '<strong>_gcl_aw</strong>: registra que has fet clic en un anunci de Google, per poder comptar la conversió si acabes contactant amb nosaltres. Caduca als 90 dies.',
-      ], outro: 'Pots canviar la teva decisió en qualsevol moment esborrant aquestes cookies des dels ajustos del teu navegador; la propera visita et tornarem a preguntar.' },
+      ], outro: 'Pots canviar la teva decisió en qualsevol moment esborrant aquestes cookies des dels ajustos del teu navegador; la propera visita et tornarem a preguntar.' }] : []),
       { heading: 'Més informació', intro: `Per saber quines dades personals tractem quan reserves una trucada, consulta la <a href="${privacidadHref}">política de privacitat</a>.` },
     ],
   },
@@ -52,12 +64,17 @@ const content: Record<Locale, { eyebrow: string; title: string; sections: Sectio
     eyebrow: 'Legal',
     title: 'Cookie policy',
     sections: [
-      { heading: 'What cookies we use', intro: 'We don\'t set cookies to track you, show you personalised ads or analyse your individual behaviour, except for the Google Ads ones described below. The call-booking button takes you to HubSpot in a separate window; it isn\'t embedded in the page.' },
-      { heading: 'Visit analytics', intro: 'We use Umami, hosted on our own server, to see how many visits the site gets and which pages are read the most. It doesn\'t use cookies or identifiers that let us recognise you across visits: the data is aggregated anonymously. That\'s why we don\'t ask for consent for this.' },
-      { heading: 'Advertising cookies (Google Ads)', intro: 'We advertise on Google Ads and use its conversion tracking to see which visits come from our ads. These cookies are only set if you accept the banner shown when you enter the site; if you reject or ignore it, they aren\'t loaded.', items: [
+      { heading: 'What cookies we use', intro: `We don't set cookies to track you, show you personalised ads or analyse your individual behaviour${ADS ? ', except for the Google Ads ones described below' : ''}. Calls are booked on Calendly, in a separate window, under its own cookie policy.` },
+      { heading: 'Technical storage in your browser', intro: "For the site to work, we store some data in your own browser (local storage). It is essential for what you ask for or remembers a choice of yours, so it does not require consent:", items: [
+        "<strong>Client area session</strong>: keeps you signed in until you log out.",
+        "<strong>Draft of the registration and incorporation forms</strong>: saves what you type so you don’t lose it. It stays on your device until you delete it; on a shared computer, delete it when you finish.",
+        "<strong>Closed notices</strong>: remembers the notices you have already closed so they aren’t repeated.",
+      ], outro: "You can delete it all at any time from your browser settings." },
+      { heading: 'Visit analytics', intro: 'We use Umami, hosted on our server, to see how many visits the site gets and which pages are read the most. It doesn\'t use cookies or identifiers that let us recognise you across visits: the data is aggregated anonymously. That\'s why we don\'t ask for consent for this.' },
+      ...(ADS ? [{ heading: 'Advertising cookies (Google Ads)', intro: 'We advertise on Google Ads and use its conversion tracking to see which visits come from our ads. These cookies are only set if you accept the banner shown when you enter the site; if you reject or ignore it, they aren\'t loaded.', items: [
         '<strong>_gcl_au</strong>: measures which ad brought you to the site, to attribute conversions. Expires after 90 days.',
         '<strong>_gcl_aw</strong>: records that you clicked a Google ad, so the conversion can be counted if you end up contacting us. Expires after 90 days.',
-      ], outro: 'You can change your decision at any time by deleting these cookies from your browser settings; we\'ll ask again on your next visit.' },
+      ], outro: 'You can change your decision at any time by deleting these cookies from your browser settings; we\'ll ask again on your next visit.' }] : []),
       { heading: 'More information', intro: `To find out what personal data we process when you book a call, see the <a href="${privacidadHref}">privacy policy</a>.` },
     ],
   },
