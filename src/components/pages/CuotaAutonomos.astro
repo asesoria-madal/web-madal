@@ -3,7 +3,7 @@
 // (ingresos − gastos) × (1 − 7 %, o 3 % si es societario) / 12; con él se busca el tramo de la
 // tabla oficial (TRAMOS_2027) y la cuota mínima = base mínima × 31,6 %. Todo en el navegador.
 import type { Locale } from '../../i18n/ui';
-import { HERRAMIENTAS, TRAMOS_2027, TIPO_RETA_2027 } from '../../i18n/herramientas';
+import { HERRAMIENTAS, TRAMOS_2027, TIPO_RETA_2027, BASE_MIN_SOCIETARIO_2027 } from '../../i18n/herramientas';
 import HerramientaShell from '../herramientas/HerramientaShell.astro';
 
 interface Props { lang: Locale; }
@@ -14,7 +14,7 @@ const eur = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }
 const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 const cuota = (b: number) => Math.round(b * TIPO_RETA_2027 * 100) / 100;
 const rango = (t: (typeof TRAMOS_2027)[number]) => t.hasta === null ? `> ${num.format(t.desde)} €` : t.desde === 0 ? `≤ ${num.format(t.hasta)} €` : `${num.format(t.desde)} – ${num.format(t.hasta)} €`;
-const datos = JSON.stringify({ tramos: TRAMOS_2027, tipo: TIPO_RETA_2027, reducida: c.tablaReducida, general: c.tablaGeneral });
+const datos = JSON.stringify({ tramos: TRAMOS_2027, tipo: TIPO_RETA_2027, minSocietario: BASE_MIN_SOCIETARIO_2027, reducida: c.tablaReducida, general: c.tablaGeneral });
 ---
 
 <HerramientaShell lang={lang} title={c.title} dek={c.dek} info={c.info} infoTitle={c.infoTitle} herramienta="cuota">
@@ -42,6 +42,7 @@ const datos = JSON.stringify({ tramos: TRAMOS_2027, tipo: TIPO_RETA_2027, reduci
         <div class="hr-destacado"><dt>{c.cuotaMes}</dt><dd data-r="cuota">–</dd></div>
         <div><dt>{c.cuotaAno}</dt><dd data-r="ano">–</dd></div>
       </dl>
+      <p class="hr-explica hr-explica-destacada" data-nota-societario hidden>{c.notaSocietario}</p>
       <p class="hr-explica">{c.nota}</p>
       <p class="hr-explica hr-explica-destacada">{c.tarifaPlana}</p>
     </div>
@@ -72,7 +73,7 @@ const datos = JSON.stringify({ tramos: TRAMOS_2027, tipo: TIPO_RETA_2027, reduci
     const raiz = document.getElementById('calc-cuota');
     if (!raiz || raiz.dataset.listo) return;
     raiz.dataset.listo = '1';
-    const d = JSON.parse(raiz.dataset.datos || '{}') as { tramos: Tramo[]; tipo: number; reducida: string; general: string };
+    const d = JSON.parse(raiz.dataset.datos || '{}') as { tramos: Tramo[]; tipo: number; minSocietario: number; reducida: string; general: string };
     const form = raiz.querySelector('form') as HTMLFormElement;
     const eur = new Intl.NumberFormat(raiz.dataset.locale, { style: 'currency', currency: 'EUR' });
     const out = (k: string, v: string) => { const el = raiz.querySelector(`[data-r="${k}"]`); if (el) el.textContent = v; };
@@ -84,10 +85,14 @@ const datos = JSON.stringify({ tramos: TRAMOS_2027, tipo: TIPO_RETA_2027, reduci
       // Los tramos van "hasta" incluido, salvo el último de la tabla reducida (< 1.166,70).
       const i = Math.max(0, d.tramos.findIndex((t) => t.hasta === null || (t.hasta === 1166.7 ? rend < t.hasta : rend <= t.hasta)));
       const t = d.tramos[i];
-      const cuota = Math.round(t.base * d.tipo * 100) / 100;
+      // Societario: nunca por debajo de la base mínima del grupo 7, aunque el tramo dé menos.
+      const base = f.get('societario') ? Math.max(t.base, d.minSocietario) : t.base;
+      const nota = raiz.querySelector<HTMLElement>('[data-nota-societario]');
+      if (nota) nota.hidden = base === t.base;
+      const cuota = Math.round(base * d.tipo * 100) / 100;
       out('rend', eur.format(Math.round(rend * 100) / 100));
       out('tramo', `${t.tabla === 'reducida' ? d.reducida : d.general} ${t.n}`);
-      out('base', eur.format(t.base));
+      out('base', eur.format(base));
       out('cuota', eur.format(cuota));
       out('ano', eur.format(Math.round(cuota * 12 * 100) / 100));
       document.querySelectorAll('#tabla-tramos tbody tr').forEach((tr) => tr.classList.toggle('hr-fila-activa', (tr as HTMLElement).dataset.i === String(i)));

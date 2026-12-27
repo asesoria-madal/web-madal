@@ -6,7 +6,7 @@ description: 'Si un familiar te ayuda en el negocio de forma habitual, hay una f
 seoTitle: "Autónomo colaborador: cómo dar de alta a un familiar"
 cat: laboral
 date: 2026-10-13
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 sources:
   - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social, art. 305 - inclusión de familiares colaboradores en el RETA'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -36,6 +36,8 @@ Para fomentar que estas colaboraciones se declaren en vez de quedar en la econom
 - **25 %** durante los **6 meses siguientes** (meses 19 a 24).
 
 La base de cálculo es la cuota correspondiente a la base mínima del Tramo 1 de la tabla general de bases, no la base que se elija libremente. Y hay un requisito previo: no haber estado de alta en el RETA (ni en el Régimen de Trabajadores del Mar) en los 5 años inmediatamente anteriores. La regulación está en el art. 35 de la Ley 20/2007 (LETA), en la redacción dada por el RDL 13/2022.
+
+Ten en cuenta también la **base mínima**: un familiar colaborador no puede cotizar por menos que la base mínima del grupo 7 del régimen general, unos 1.500 € al mes en 2027. Sin la bonificación, eso es una cuota de unos 474 € al mes. Más detalle en [cuotas de autónomos 2027](/blog/cuotas-autonomos-2027).
 
 ## ¿Y si no vivís juntos?
 

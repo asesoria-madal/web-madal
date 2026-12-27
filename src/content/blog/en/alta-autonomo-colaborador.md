@@ -6,7 +6,7 @@ description: 'If a family member helps you in the business on a regular basis, t
 seoTitle: "Collaborating family member: registering a relative"
 cat: laboral
 date: 2026-10-13
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 sources:
   - label: 'Royal Legislative Decree 8/2015, General Social Security Law, art. 305 - inclusion of collaborating family members in RETA'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -36,6 +36,8 @@ To encourage these arrangements to be declared rather than left in the informal 
 - **25%** for the **following 6 months** (months 19 to 24).
 
 The calculation base is the contribution for the minimum base of Bracket 1 of the general contribution table, not a freely chosen base. There is also a prior requirement: not having been registered under RETA (or the Special Scheme for Sea Workers) in the 5 years immediately before. The rules are in art. 35 of Law 20/2007 (LETA), as amended by RDL 13/2022.
+
+Bear in mind the **minimum base** too: a collaborating family member cannot contribute on less than the minimum base of group 7 of the general scheme, about €1,500 a month in 2027. Without the reduction, that means a fee of about €474 a month. More detail in [2027 self-employed contributions](/en/blog/cuotas-autonomos-2027).
 
 ## What if you don't live together?
 

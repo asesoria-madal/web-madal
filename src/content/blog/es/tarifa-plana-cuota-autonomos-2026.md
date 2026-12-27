@@ -7,7 +7,7 @@ seoTitle: "Tarifa plana de autónomos 2027: 80 € al mes y cuándo acaba"
 seoDescription: "La tarifa plana de autónomos sigue en 80 € en 2027 (unos 89,51 € con el MEI). Cuánto dura, requisitos, cuánto pagas el segundo año y cómo elegir tramo."
 cat: fiscalidad
 date: 2026-09-21
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 sources:
   - label: 'Real Decreto-ley 46/2026, de 15 de diciembre, art. 3 - cotización de 2027: tarifa plana de 80 € y tablas de tramos'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-26373'
@@ -37,7 +37,7 @@ Dura 12 meses. Si tus rendimientos netos previstos para los 12 meses siguientes 
 
 Es la pregunta que más llega cuando se acerca el mes 13. Depende de cuánto ganes:
 
-- **Si prevés que tus rendimientos netos del segundo año van a quedar por debajo del Salario Mínimo Interprofesional**, puedes pedir que la tarifa plana se alargue otros 12 meses. Sigues pagando unos 89,51 € al mes. No es automático: hay que solicitarlo.
+- **Si prevés que tus rendimientos netos del segundo año van a quedar por debajo del Salario Mínimo Interprofesional** (18.004 € al año en 2027), puedes pedir que la tarifa plana se alargue otros 12 meses. Sigues pagando unos 89,51 € al mes. No es automático: hay que solicitarlo.
 - **Si ganas más**, el mes 13 pasas a la cuota por tramos. El tramo más bajo de la tabla general cuesta unos **300,51 € al mes** en 2027, y en la tabla reducida (para quien gana menos de 1.166,70 € al mes) la cuota empieza en unos **206,53 €**.
 
 Así que, si el negocio funciona, el salto del primer al segundo año es de 89 € a 300 € o más. Conviene tenerlo previsto en la caja desde el principio. La tabla completa está en [cuota de autónomos por tramos](/blog/cuota-autonomos-tramos).

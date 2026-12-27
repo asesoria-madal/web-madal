@@ -5,7 +5,7 @@ title: 'Self-employed Social Security contributions by income bracket: how they 
 description: 'Your contribution depends on what you earn, not what you invoice. This is how your net income is worked out, which bracket applies and what happens if you get it wrong.'
 seoTitle: 'Spain self-employed contributions by bracket: table and calculation'
 seoDescription: 'How Spain’s self-employed (autónomo) Social Security contribution is calculated on real income: net income, the generic expenses deduction, the 2027 bracket table (from €206.53 to €609.28), bracket changes and the annual adjustment.'
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 cat: laboral
 date: 2026-12-07
 sources:
@@ -54,6 +54,8 @@ Each bracket has a **minimum base**. You can contribute on a higher base within 
 | Over €6,000 | €1,928.10 | €609.28 |
 
 **The 2027 bases are the same as in 2025 and 2026.** Royal Decree-law 46/2026 (Official State Gazette of 16 December 2026) extends the tables while there is no new State Budget. Only two things change: the MEI, which raises the fee by a few cents or a couple of euros depending on the bracket, and the maximum base of the top two brackets, which rises with the general scheme's ceiling. The minimum base of each bracket does not change. You can do the maths with [the self-employed contribution calculator](/en/herramientas/cuota-autonomos).
+
+**If you are a self-employed company director or a collaborating family member**, this table does not set your minimum: your base cannot go below that of group 7 of the general scheme, about €1,500 a month in 2027 (a fee of about €474). The full comparison with 2026 is in [2027 self-employed contributions](/en/blog/cuotas-autonomos-2027).
 
 If this is your first registration, you pay the **flat rate** (tarifa plana) during your first year instead of the table: €80 a month in 2027, about €89.51 with the MEI. We explain it in [the self-employed flat rate](/en/blog/tarifa-plana-cuota-autonomos-2026).
 

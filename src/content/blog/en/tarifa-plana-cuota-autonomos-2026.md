@@ -7,7 +7,7 @@ seoTitle: "Spain's self-employed flat rate in 2027: what you pay"
 seoDescription: "Spain's self-employed flat rate stays at €80 in 2027 (about €89.51 with the MEI). How long it lasts, requirements, what you pay in year two and how to pick your tier."
 cat: fiscalidad
 date: 2026-09-21
-updatedDate: 2026-12-24
+updatedDate: 2026-12-27
 sources:
   - label: 'Real Decreto-ley 46/2026, of 15 December, art. 3 - 2027 contributions: €80 flat rate and bracket tables'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-26373'
@@ -35,7 +35,7 @@ It lasts 12 months. If your projected net income for the following 12 months sta
 
 It's the question we get most as month 13 approaches. It depends on how much you earn:
 
-- **If you expect your net income in the second year to stay below the minimum wage (SMI)**, you can ask for the flat rate to be extended for another 12 months. You keep paying about €89.51 a month. It isn't automatic: you have to apply.
+- **If you expect your net income in the second year to stay below the minimum wage (SMI)** (€18,004 a year in 2027), you can ask for the flat rate to be extended for another 12 months. You keep paying about €89.51 a month. It isn't automatic: you have to apply.
 - **If you earn more**, in month 13 you move to the bracket system. The lowest bracket of the general table costs about **€300.51 a month** in 2027, and in the reduced table (for net income under €1,166.70 a month) it starts at about **€206.53**.
 
 So if the business works, the jump from year one to year two is from €89 to €300 or more. Plan for it in your cash flow from the start. The full table is in [self-employed contributions by bracket](/en/blog/cuota-autonomos-tramos).

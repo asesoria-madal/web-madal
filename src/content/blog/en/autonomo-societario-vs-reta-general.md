@@ -6,6 +6,7 @@ description: 'Having a limited company doesn''t get you out of registering as se
 seoTitle: "Company-director self-employment: when SL partners register"
 cat: laboral
 date: 2026-09-30
+updatedDate: 2026-12-27
 sources:
   - label: 'Royal Legislative Decree 8/2015, General Social Security Act, art. 305 - RETA registration for partners in capital companies'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -33,7 +34,7 @@ These specific percentages are worth checking case by case - the real-world deta
 
 A company-director self-employed worker pays into the same scheme (RETA) as any other self-employed worker, but under different conditions from a "regular" self-employed worker:
 - **Does have access to the flat-rate reduced contribution** for people starting out (art. 38 ter.9 of Law 20/2007, LETA), same as a general self-employed worker, but cannot benefit from contribution bases below Group 7 of the General Scheme - unlike the wider margin a general self-employed worker has under the income-bracket contribution system.
-- A **higher minimum contribution base** than the general self-employed worker, regardless of what you actually earn that month - this is a quirk of the income-based contribution system in place since 2023.
+- A **higher minimum contribution base** than the general self-employed worker, regardless of what you actually earn that month - this is a quirk of the income-based contribution system in place since 2023. In 2026 it is €1,424.40 a month (a fee of about €449) and in 2027 it rises to about €1,500 (a fee of about €474), pending publication of the contributions order. We explain it in [2027 self-employed contributions](/en/blog/cuotas-autonomos-2027).
 - Everything else (paying based on projected income, later adjustment) follows the same pattern as for a general self-employed worker - see the article in this series on RETA adjustments.
 
 ## Why getting it right from the start matters

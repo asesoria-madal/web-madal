@@ -7,6 +7,7 @@ seoTitle: "Autònom societari: quan ha de cotitzar el soci d'una SL"
 seoDescription: "Quan un soci d’una SL s’ha de donar d’alta com a autònom societari, quin control compta i en què es diferencia del RETA general."
 cat: laboral
 date: 2026-09-30
+updatedDate: 2026-12-27
 sources:
   - label: 'Real Decreto Legislativo 8/2015, Ley General de la Seguridad Social, art. 305 - inclusió al RETA de socis de societats mercantils capitalistes'
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724'
@@ -34,7 +35,7 @@ Aquests percentatges concrets convé comprovar-los cas per cas - la casuística 
 
 L'autònom societari cotitza al mateix règim (RETA) que qualsevol altre autònom, però amb condicions diferents a les d'un autònom "normal":
 - **Sí que té accés a la tarifa plana** d'inici d'activitat (art. 38 ter.9 de la Ley 20/2007, LETA), igual que l'autònom general, però no es pot beneficiar de bases de cotització per sota del Grup 7 del Règim General - a diferència del marge més ampli que té l'autònom general en el sistema de trams per rendiments reals.
-- Té una **base mínima de cotització més alta** que la de l'autònom general, independentment del que guanyi realment aquell mes - és una peculiaritat del sistema de cotització per rendiments reals vigent des del 2023.
+- Té una **base mínima de cotització més alta** que la de l'autònom general, independentment del que guanyi realment aquell mes - és una peculiaritat del sistema de cotització per rendiments reals vigent des del 2023. El 2026 és de 1.424,40 € al mes (quota d’uns 449 €) i el 2027 puja a uns 1.500 € (quota d’uns 474 €), a falta que es publiqui l’ordre de cotització. Ho expliquem a [quotes d’autònoms 2027](/ca/blog/cuotas-autonomos-2027).
 - La resta del funcionament (cotitzar segons previsió de rendiments, regularització posterior) segueix el mateix esquema que l'autònom general - vegeu l'article d'aquesta sèrie sobre la regularització del RETA.
 
 ## Per què importa encertar des del principi
