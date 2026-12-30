@@ -65,18 +65,37 @@ export const prerender = true;
         </div>
         <div class="bc-barra">
           <div class="bc-botones">
-            <button type="button" id="bc-marcar" class="bc-b2">Marcar los verdes</button>
-            <button type="button" id="bc-contabilizar" class="bc-b1" disabled>Contabilizar en Cegid</button>
+            <button type="button" id="bc-sel-todos" class="bc-b2">Seleccionar todos</button>
+            <button type="button" id="bc-marcar" class="bc-b2">Seleccionar los verdes</button>
+            <button type="button" id="bc-desmarcar" class="bc-b2" disabled>Desmarcar</button>
+            <button type="button" id="bc-contabilizar" class="bc-b1" disabled>Exportar a Cegid</button>
             <button type="button" id="bc-copiar" class="bc-b2">Copiar los que no tienen factura</button>
           </div>
         </div>
+        <section id="bc-masivo" class="bc-caja" aria-label="Cambios en los seleccionados" hidden>
+          <h2 id="bc-mas-titulo"></h2>
+          <div class="bc-form">
+            <label>Contrapartida<input id="bc-mas-cuenta" type="text" list="bc-lista-cuentas" placeholder="626 o 62600000" /></label>
+            <label id="bc-mas-nueva" hidden>No existe: nombre para crearla<input id="bc-mas-nombre" type="text" maxlength="30" /></label>
+            <button type="button" id="bc-mas-asignar" class="bc-b1">Asignar</button>
+            <button type="button" id="bc-mas-reglas" class="bc-b2">Crear reglas…</button>
+          </div>
+          <p id="bc-mas-nota" class="bc-sub"></p>
+          <div id="bc-mas-lista" hidden>
+            <p class="bc-sub">Una regla por concepto parecido. Quita la marca a las que no quieras y acorta el texto si lleva algo que cambia cada mes.</p>
+            <div class="bc-tabla-caja"><table class="bc-tabla"><thead><tr><th></th><th>Si el concepto contiene</th><th></th><th>Usar la cuenta</th><th>Entran</th></tr></thead><tbody id="bc-mas-filas"></tbody></table></div>
+            <div class="bc-form"><label>Valen para<select id="bc-mas-ambito"><option value="cliente">este cliente</option><option value="todos">todos los clientes</option></select></label>
+              <button type="button" id="bc-mas-guardar" class="bc-b1">Guardar reglas</button><button type="button" id="bc-mas-cerrar" class="bc-b2">Cancelar</button></div>
+          </div>
+          <p id="bc-mas-error" class="bc-msg mal" hidden></p>
+        </section>
         <div id="bc-confirmar" class="bc-caja bc-aviso" hidden>
           <p id="bc-confirmar-txt"></p>
-          <div class="bc-botones"><button type="button" id="bc-si" class="bc-b1">Sí, contabilizar</button><button type="button" id="bc-no" class="bc-b2">Cancelar</button></div>
+          <div class="bc-botones"><button type="button" id="bc-si" class="bc-b1">Sí, exportar</button><button type="button" id="bc-no" class="bc-b2">Cancelar</button></div>
         </div>
         <div class="bc-tabla-caja">
           <table class="bc-tabla">
-            <thead><tr><th><input type="checkbox" id="bc-todos" aria-label="Marcar todos los de la lista" /></th><th></th><th>Fecha</th><th>Concepto</th><th class="num">Importe</th><th class="num">Saldo</th><th>Asiento</th><th></th></tr></thead>
+            <thead><tr><th><input type="checkbox" id="bc-todos" aria-label="Seleccionar todos los de la lista" /></th><th></th><th>Fecha</th><th>Concepto</th><th class="num">Importe</th><th class="num">Saldo</th><th>Asiento</th><th></th></tr></thead>
             <tbody id="bc-movs"></tbody>
           </table>
           <p id="bc-vacio" class="bc-sub" hidden>No hay movimientos con este filtro.</p>
@@ -146,7 +165,7 @@ export const prerender = true;
 <script>
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
   import { abrirExtracto, detectar, leerMovimientos, ibanDe, firmaDe, leerImporte, type Celda, type Columnas, type Lectura } from '../../lib/bancoExtracto';
-  import { proponer, cuadran, textoRegla, type Linea, type Pendiente, type Regla, type Propuesta } from '../../lib/bancoPropuesta';
+  import { proponer, cuadran, textoRegla, entraEnRegla, type Linea, type Pendiente, type Regla, type Propuesta } from '../../lib/bancoPropuesta';
 
   type Cliente = { id: string; nombre: string | null; cegid_empresa_codigo: string | null };
   type Cuenta = { id: number; cliente_id: string; nombre: string; iban: string | null; subcuenta: string };
@@ -285,21 +304,115 @@ export const prerender = true;
       const puede = !m.contabilizado_at && m.decision !== 'no_contabilizar';
       const accion = m.contabilizado_at ? '' : m.decision === 'no_contabilizar' ? `<button type="button" class="bc-enlace" data-recuperar="${m.id}">Recuperar</button>`
         : e === 'gris' ? `<button type="button" class="bc-enlace" data-yaesta="${m.id}">Sí, ya está</button> · <button type="button" class="bc-enlace" data-abrir="${m.id}">No, revisar</button>` : `<button type="button" class="bc-enlace" data-abrir="${m.id}">${abierto === m.id ? 'Cerrar' : ls.length ? 'Cambiar' : 'Revisar'}</button>`;
-      return `<tr><td>${puede && cuadran(ls, m.importe) ? `<input type="checkbox" data-marca="${m.id}" ${marcados.has(m.id) ? 'checked' : ''} aria-label="Marcar" />` : ''}</td>
+      return `<tr><td>${puede ? `<input type="checkbox" data-marca="${m.id}" ${marcados.has(m.id) ? 'checked' : ''} aria-label="Seleccionar" />` : ''}</td>
         <td><span class="bc-punto ${e === 'error' ? 'roja' : ['verde', 'naranja', 'roja'].includes(e) ? e : ''}"></span></td><td class="fecha">${dma(m.fecha)}</td><td>${esc(m.concepto)}</td>
         <td class="num ${m.importe < 0 ? 'neg' : ''}">${eur(m.importe)}</td><td class="num">${eur(m.saldo)}</td>
         <td>${asiento}<span class="motivo">${nota}</span>${m.error_cegid && !m.contabilizado_at ? `<span class="motivo error">${esc(m.error_cegid)}</span>` : ''}</td><td>${accion}</td></tr>`
         + (abierto === m.id ? `<tr><td colspan="8" class="bc-ed" id="bc-ed"></td></tr>` : '');
     }).join('');
     $('bc-vacio').hidden = lista.length > 0;
-    $<HTMLInputElement>('bc-todos').checked = lista.length > 0 && lista.filter((m) => tb.querySelector(`[data-marca="${m.id}"]`)).every((m) => marcados.has(m.id)) && marcados.size > 0;
+    $<HTMLInputElement>('bc-todos').checked = marcados.size > 0 && lista.filter(marcable).every((m) => marcados.has(m.id));
     if (abierto) pintarEditor();
     pintarBoton();
   }
+  const marcable = (m: Mov) => !m.contabilizado_at && m.decision !== 'no_contabilizar';
+  const elegidos = () => movs.filter((m) => marcados.has(m.id) && marcable(m));
+  const exportables = () => elegidos().filter((m) => cuadran(lineasDe(m), m.importe));
   function pintarBoton() {
-    const b = $<HTMLButtonElement>('bc-contabilizar'); b.disabled = !marcados.size || !datos || contabilizando;
-    b.textContent = marcados.size ? `Contabilizar ${marcados.size} en Cegid` : 'Contabilizar en Cegid';
+    const n = exportables().length, b = $<HTMLButtonElement>('bc-contabilizar'); b.disabled = !n || !datos || contabilizando;
+    b.textContent = n ? `Exportar ${n} a Cegid` : 'Exportar a Cegid';
+    $<HTMLButtonElement>('bc-desmarcar').disabled = !marcados.size;
+    pintarMasivo();
     $('bc-copiar').hidden = !deLaCuenta().some((m) => estadoDe(m) === 'roja' && m.importe < 0);
+  }
+
+  // --- Cambios en los seleccionados ---
+  function pintarMasivo() {
+    const l = elegidos(), vistos = new Set(visibles().map((m) => m.id)), fuera = l.filter((m) => !vistos.has(m.id)).length, sin = l.filter((m) => !cuadran(lineasDe(m), m.importe)).length;
+    $('bc-masivo').hidden = !l.length || contabilizando; if (!l.length) { cerrarReglas(); $<HTMLInputElement>('bc-mas-cuenta').value = ''; $<HTMLInputElement>('bc-mas-nombre').value = ''; }
+    $('bc-mas-titulo').textContent = `${l.length} ${l.length === 1 ? 'seleccionado' : 'seleccionados'} · ${eur(l.reduce((s, m) => s + cent(m.importe), 0) / 100)}`;
+    const conFra = l.filter((m) => lineasDe(m).some((x) => x.registro)).length;
+    $('bc-mas-nota').textContent = [fuera ? `${fuera} no se ${fuera === 1 ? 've' : 'ven'} con este filtro.` : '', sin ? `${sin} sin contrapartida: no se ${sin === 1 ? 'exporta' : 'exportan'} hasta que la ${sin === 1 ? 'tenga' : 'tengan'}.` : '',
+      conFra ? `${conFra} ${conFra === 1 ? 'tiene una factura' : 'tienen factura'}: si asignas una contrapartida, se ${conFra === 1 ? 'suelta' : 'sueltan'}.` : ''].filter(Boolean).join(' ');
+    const c = $<HTMLInputElement>('bc-mas-cuenta').value.trim();
+    $('bc-mas-nueva').hidden = !datos || c.length !== datos.digitos || nombres.has(c);
+  }
+  const malMasivo = (t: string) => { const p = $('bc-mas-error'); p.hidden = !t; p.textContent = t; };
+  // «626» o «410.3» se completan hasta las cifras de la empresa.
+  function cuentaEntera(v: string) {
+    const t = v.trim(), dig = datos?.digitos || 8, p = t.match(/^(\d{3,})[.,](\d+)$/);
+    return p ? p[1] + p[2].padStart(dig - p[1].length, '0') : /^\d{3,4}$/.test(t) ? t.padEnd(dig, '0') : t;
+  }
+  function cuentaMala(c: string, l: Mov[]): string {
+    if (!datos) return 'Falta leer Cegid: pulsa «Actualizar desde Cegid».';
+    if (!/^\d+$/.test(c) || c.length !== datos.digitos) return `Escribe la cuenta entera, de ${datos.digitos} cifras, o abreviada (626, 410.3).`;
+    return l.some((m) => cuentas.find((x) => x.id === m.cuenta_id)?.subcuenta === c) ? 'La contrapartida no puede ser la misma cuenta del banco.' : '';
+  }
+  async function asignar() {
+    malMasivo(''); const l = elegidos(), c = cuentaEntera($<HTMLInputElement>('bc-mas-cuenta').value), nuevo = $<HTMLInputElement>('bc-mas-nombre').value.trim();
+    $<HTMLInputElement>('bc-mas-cuenta').value = c; pintarMasivo();
+    const mal = cuentaMala(c, l) || (!nombres.has(c) && !nuevo ? `La ${c} no existe en Cegid: ponle un nombre para crearla.` : ''); if (mal) return malMasivo(mal);
+    let hechos = 0, fallo = '';
+    for (let i = 0; i < l.length && !fallo; i += 20) {
+      await Promise.all(l.slice(i, i + 20).map(async (m) => {
+        const lineas: Linea[] = [{ cuenta: c, importe: m.importe, ...(nombres.has(c) ? { nombre: nombres.get(c) } : { nombre: nuevo, cuenta_nombre: nuevo }) }];
+        const { error } = await supabase!.from('banco_movimientos').update({ lineas, decision: null, motivo: null, error_cegid: null, revisado_at: new Date().toISOString(), revisado_por: quien }).eq('id', m.id).is('contabilizado_at', null);
+        if (error) fallo = error.message; else { Object.assign(m, { lineas, decision: null, motivo: null, error_cegid: null }); hechos++; }
+      }));
+    }
+    // La casilla se vacía: si se quedara escrita, «Crear reglas» la usaría para lo siguiente que se seleccione.
+    if (!fallo) { $<HTMLInputElement>('bc-mas-cuenta').value = ''; $<HTMLInputElement>('bc-mas-nombre').value = ''; }
+    abierto = 0; cerrarReglas(); proponerTodo(); pintar();
+    decir(`${c} asignada a ${hechos} ${hechos === 1 ? 'movimiento' : 'movimientos'}. Siguen seleccionados.` + (fallo ? `\nEl resto no se ha podido guardar: ${fallo}` : ''), !!fallo);
+  }
+  // Textos que valdrían para cualquier cosa: la regla sale sin marcar.
+  const GENERICO = /^((TRANSFERENCIA|TRANSF|TRASPASO|RECIBO|REBUT|PAGO|COBRO|COMPRA|INGRESO|BIZUM|CARGO|ABONO|ADEUDO|TARJETA|A|DE|EN|CON|FAVOR|SEPA) ?)+$/;
+  type Propia = { texto: string; signo: number; cuenta: string; si: boolean };
+  let nuevas: Propia[] = [];
+  function cerrarReglas() { $('bc-mas-lista').hidden = true; nuevas = []; malMasivo(''); }
+  function abrirReglas() {
+    malMasivo(''); const escrita = $<HTMLInputElement>('bc-mas-cuenta').value.trim() ? cuentaEntera($<HTMLInputElement>('bc-mas-cuenta').value) : '', g = new Map<string, Propia>(); let sin = 0;
+    for (const m of elegidos()) {
+      const suyas = [...new Set(lineasDe(m).map((l) => l.cuenta))], cuenta = escrita || (suyas.length === 1 && !/^555/.test(suyas[0]) ? suyas[0] : ''), texto = textoRegla(m.concepto);
+      if (texto.length < 3) { sin++; continue; }
+      const k = texto + '|' + Math.sign(m.importe), previa = g.get(k);
+      if (!previa) g.set(k, { texto, signo: Math.sign(m.importe), cuenta, si: !!cuenta && !GENERICO.test(texto) });
+      else if (previa.cuenta !== cuenta) Object.assign(previa, { cuenta: '', si: false }); // el mismo concepto va a cuentas distintas: que lo decidan
+    }
+    nuevas = [...g.values()]; if (!nuevas.length) return malMasivo('Los conceptos de estos movimientos no tienen texto para una regla.');
+    $('bc-mas-filas').innerHTML = nuevas.map((r, i) => `<tr><td><input type="checkbox" data-r="${i}" data-campo="si" ${r.si ? 'checked' : ''} aria-label="Crear esta regla" /></td><td><input type="text" maxlength="80" size="34" data-r="${i}" data-campo="texto" value="${esc(r.texto)}" aria-label="Texto" /></td>
+      <td>${r.signo < 0 ? 'en pagos' : 'en cobros'}</td><td><input type="text" size="12" list="bc-lista-cuentas" data-r="${i}" data-campo="cuenta" value="${esc(r.cuenta)}" aria-label="Cuenta" /></td><td data-entran="${i}"></td></tr>`).join('');
+    $('bc-mas-lista').hidden = false; contarEntran(); if (sin) malMasivo(`${sin} ${sin === 1 ? 'movimiento no tiene' : 'movimientos no tienen'} texto para una regla.`);
+  }
+  function contarEntran() {
+    nuevas.forEach((r, i) => { const l = r.texto.trim().length < 3 ? [] : movs.filter((m) => entraEnRegla(r.texto, r.signo, m)), otros = l.filter((m) => !marcados.has(m.id)).length;
+      document.querySelector(`[data-entran="${i}"]`)!.textContent = `${l.length} ${l.length === 1 ? 'movimiento' : 'movimientos'}${otros ? `, ${otros} sin seleccionar` : ''}`; });
+  }
+  const DE_TERCERO = /^(4[0134]|523|173)/;
+  // Devuelve el error, o vacío si se ha guardado. Si ya había una regla con ese texto, le cambia la cuenta.
+  async function guardarRegla(texto: string, signo: number, cuenta: string, todos: boolean): Promise<string> {
+    const fila = { cliente_id: todos ? null : cliente(), texto: textoRegla(texto) || texto.toUpperCase(), signo, cuenta: todos ? cuenta.replace(/0+$/, '').padEnd(3, '0') : cuenta };
+    const previa = reglas.find((r) => r.cliente_id === fila.cliente_id && r.texto === fila.texto && r.signo === fila.signo);
+    const r = previa ? await supabase!.from('banco_reglas').update({ cuenta: fila.cuenta }).eq('id', previa.id) : await supabase!.from('banco_reglas').insert(fila);
+    return r.error?.message || '';
+  }
+  async function releerReglas() {
+    const { data } = await supabase!.from('banco_reglas').select('id, cliente_id, texto, signo, cuenta').or(`cliente_id.is.null,cliente_id.eq.${cliente()}`).order('texto');
+    reglas = (data || reglas) as Regla[]; pintarReglas();
+  }
+  async function guardarReglas() {
+    malMasivo(''); const l = nuevas.filter((r) => r.si), todos = $<HTMLSelectElement>('bc-mas-ambito').value === 'todos';
+    if (!l.length) return malMasivo('Marca al menos una regla.');
+    for (const r of l) {
+      r.cuenta = cuentaEntera(r.cuenta); const mal = cuentaMala(r.cuenta, elegidos());
+      if (mal) return malMasivo(`«${r.texto}»: ${mal}`);
+      if (!nombres.has(r.cuenta) && !movs.some((m) => m.lineas?.some((x) => x.cuenta === r.cuenta && x.cuenta_nombre))) return malMasivo(`«${r.texto}»: la ${r.cuenta} no existe en Cegid. Asígnala antes a estos movimientos con un nombre, para que se cree.`);
+      if (r.texto.trim().length < 3) return malMasivo('Hay un texto demasiado corto.');
+      if (todos && DE_TERCERO.test(r.cuenta)) return malMasivo(`«${r.texto}»: la subcuenta de un proveedor o cliente es distinta en cada empresa. Guárdala solo para este cliente.`);
+    }
+    let bien = 0, fallo = ''; for (const r of l) { const e = await guardarRegla(r.texto, r.signo, r.cuenta, todos); if (e) { fallo = e; break; } bien++; }
+    await releerReglas(); if (fallo) { proponerTodo(); pintar(); return malMasivo(`Guardadas ${bien} de ${l.length}: ${fallo}`); }
+    cerrarReglas(); proponerTodo(); pintar(); decir(`${bien} ${bien === 1 ? 'regla guardada' : 'reglas guardadas'}.`);
   }
 
   // --- Editor de un movimiento ---
@@ -355,17 +468,14 @@ export const prerender = true;
     const caja = ed.querySelector<HTMLElement>('.recordar')!, recordar = !caja.hidden && ed.querySelector<HTMLInputElement>('[data-recordar]')!.checked;
     const texto = ed.querySelector<HTMLInputElement>('[data-regla]')!.value.trim(), todos = ed.querySelector<HTMLSelectElement>('[data-ambito]')!.value === 'todos';
     if (recordar && texto.length < 3) return mal('El texto de la regla es demasiado corto.');
-    if (recordar && todos && /^(4[0134]|523|173)/.test(lineas[0].cuenta)) return mal('La subcuenta de un proveedor o cliente es distinta en cada empresa: guarda la regla solo para este cliente.');
+    if (recordar && todos && DE_TERCERO.test(lineas[0].cuenta)) return mal('La subcuenta de un proveedor o cliente es distinta en cada empresa: guarda la regla solo para este cliente.');
     const { error } = await supabase!.from('banco_movimientos').update({ lineas, decision: null, motivo: null, error_cegid: null, revisado_at: new Date().toISOString(), revisado_por: quien }).eq('id', m.id).is('contabilizado_at', null);
     if (error) return mal('No se ha podido guardar: ' + error.message);
     let aviso = '';
     if (recordar) {
-      const fila = { cliente_id: todos ? null : cliente(), texto: textoRegla(texto) || texto.toUpperCase(), signo: Math.sign(m.importe), cuenta: todos ? lineas[0].cuenta.replace(/0+$/, '').padEnd(3, '0') : lineas[0].cuenta };
-      const previa = reglas.find((r) => r.cliente_id === fila.cliente_id && r.texto === fila.texto && r.signo === fila.signo);
-      const r = previa ? await supabase!.from('banco_reglas').update({ cuenta: fila.cuenta }).eq('id', previa.id) : await supabase!.from('banco_reglas').insert(fila);
-      if (r.error) aviso = 'El movimiento está guardado, pero la regla no: ' + r.error.message;
-      const { data } = await supabase!.from('banco_reglas').select('id, cliente_id, texto, signo, cuenta').or(`cliente_id.is.null,cliente_id.eq.${cliente()}`).order('texto');
-      reglas = (data || reglas) as Regla[]; pintarReglas();
+      const e = await guardarRegla(texto, Math.sign(m.importe), lineas[0].cuenta, todos);
+      if (e) aviso = 'El movimiento está guardado, pero la regla no: ' + e;
+      await releerReglas();
     }
     Object.assign(m, { lineas, decision: null, motivo: null, error_cegid: null }); marcados.add(m.id); abierto = 0;
     decir(aviso, true); proponerTodo(); pintar();
@@ -378,11 +488,11 @@ export const prerender = true;
 
   // --- Contabilizar: en tandas de 10, porque cada asiento son varias llamadas a Cegid ---
   async function contabilizar() {
-    const ids = [...marcados], elegidos = ids.map((id) => movs.find((m) => m.id === id)!).filter((m) => m && !m.contabilizado_at && cuadran(lineasDe(m), m.importe)).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+    const lista = exportables().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
     $('bc-confirmar').hidden = true; contabilizando = true; pintarBoton();
     let ok = 0, mal = 0, corte = '';
-    for (let i = 0; i < elegidos.length && !corte; i += 10) {
-      const tanda = elegidos.slice(i, i + 10); decir(`Contabilizando ${i + 1} a ${i + tanda.length} de ${elegidos.length}… No cierres la pantalla.`);
+    for (let i = 0; i < lista.length && !corte; i += 10) {
+      const tanda = lista.slice(i, i + 10); decir(`Exportando ${i + 1} a ${i + tanda.length} de ${lista.length}… No cierres la pantalla.`);
       try {
         const g = await Promise.all(tanda.map((m) => supabase!.from('banco_movimientos').update({ lineas: lineasDe(m).map((l) => ({ ...l, nombre: l.nombre || nombres.get(l.cuenta) })), decision: 'contabilizar', error_cegid: null, revisado_at: new Date().toISOString(), revisado_por: quien }).eq('id', m.id).is('contabilizado_at', null)));
         const e = g.find((x) => x.error); if (e) throw new Error(e.error!.message);
@@ -500,11 +610,19 @@ export const prerender = true;
     $('bc-recargar').addEventListener('click', () => void cargarCliente());
     $('bc-buscar').addEventListener('input', pintar);
     $('bc-filtros').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-filtro]'); if (b) { filtro = b.dataset.filtro!; abierto = 0; pintar(); } });
-    $('bc-marcar').addEventListener('click', () => { for (const m of deLaCuenta()) if (estadoDe(m) === 'verde' && cuadran(lineasDe(m), m.importe)) marcados.add(m.id); pintar(); });
-    $('bc-todos').addEventListener('change', (e) => { const si = (e.target as HTMLInputElement).checked; for (const x of document.querySelectorAll<HTMLInputElement>('[data-marca]')) { if (si) marcados.add(Number(x.dataset.marca)); else marcados.delete(Number(x.dataset.marca)); } pintar(); });
+    $('bc-marcar').addEventListener('click', () => { marcados.clear(); for (const m of deLaCuenta()) if (estadoDe(m) === 'verde' && cuadran(lineasDe(m), m.importe)) marcados.add(m.id); pintar(); });
+    $('bc-sel-todos').addEventListener('click', () => { for (const m of visibles()) if (marcable(m)) marcados.add(m.id); pintar(); });
+    $('bc-desmarcar').addEventListener('click', () => { marcados.clear(); $('bc-confirmar').hidden = true; pintar(); });
+    $('bc-mas-cuenta').addEventListener('input', pintarMasivo);
+    $('bc-mas-cuenta').addEventListener('change', (e) => { const x = e.target as HTMLInputElement; x.value = cuentaEntera(x.value); pintarMasivo(); });
+    const ocupado = (id: string, f: () => Promise<unknown>) => $(id).addEventListener('click', () => { const b = $<HTMLButtonElement>(id); b.disabled = true; void f().catch((e) => malMasivo((e as Error).message)).finally(() => { b.disabled = false; }); });
+    ocupado('bc-mas-asignar', asignar as () => Promise<unknown>); ocupado('bc-mas-guardar', guardarReglas as () => Promise<unknown>);
+    $('bc-mas-reglas').addEventListener('click', abrirReglas); $('bc-mas-cerrar').addEventListener('click', cerrarReglas);
+    $('bc-mas-filas').addEventListener('input', (e) => { const x = e.target as HTMLInputElement, r = nuevas[Number(x.dataset.r)]; if (!r) return; if (x.dataset.campo === 'si') r.si = x.checked; else r[x.dataset.campo as 'texto'] = x.value; contarEntran(); });
+    $('bc-todos').addEventListener('change', (e) => { const si = (e.target as HTMLInputElement).checked; for (const m of visibles()) { if (si && marcable(m)) marcados.add(m.id); else marcados.delete(m.id); } pintar(); });
     $('bc-contabilizar').addEventListener('click', () => {
-      const l = [...marcados].map((id) => movs.find((m) => m.id === id)!).filter(Boolean), dudosos = l.filter((m) => estadoDe(m) === 'naranja').length;
-      $('bc-confirmar-txt').textContent = `Se ${l.length === 1 ? 'va a crear 1 asiento' : `van a crear ${l.length} asientos`} en Cegid, por ${eur(l.reduce((s, m) => s + cent(m.importe), 0) / 100)} en total.${dudosos ? ` ${dudosos} ${dudosos === 1 ? 'está' : 'están'} en naranja: revísalos antes.` : ''} Desde aquí no se pueden deshacer: habría que corregirlos en Cegid.`;
+      const l = exportables(), sin = elegidos().length - l.length, dudosos = l.filter((m) => estadoDe(m) === 'naranja').length;
+      $('bc-confirmar-txt').textContent = `Se ${l.length === 1 ? 'va a crear 1 asiento' : `van a crear ${l.length} asientos`} en Cegid, por ${eur(l.reduce((s, m) => s + cent(m.importe), 0) / 100)} en total.${dudosos ? ` ${dudosos} ${dudosos === 1 ? 'está' : 'están'} en naranja: revísalos antes.` : ''}${sin ? ` ${sin} sin contrapartida no se ${sin === 1 ? 'exporta' : 'exportan'}.` : ''} Desde aquí no se pueden deshacer: habría que corregirlos en Cegid.`;
       $('bc-confirmar').hidden = false; $('bc-si').focus();
     });
     $('bc-si').addEventListener('click', () => void contabilizar());
@@ -536,8 +654,7 @@ export const prerender = true;
       if (x.dataset.marca) { if (x.checked) marcados.add(Number(x.dataset.marca)); else marcados.delete(Number(x.dataset.marca)); pintarBoton(); }
       else if (x.hasAttribute('data-recordar')) x.dataset.tocado = '1';
       else if (x.dataset.campo === 'cuenta' && datos) { // «626» o «410.3» se completan
-        const p = x.value.trim().match(/^(\d{3,})[.,](\d+)$/), l = borrador[Number(x.dataset.l)];
-        l.cuenta = p ? p[1] + p[2].padStart(datos.digitos - p[1].length, '0') : /^\d{3,4}$/.test(x.value.trim()) ? x.value.trim().padEnd(datos.digitos, '0') : l.cuenta; x.value = l.cuenta; comprobarEditor();
+        const l = borrador[Number(x.dataset.l)]; l.cuenta = cuentaEntera(x.value); x.value = l.cuenta; comprobarEditor();
       } else if (x.hasAttribute('data-fra') && x.value) {
         const p = datos!.pendientes.find((y) => y.cuenta + '|' + y.registro === x.value)!, m = movs.find((y) => y.id === abierto)!;
         borrador = borrador.filter((l) => l.registro || (l.cuenta && l.cuenta !== p.cuenta)); // la línea vacía o genérica se sustituye

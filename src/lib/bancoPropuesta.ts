@@ -58,7 +58,9 @@ function combinacion(ps: Pendiente[], importe: number): Pendiente[] | null | 'va
 }
 const lineaDe = (p: Pendiente): Linea => ({ cuenta: p.cuenta, importe: p.importe, registro: p.registro, numero: p.numero, nombre: p.nombre });
 export const textoRegla = (concepto: string) => normal(concepto).split(' ').filter((p) => !/\d/.test(p)).slice(0, 5).join(' ');
-const coincide = (r: Regla, m: Mov, c: string) => (!r.signo || Math.sign(m.importe) === r.signo) && !!normal(r.texto) && ` ${c} `.includes(` ${normal(r.texto)} `);
+const coincide = (r: Regla, m: Pick<Mov, 'importe'>, c: string) => (!r.signo || Math.sign(m.importe) === r.signo) && !!normal(r.texto) && ` ${c} `.includes(` ${normal(r.texto)} `);
+
+export const entraEnRegla = (texto: string, signo: number, m: Pick<Mov, 'importe' | 'concepto'>) => coincide({ id: 0, cliente_id: null, texto, signo, cuenta: '' }, m, normal(m.concepto));
 
 function una(m: Mov, ctx: Contexto, libres: Pendiente[], propio: Set<string>): Propuesta {
   const c = normal(m.concepto);
