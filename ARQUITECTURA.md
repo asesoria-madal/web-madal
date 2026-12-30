@@ -150,6 +150,7 @@ Ajustes del portal que cambia el equipo desde el propio portal, como pares `clav
 ### Informes del portal (2026-11-21, sin tabla)
 
 - El apartado "Informes" del portal pide a n8n (`Informes del portal`, `GET /webhook/informes-portal?informe=&desde=&hasta=&cuenta=&cliente=` con la sesión de Supabase) un informe calculado en el momento con los datos de Cegid: sociedades, pérdidas y ganancias, balance, sumas y saldos, mayor y diario; autónomos, resumen y libro de ingresos y gastos. No se guarda nada en Supabase ni en las ejecuciones de n8n. `cliente` solo vale para administradores.
+- **Tablero (2026-12-30):** la pestaña se abre en «La situación de tu empresa», con los gráficos que pinta `src/scripts/portalTablero.ts` a partir de `informe=tablero` (listas de 12 meses; el filtro por mes o trimestre se hace en el navegador). Ahí están las reglas de gastos fijos, previsión de cierre, gastos raros e Impuesto sobre Sociedades estimado (`TIPOS_IS`: añadir 2028 y siguientes cuando toque).
 
 ### `avisos_portal` (2026-12-02)
 
