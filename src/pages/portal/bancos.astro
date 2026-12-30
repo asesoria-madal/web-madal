@@ -77,6 +77,7 @@ export const prerender = true;
           <div class="bc-form">
             <label>Contrapartida<input id="bc-mas-cuenta" type="text" list="bc-lista-cuentas" placeholder="626 o 62600000" /></label>
             <label id="bc-mas-nueva" hidden>No existe: nombre para crearla<input id="bc-mas-nombre" type="text" maxlength="30" /></label>
+            <button type="button" id="bc-mas-confirmar" class="bc-b1" hidden></button>
             <button type="button" id="bc-mas-asignar" class="bc-b1">Asignar</button>
             <button type="button" id="bc-mas-reglas" class="bc-b2">Crear reglas…</button>
           </div>
@@ -324,6 +325,7 @@ export const prerender = true;
       const puede = !m.contabilizado_at && m.decision !== 'no_contabilizar', mala = malas.get(m.id), valor = mala?.valor ?? ls[0]?.cuenta ?? '';
       const casilla = ls.length > 1 ? 'Varias' : puede ? `<input type="text" class="bc-cp ${valor && !mala ? '' : 'vacia'}" list="bc-lista-cuentas" inputmode="decimal" data-cp="${m.id}" value="${esc(valor)}" aria-label="Contrapartida de ${esc(m.concepto)}" />${mala ? `<span class="motivo error">${esc(mala.texto)}</span>` : ''}` : esc(ls[0]?.cuenta);
       const accion = m.contabilizado_at ? '' : m.decision === 'no_contabilizar' ? `<button type="button" class="bc-enlace" data-recuperar="${m.id}">Recuperar</button>`
+        : e === 'naranja' && cuadran(ls, m.importe) ? `<button type="button" class="bc-enlace" data-confirmar="${m.id}">Confirmar</button> · <button type="button" class="bc-enlace" data-abrir="${m.id}">${abierto === m.id ? 'Cerrar' : 'Cambiar'}</button>`
         : e === 'gris' ? `<button type="button" class="bc-enlace" data-yaesta="${m.id}">Sí, ya está</button> · <button type="button" class="bc-enlace" data-abrir="${m.id}">No, revisar</button>` : `<button type="button" class="bc-enlace" data-abrir="${m.id}">${abierto === m.id ? 'Cerrar' : ls.length ? 'Cambiar' : 'Revisar'}</button>`;
       return `<tr data-mov="${m.id}"${puede ? ' class="editable" title="Doble clic para cambiar la contrapartida"' : ''}><td>${puede ? `<input type="checkbox" data-marca="${m.id}" ${marcados.has(m.id) ? 'checked' : ''} aria-label="Seleccionar" />` : ''}</td>
         <td><span class="bc-punto ${e === 'error' ? 'roja' : ['verde', 'naranja', 'roja'].includes(e) ? e : ''}"></span></td><td class="fecha">${dma(m.fecha)}</td><td>${esc(m.concepto)}</td>
@@ -358,8 +360,21 @@ export const prerender = true;
     const conFra = l.filter((m) => lineasDe(m).some((x) => x.registro)).length;
     $('bc-mas-nota').textContent = [fuera ? `${fuera} no se ${fuera === 1 ? 've' : 'ven'} con este filtro.` : '', sin ? `${sin} sin contrapartida: no se ${sin === 1 ? 'exporta' : 'exportan'} hasta que la ${sin === 1 ? 'tenga' : 'tengan'}.` : '',
       conFra ? `${conFra} ${conFra === 1 ? 'tiene una factura' : 'tienen factura'}: si asignas una contrapartida, se ${conFra === 1 ? 'suelta' : 'sueltan'}.` : ''].filter(Boolean).join(' ');
+    const dudas = l.filter(porConfirmar).length; $('bc-mas-confirmar').hidden = !dudas; $('bc-mas-confirmar').textContent = dudas === 1 ? 'Confirmar 1 propuesta' : `Confirmar ${dudas} propuestas`;
     const c = $<HTMLInputElement>('bc-mas-cuenta').value.trim();
     $('bc-mas-nueva').hidden = !datos || c.length !== datos.digitos || nombres.has(c);
+  }
+  // Confirmar una propuesta naranja: se guarda tal cual y pasa a «Claros».
+  const porConfirmar = (m: Mov) => estadoDe(m) === 'naranja' && cuadran(lineasDe(m), m.importe);
+  async function confirmar(l: Mov[]) {
+    let hechos = 0, fallo = '';
+    for (let i = 0; i < l.length && !fallo; i += 20) await Promise.all(l.slice(i, i + 20).map(async (m) => {
+      const lineas = lineasDe(m).map((x) => ({ ...x, nombre: x.nombre || nombres.get(x.cuenta) }));
+      const { error } = await supabase!.from('banco_movimientos').update({ lineas, decision: null, motivo: null, revisado_at: new Date().toISOString(), revisado_por: quien }).eq('id', m.id).is('contabilizado_at', null);
+      if (error) fallo = error.message; else { Object.assign(m, { lineas, decision: null, motivo: null }); retenidos.add(m.id); hechos++; }
+    }));
+    proponerTodo(); pintar();
+    decir(`${hechos} ${hechos === 1 ? 'propuesta confirmada: ya está' : 'propuestas confirmadas: ya están'} en «Claros».` + (fallo ? `\nEl resto no se ha podido guardar: ${fallo}` : ''), !!fallo);
   }
   const malMasivo = (t: string) => { const p = $('bc-mas-error'); p.hidden = !t; p.textContent = t; };
   // «626» o «410.3» se completan hasta las cifras de la empresa.
@@ -662,7 +677,7 @@ export const prerender = true;
     $('bc-mas-cuenta').addEventListener('input', pintarMasivo);
     $('bc-mas-cuenta').addEventListener('change', (e) => { const x = e.target as HTMLInputElement; x.value = cuentaEntera(x.value); pintarMasivo(); });
     const ocupado = (id: string, f: () => Promise<unknown>) => $(id).addEventListener('click', () => { const b = $<HTMLButtonElement>(id); b.disabled = true; void f().catch((e) => malMasivo((e as Error).message)).finally(() => { b.disabled = false; }); });
-    ocupado('bc-mas-asignar', asignar as () => Promise<unknown>); ocupado('bc-mas-guardar', guardarReglas as () => Promise<unknown>);
+    ocupado('bc-mas-confirmar', () => confirmar(elegidos().filter(porConfirmar))); ocupado('bc-mas-asignar', asignar as () => Promise<unknown>); ocupado('bc-mas-guardar', guardarReglas as () => Promise<unknown>);
     $('bc-mas-reglas').addEventListener('click', abrirReglas); $('bc-mas-cerrar').addEventListener('click', cerrarReglas);
     $('bc-mas-filas').addEventListener('input', (e) => { const x = e.target as HTMLInputElement, r = nuevas[Number(x.dataset.r)]; if (!r) return; if (x.dataset.campo === 'si') r.si = x.checked; else r[x.dataset.campo as 'texto'] = x.value; contarEntran(); });
     $('bc-todos').addEventListener('change', (e) => { const si = (e.target as HTMLInputElement).checked; for (const m of visibles()) { if (si && marcable(m)) marcados.add(m.id); else marcados.delete(m.id); } pintar(); });
@@ -681,6 +696,7 @@ export const prerender = true;
     tabla.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button'); if (!b) return; const d = b.dataset, m = movs.find((x) => x.id === abierto);
       if (d.abrir) abrir(Number(d.abrir));
+      else if (d.confirmar) { (b as HTMLButtonElement).disabled = true; void confirmar(movs.filter((x) => x.id === Number(d.confirmar))); }
       else if (d.yaesta) { const id = Number(d.yaesta), r = propuestas.get(id)?.registro, f = movs.find((x) => x.id === id)!.fecha; void cambiar(id, { decision: 'ya_estaba', contabilizado_at: new Date().toISOString(), cegid: { ejercicio: f.slice(0, 4), registro: r } }); }
       else if (d.recuperar) void cambiar(Number(d.recuperar), { decision: null, motivo: null });
       else if (d.quitar) { borrador.splice(Number(d.quitar), 1); pintarEditor(); }
