@@ -421,7 +421,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             <div class="doc-carpetas">
               {CARPETAS_CONTABILIDAD.map((c) => (
                 <CarpetaDocumentos codigo={c} nombre={t.doc.carpetas[c]} extracto={c === 'banco' || c === 'tarjeta'}
-                  textos={{ ...textosCarpeta, nota: c === 'tarjeta' ? t.doc.tarjetaNota : undefined }} />
+                  textos={{ ...textosCarpeta, nota: c === 'tarjeta' ? t.doc.tarjetaNota : c === 'banco' ? t.doc.bancoNota : undefined }} />
               ))}
               <CarpetaDocumentos codigo="sinCarpeta" nombre={t.doc.carpetas.sinCarpeta} textos={textosCarpeta} soloLista />
             </div>
@@ -790,6 +790,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     intro.textContent = (tipoPersona === 'sl' ? intro.dataset.con : intro.dataset.sin) || intro.textContent;
   }
 
+  const ACCEPT_FACTURA = facturaFile.accept;
   // Cada carpeta: "Subir" abre el selector de archivos y "Hacer foto", la cámara del móvil.
   // Los extractos ya no piden los 4 últimos dígitos de la cuenta o la tarjeta (Edurne, 2026-12-05): se suben sin más.
   carpetas.forEach((el) => {
@@ -797,6 +798,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     const preparar = (): boolean => {
       carpetaActual = codigo;
       extractoActual = null;
+      facturaFile.accept = ACCEPT_FACTURA + (ES_EXTRACTO(codigo) ? ',.xls,.xlsx,.csv' : '');
       mensaje(codigo, '', '');
       return true;
     };
@@ -2209,13 +2211,16 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
     const FACTURA_TIPOS_ACEPTADOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
+    const TIPO_EXTRACTO: Record<string, string> = { xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv' };
     const FACTURA_TIPO_POR_EXTENSION: Record<string, string> = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
     // Algunos móviles entregan la foto sin tipo o en HEIC: el tipo se deduce de
     // la extensión y lo que el navegador sepa decodificar se pasa a JPEG.
+    // En los extractos de banco y de tarjeta también Excel y CSV (Edurne, 2026-12-30): es lo que se lee en /portal/bancos.
     async function normalizarFactura(file: File): Promise<File | null> {
       if (FACTURA_TIPOS_ACEPTADOS.includes(file.type)) return file;
       const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+      if (ES_EXTRACTO(carpetaActual) && TIPO_EXTRACTO[ext]) return new File([file], file.name, { type: TIPO_EXTRACTO[ext] });
       const tipo = FACTURA_TIPO_POR_EXTENSION[ext];
       if (tipo) return new File([file], file.name, { type: tipo });
       if (!file.type.startsWith('image/') && !/^(heic|heif)$/.test(ext)) return null;
@@ -2253,7 +2258,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
       const normalizadas = await Promise.all(originales.map(normalizarFactura));
       if (normalizadas.some((f) => f === null)) {
-        mostrarError(I18N.facturas.onlyPdf);
+        mostrarError(ES_EXTRACTO(carpeta) ? I18N.doc.soloExtracto : I18N.facturas.onlyPdf);
         return;
       }
       const files = normalizadas as File[];

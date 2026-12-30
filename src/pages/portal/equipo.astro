@@ -31,6 +31,7 @@ export const prerender = true;
           <span id="eq-leer-msg" role="status" hidden></span>
           <button type="button" id="eq-leer" class="eq-leer">Leer facturas nuevas</button> ·
           <a href="/portal/revision" data-astro-reload>Revisión de facturas</a> ·
+          <a href="/portal/bancos" data-astro-reload>Contabilizar bancos</a> ·
           <a href="/portal/revision-impuestos" data-astro-reload>Revisión de impuestos</a> ·
           <a href="/portal/impuestos" data-astro-reload>Dashboard</a> ·
           <a href="/portal" data-astro-reload>Área de clientes</a>
@@ -321,7 +322,7 @@ export const prerender = true;
   const NOTAS: Record<Modulo, string> = {
     documentos: 'Todo lo que suben los clientes o vosotras al portal. Para subir en nombre de un cliente: elige cliente, año y tipo de factura (emitidas, recibidas, simplificadas o tickets) y arrastra los archivos a la lista.',
     facturas: 'Facturas y tickets con su lectura. Para corregir, decidir o contabilizar: «Abrir en la revisión».',
-    bancos: 'De momento, los extractos subidos. La conciliación con las facturas vendrá en la fase 2.',
+    bancos: 'Los extractos subidos. Para leerlos, casarlos con las facturas y contabilizarlos: «Contabilizar bancos», arriba.',
     modelos: 'Modelos presentados o pendientes de cada cliente: los de Notion y los PDF de 6-modelos-presentados. Más adelante, también RLC, RNT y nóminas.',
   };
 
@@ -403,11 +404,15 @@ export const prerender = true;
   // --- Panel derecho: documento y datos ---
   async function mostrar(i: Item) {
     $('eq-datos').innerHTML = i.datos.filter(([, v]) => v).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
-    $('eq-acciones').innerHTML = i.revision ? `<a href="/portal/revision?factura=${i.revision}" data-astro-reload>Abrir en la revisión</a>` : '';
+    if (modulo === 'bancos') {
+      $('eq-acciones').innerHTML = `<a href="/portal/bancos?cliente=${encodeURIComponent(i.cliente)}" data-astro-reload>Abrir en Bancos</a>`;
+    } else $('eq-acciones').innerHTML = i.revision ? `<a href="/portal/revision?factura=${i.revision}" data-astro-reload>Abrir en la revisión</a>` : '';
     const visor = $('eq-visor'); const abrir = $('eq-doc-abrir') as HTMLAnchorElement;
     abrir.hidden = true;
     if (urlDoc && urlDoc.startsWith('blob:')) URL.revokeObjectURL(urlDoc);
     urlDoc = null;
+    // Un Excel no se puede ver aquí: el navegador lo descargaría.
+    if (i.doc?.tipo === 'subida' && /\.(xlsx?|csv)$/i.test(i.doc.subida.nombre_archivo)) { visor.innerHTML = '<p class="eq-sub">Es un Excel: se lee en Bancos.</p>'; return; }
     if (!i.doc) { visor.innerHTML = '<p class="eq-sub">Sin documento.</p>'; return; }
     visor.innerHTML = '<p class="eq-sub">Cargando el documento…</p>';
     const clave = i.clave;

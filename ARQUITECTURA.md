@@ -181,6 +181,16 @@ Avisos del recuadro de arriba del área de clientes. `cliente_id` NULL = general
 - Una fila por cliente, año y trimestre (clave primaria compuesta). `modelos` (jsonb): `[{ modelo, importe, resultado: pagar|compensar|devolver|cero, detalle }]`; `resumen` (jsonb: facturas, última fecha, incompleto); `error`; `calculado_at`, `intentado_at`.
 - La escribe n8n (`Previsión fiscal`, cada hora de 6:00 a 22:00 desde el 2026-12-06, antes cada noche; con la service role) con lo contabilizado en Cegid. El cliente lee la suya y los admins todas (RLS de solo lectura). La lee la pestaña "Previsión fiscal" del portal (trimestre en curso).
 
+### `banco_cuentas`, `banco_plantillas`, `banco_reglas` y `banco_movimientos` (2026-12-30)
+
+Bancos de las sociedades, en `/portal/bancos` (solo admins, RLS con `portal_admins`; el cliente no ve nada de esto).
+
+- **`banco_cuentas`**: cuenta de un cliente con su IBAN y su subcuenta 572 de Cegid (única por cliente).
+- **`banco_plantillas`**: qué es cada columna del Excel de un banco. La clave es `firma` (los títulos de las columnas), así que vale para todos los clientes con ese formato.
+- **`banco_reglas`**: «si el concepto contiene X, cuenta Y», de un cliente o de todos (`cliente_id` null).
+- **`banco_movimientos`**: un movimiento del extracto. `clave` evita repetirlo al leer dos veces el mismo periodo. `lineas` es el asiento decidido por el equipo; la propuesta no se guarda, se calcula al abrir (`src/lib/bancoPropuesta.ts`). `cegid`, `error_cegid`, `reservado_at` y `contabilizado_at` los escribe n8n `Bancos en Cegid` (la página solo marca `contabilizado_at` cuando el equipo dice que ya estaba en Cegid).
+- El Excel se lee en el navegador (`src/lib/bancoExtracto.ts`, librería `xlsx` de SheetJS instalada desde su CDN, porque la de npm está abandonada). El portal admite Excel y CSV solo en las carpetas de extractos.
+
 ### `facturas_lectura` y `lectura_plantillas` (2026-11-17)
 
 - **`facturas_lectura`**: una fila por factura leída (`factura_id` → `facturas_subidas.id`). Tiene `estado` (verde, naranja o roja), `motivos` (jsonb), `datos` (jsonb: emisor, receptor, número, fecha, fecha contable, líneas de IVA, retención, total, VIES), `texto` del PDF, `leido_at`, `revisado_*` y `contabilizado_at`.

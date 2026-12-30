@@ -70,7 +70,7 @@ export default defineConfig({
         !page.includes('/cookies') &&
         !page.includes('/formulario-') &&
         // /portal: acceso de clientes, sin valor en buscadores (noindex desde 2026-11-14).
-        !/\/portal\/?$/.test(page),
+        !/\/portal(\/|$)/.test(page),
       // Sin esto el sitemap no llevaba <lastmod> en ninguna URL. Usamos la
       // fecha de este build: es un dato real (cuándo se generó este HTML
       // exacto), no inventado, aunque no distinga qué páginas cambiaron de
