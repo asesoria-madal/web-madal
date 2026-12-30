@@ -1406,11 +1406,10 @@ section#como-trabajamos { background: var(--accent-tint); border-top-color: var(
   body.inf-imprimiendo .mf-tabla-caja { overflow: visible; border: 0; }
   body.inf-imprimiendo .inf-tabla { min-width: 0; font-size: 9pt; }
 }
-/* Tablero de la pestaña Informes (2026-12-30). Colores comprobados para daltonismo en claro y oscuro. */
+/* Gráficos de «Cómo va tu negocio» (2026-12-30). Colores comprobados para daltonismo en claro y oscuro. */
 .tb { --tb-ing: #00b894; --tb-gas: #f47230; --tb-ben: #257de0; position: relative; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tb { --tb-ing: #00a888; --tb-gas: #e76624; --tb-ben: #338ced; } }
 :root[data-theme='dark'] .tb { --tb-ing: #00a888; --tb-gas: #e76624; --tb-ben: #338ced; }
-.portal-box .tb-intro { margin-top: 0.9rem; }
 .tb-cargando { opacity: 0.5; }
 .tb-solo-impreso { display: none; }
 .tb-barra { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; margin-top: 1rem; }
@@ -2243,10 +2242,6 @@ a.hr-eyebrow:hover { background: rgba(166, 227, 216, 0.28); }
 .pp-explica p a { color: var(--accent); font-weight: 600; }
 .pp-botones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; }
 /* Resumen del portal (2026-12-13): cifras del periodo e indicadores con semáforo. */
-.rs-tab { border: 1px solid var(--line); background: transparent; padding: 0.35rem 0.8rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.85rem; color: var(--ink-soft); }
-.rs-tab.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.rs-cifras { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
-.rs-negativo .pf-importe { color: #b42318; }
 .rs-subtitulo { margin: 1.6rem 0 0; font-size: 1rem; }
 .rs-indicadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.9rem; margin-top: 0.8rem; }
 .rs-ind { border-left-width: 4px; }

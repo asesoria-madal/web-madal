@@ -298,19 +298,19 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <section class="app-panel app-panel-ancho" data-panel="resumen" hidden>
             <h2>{t.resumen.title}</h2>
             <p>{t.resumen.intro}</p>
-            <p>{t.resumen.util}</p>
-            <div class="mf-tabs" role="tablist">
-              <button type="button" class="rs-tab is-active" data-rs-periodo="anio" role="tab">{t.resumen.anio}</button>
-              <button type="button" class="rs-tab" data-rs-periodo="trimestre" role="tab">{t.resumen.trimestre}</button>
-            </div>
-            <p id="rs-estado" class="pf-estado" aria-live="polite"></p>
-            <div id="rs-contenido" hidden>
-              <div id="rs-cifras" class="rs-cifras"></div>
+            <!-- Gráficos (2026-12-30): los pinta src/scripts/portalTablero.ts al abrir la pestaña. Estaban en Informes hasta que Edurne pidió
+                 juntarlos con los indicadores, porque repetían las mismas cifras. -->
+            <p id="tb-estado" class="pf-estado" aria-live="polite"></p>
+            <div id="tb-raiz" class="tb"></div>
+            <div id="rs-caja" hidden>
               <h3 class="rs-subtitulo">{t.resumen.indicadores}</h3>
-              <div id="rs-indicadores" class="rs-indicadores"></div>
+              <p id="rs-estado" class="pf-estado" aria-live="polite"></p>
+              <div id="rs-contenido" hidden>
+                <div id="rs-indicadores" class="rs-indicadores"></div>
+                <p id="rs-notas" class="pf-aviso"></p>
+                <p class="pf-aviso">{t.resumen.aviso}</p>
+              </div>
               <p class="pf-aviso">{t.resumen.impuestos} <button type="button" class="rs-enlace" id="rs-ver-prevision">{t.resumen.verPrevision}</button>.</p>
-              <p id="rs-notas" class="pf-aviso"></p>
-              <p class="pf-aviso">{t.resumen.aviso}</p>
             </div>
           </section>
 
@@ -320,17 +320,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
             <!-- Banco (Edurne, 2026-12-19): solo sociedades, si el último movimiento de banco contabilizado tiene más de 2 meses. -->
             <p id="inf-banco" class="pf-aviso" hidden><span id="inf-banco-txt"></span> <button type="button" id="inf-banco-ir" class="portal-link-btn">{t.informes.bancoBoton}</button></p>
             <p id="inf-sin-conta" class="pf-estado" hidden>{t.informes.sinConta}</p>
-            <div class="mf-tabs" role="tablist">
-              <button type="button" class="inf-tab pf-tab is-active" data-inf-vista="tablero" role="tab" data-sl={t.tablero.tab} data-autonomo={t.tablero.tabAutonomo}>{t.tablero.tab}</button>
-              <button type="button" class="inf-tab pf-tab" data-inf-vista="informes" role="tab">{t.tablero.tabInformes}</button>
-            </div>
-            <!-- Tablero (2026-12-30): gráficos de ingresos, gastos y beneficio; lo pinta src/scripts/portalTablero.ts al abrir la pestaña. -->
-            <div id="inf-vista-tablero">
-              <p class="tb-intro">{t.tablero.intro}</p>
-              <p id="tb-estado" class="pf-estado" aria-live="polite"></p>
-              <div id="tb-raiz" class="tb"></div>
-            </div>
-            <div id="inf-vista-informes" hidden>
             <p id="inf-intro" data-sl={t.informes.introSl} data-autonomo={t.informes.introAutonomo}>{t.informes.intro}</p>
             <form id="inf-form" class="inf-form">
               <label>{t.informes.informe}<select id="inf-tipo"></select></label>
@@ -348,7 +337,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               </div>
               <div class="mf-tabla-caja"><table class="mf-tabla inf-tabla"><thead><tr id="inf-cols"></tr></thead><tbody id="inf-filas"></tbody></table></div>
               <p id="inf-notas" class="pf-aviso"></p>
-            </div>
             </div>
           </section>
 
@@ -1389,7 +1377,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       void renderPrevision(cliente.id);
       void renderModelosPresentados(cliente.id);
       prepararInformes(cliente.tipo_persona ?? null);
-      void renderResumen(cliente.id);
       void renderAyudas();
       renderDudaRapida(Boolean(cliente.contacto_whatsapp), cliente.nombre ?? '', String(cliente.id));
       void renderAvisos(supabase!, { id: String(cliente.id), tipo_persona: cliente.tipo_persona ?? null, inicio: [cliente.created_at, cliente.fecha_alta_actividad].map((f) => (f ? String(f).slice(0, 10) : '')).sort().pop() || '' }, LOCALE.slice(0, 2) as 'es' | 'ca' | 'en');
@@ -1624,9 +1611,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     }
 
     // --- Resumen (2026-12-13) ---
-    // Pide a "Informes del portal" el informe «resumen» del año (1 de enero a hoy) o del trimestre en curso, en el idioma de
-    // la página. La respuesta: { cifras: { ventas, gastos, resultado, ant }, indicadores: [{ id, titulo, valor, estado, frase }], notas }.
-    let rsPeriodo: 'anio' | 'trimestre' = 'anio';
+    // Indicadores con semáforo: pide a "Informes del portal" el informe «resumen» del año (1 de enero a hoy), en el idioma de la
+    // página. Va detrás del tablero, no a la vez, para no cargar Cegid. La respuesta trae cifras (no se usan) e indicadores: [{ id, titulo, valor, estado, frase }], notas }.
     let rsPeticion = 0;
     async function renderResumen(clienteId: string) {
       const R = I18N.resumen;
@@ -1635,8 +1621,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       const n = ++rsPeticion;
       contenido.hidden = true; estado.textContent = R.cargando;
       const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-      const mes = Number(hoy.slice(5, 7));
-      const desde = rsPeriodo === 'anio' ? hoy.slice(0, 4) + '-01-01' : hoy.slice(0, 4) + '-' + String((Math.ceil(mes / 3) - 1) * 3 + 1).padStart(2, '0') + '-01';
+      const desde = hoy.slice(0, 4) + '-01-01';
       const params = new URLSearchParams({ informe: 'resumen', desde, hasta: hoy, cliente: clienteId, idioma: LOCALE.slice(0, 2) });
       try {
         const { data: { session } } = await supabase!.auth.getSession();
@@ -1645,23 +1630,13 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         const j = await r.json().catch(() => ({}));
         if (n !== rsPeticion || clienteId !== currentClienteId) return;
         if (r.status === 404) { estado.textContent = R.sinConta; return; }
-        if (!r.ok || j.error || !j.cifras) { estado.textContent = j.error || R.error; return; }
+        if (!r.ok || j.error || !j.indicadores) { estado.textContent = j.error || R.error; return; }
         pintarResumen(j);
         estado.textContent = ''; contenido.hidden = false;
       } catch { if (n === rsPeticion) estado.textContent = R.error; }
     }
-    function pintarResumen(j: { cifras: { ventas: number; gastos: number; resultado: number; ant: { ventas: number; gastos: number; resultado: number } | null }; indicadores: { id: string; titulo: string; valor: string; estado: string; frase: string }[]; notas: string[]; periodo?: { anioAnterior?: number } }) {
+    function pintarResumen(j: { indicadores: { id: string; titulo: string; valor: string; estado: string; frase: string }[]; notas: string[] }) {
       const R = I18N.resumen;
-      const eur = (v: number) => Math.round(v).toLocaleString(LOCALE, { useGrouping: 'always' } as Intl.NumberFormatOptions) + ' €';
-      const cifras = document.getElementById('rs-cifras') as HTMLElement;
-      cifras.innerHTML = '';
-      for (const k of ['ventas', 'gastos', 'resultado'] as const) {
-        const card = document.createElement('article'); card.className = 'pf-tarjeta rs-cifra' + (k === 'resultado' && j.cifras.resultado < 0 ? ' rs-negativo' : '');
-        const h = document.createElement('h3'); h.textContent = R[k]; card.appendChild(h);
-        const v = document.createElement('p'); v.className = 'pf-importe'; v.textContent = eur(j.cifras[k]); card.appendChild(v);
-        if (j.cifras.ant) { const a = document.createElement('p'); a.className = 'pf-plazo'; a.textContent = tpl(R.antes, { y: String(j.periodo?.anioAnterior ?? ''), v: eur(j.cifras.ant[k]) }); card.appendChild(a); }
-        cifras.appendChild(card);
-      }
       const inds = document.getElementById('rs-indicadores') as HTMLElement;
       inds.innerHTML = '';
       for (const i of j.indicadores) {
@@ -1677,11 +1652,6 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       }
       (document.getElementById('rs-notas') as HTMLElement).textContent = (j.notas || []).join(' ');
     }
-    document.querySelectorAll<HTMLButtonElement>('.rs-tab').forEach((b) => b.addEventListener('click', () => {
-      document.querySelectorAll('.rs-tab').forEach((x) => x.classList.toggle('is-active', x === b));
-      rsPeriodo = b.dataset.rsPeriodo === 'trimestre' ? 'trimestre' : 'anio';
-      if (currentClienteId) void renderResumen(currentClienteId);
-    }));
     (document.getElementById('rs-ver-prevision') as HTMLButtonElement).addEventListener('click', () => navLinks.find((l) => l.dataset.panel === 'prevision')?.click());
 
     // --- Informes (2026-11-21) ---
@@ -1697,7 +1667,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       intro.textContent = (tipo === 'autonomo' ? intro.dataset.autonomo : tipo === 'sl' ? intro.dataset.sl : '') || intro.textContent;
       document.querySelectorAll<HTMLElement>('.portada-card-desc[data-autonomo]').forEach((d) => { d.textContent = (tipo === 'autonomo' ? d.dataset.autonomo : d.dataset.sl) || d.textContent; });
       void comprobarBanco(tipo);
-      prepararTablero(tipo);
+      prepararTablero();
       const sel = document.getElementById('inf-tipo') as HTMLSelectElement;
       const lista = tipo === 'sl' ? ['pyg', 'balance', 'sumas', 'mayor', 'diario', 'emitidas', 'recibidas'] : ['pyg', 'emitidas', 'recibidas'];
       sel.innerHTML = lista.map((k) => `<option value="${k}">${I.opciones[k]}</option>`).join('');
@@ -1795,17 +1765,23 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     });
 
     // --- Tablero (2026-12-30) ---
-    // Se pide a "Informes del portal" (informe=tablero) la primera vez que se abre la pestaña Informes de cada cliente y se guarda
+    // Se pide a "Informes del portal" (informe=tablero) la primera vez que se abre «Cómo va tu negocio» de cada cliente y se guarda
     // por año mientras dure la página. Años: desde 2026, el primero con contabilidad en Cegid.
-    const tbNav = navLinks.find((l) => l.dataset.panel === 'informes');
+    const tbNav = navLinks.find((l) => l.dataset.panel === 'resumen');
     let tbDatos: Record<string, DatosTablero> = {};
     let tbPeticion = 0;
     let tbCargado = false;
-    function prepararTablero(tipo: string | null) {
-      document.querySelectorAll<HTMLElement>('.inf-tab[data-sl]').forEach((b) => { b.textContent = (tipo === 'autonomo' ? b.dataset.autonomo : b.dataset.sl) || ''; });
+    let rsDe = ''; // cliente cuyos indicadores ya se han pedido
+    async function abrirNegocio() {
+      await abrirTablero();
+      if (!currentClienteId || rsDe === currentClienteId || (document.getElementById('rs-caja') as HTMLElement).hidden) return;
+      rsDe = currentClienteId; await renderResumen(rsDe);
+    }
+    function prepararTablero() {
+      (document.getElementById('rs-caja') as HTMLElement).hidden = true; rsDe = ''; rsPeticion++;
       tbDatos = {}; tbCargado = false; tbPeticion++;
       (document.getElementById('tb-raiz') as HTMLElement).innerHTML = '';
-      if (tbNav?.classList.contains('active')) void abrirTablero();
+      if (tbNav?.classList.contains('active')) void abrirNegocio();
     }
     async function abrirTablero(anio?: number) {
       const T = I18N.tablero, raiz = document.getElementById('tb-raiz') as HTMLElement, estado = document.getElementById('tb-estado') as HTMLElement;
@@ -1828,17 +1804,12 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         }
         // A principios de año todavía no hay nada contabilizado: se abre el anterior.
         if (!anio && !tbDatos[y].hayDatos && Number(hoy.slice(5, 7)) <= 3 && y > 2026) { void abrirTablero(y - 1); return; }
-        estado.textContent = '';
+        estado.textContent = ''; (document.getElementById('rs-caja') as HTMLElement).hidden = false;
         pintarTablero(raiz, tbDatos[y], T, LOCALE, { empresa: nombreEl.textContent || '', anios: Array.from({ length: esteAnio - 2025 }, (_, i) => esteAnio - i), cambiarAnio: (a) => void abrirTablero(a) });
       } catch { if (n === tbPeticion) { estado.textContent = T.error; tbCargado = false; } }
       finally { if (n === tbPeticion) raiz.classList.remove('tb-cargando'); }
     }
-    tbNav?.addEventListener('click', () => void abrirTablero());
-    document.querySelectorAll<HTMLButtonElement>('.inf-tab').forEach((b) => b.addEventListener('click', () => {
-      document.querySelectorAll('.inf-tab').forEach((x) => x.classList.toggle('is-active', x === b));
-      for (const v of ['tablero', 'informes']) (document.getElementById('inf-vista-' + v) as HTMLElement).hidden = v !== b.dataset.infVista;
-      if (b.dataset.infVista === 'tablero') void abrirTablero();
-    }));
+    tbNav?.addEventListener('click', () => void abrirNegocio());
 
     let adminClientes: ClienteRow[] = [];
 
