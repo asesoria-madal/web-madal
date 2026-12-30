@@ -23,7 +23,10 @@ export class FichasTerceros {
   }
   porNif(o: OrigenFicha, nif?: string | null): FichaTercero | null {
     const n = normNif(nif), g = this.grupo(o);
-    return (n && (this.porCliente.get(g + o.clienteId + ':' + n) || this.porTipo.get(g + n))) || null;
+    const propia = this.porCliente.get(g + o.clienteId + ':' + n), otra = this.porTipo.get(g + n);
+    if (!n || propia || !otra) return (n && propia) || null;
+    // De otra sociedad solo vale la cuenta de 3 cifras: sus subcuentas pueden no existir en esta empresa, o ser otra cosa.
+    return o.sl ? { ...otra, grupo: otra.grupo.slice(0, 3) } : otra;
   }
   // Por nombre, solo si apunta a un único NIF (los recibos sin NIF no cuentan).
   porNombre(o: OrigenFicha, nombre?: string | null): FichaTercero | null {
