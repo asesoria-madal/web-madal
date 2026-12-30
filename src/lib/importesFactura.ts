@@ -1,7 +1,8 @@
 // Cálculo automático de importes en /portal/revision (Edurne, 2026-12-30): con la base y el % salen la cuota de IVA, la
 // retención y el total; con el total y el % salen la base, la cuota y la retención.
-// Regla: lo leído de la factura o escrito a mano no se pisa nunca con un cálculo, salvo las cuotas, que se recalculan al
-// cambiar su base o su %. Así la comprobación «cuadra / no cuadra» sigue comparando con el total real de la factura.
+// Regla: al escribir la base, el IVA o la retención, el total se cambia siempre (Edurne, 2026-12-30), aunque sea el leído de
+// la factura; la pantalla avisa si no es el que se leyó. La base solo se calcula desde el total si estaba vacía o la había
+// puesto el cálculo.
 // «Auto» = lo ha puesto el cálculo, así que se puede volver a calcular.
 export type LineaCalc = { base: number | null; pct: number | null; cuota: number | null; baseAuto?: boolean };
 export type Importes = { lineas: LineaCalc[]; retPct: number | null; retCuota: number | null; total: number | null; totalAuto?: boolean; sinIva: boolean };
@@ -49,9 +50,10 @@ export function recalcular(e: Importes, campo: CampoImporte, i = 0, fin = false)
     else if (campo === 'retPct') s.retCuota = null;
   }
 
-  // 3. Al total, si está vacío o lo había puesto el cálculo.
-  if ((s.total === null || s.totalAuto) && !(campo === 'total' && !fin)) {
-    const completas = conBase.length > 0 && conBase.every((x) => s.sinIva || x.cuota !== null);
+  // 3. Al total: siempre que se escribe otro importe; al salir de un campo, solo si está vacío o lo había puesto el cálculo.
+  // Un total propio no se borra mientras falte la base o una cuota: puede hacer falta para calcular la base.
+  const completas = conBase.length > 0 && conBase.every((x) => s.sinIva || x.cuota !== null);
+  if (s.total === null || s.totalAuto ? !(campo === 'total' && !fin) : completas && campo !== 'total' && !fin) {
     s.total = completas ? r2(bases + conBase.reduce((a, x) => a + cuotaDe(x), 0) - (s.retCuota || 0)) : null;
     s.totalAuto = true;
   }

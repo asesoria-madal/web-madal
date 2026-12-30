@@ -446,7 +446,8 @@ export const prerender = true;
     if (!f) { aviso.hidden = true; return; }
     const hecho: string[] = [];
     if (!nif.value.trim()) { nif.value = f.nif; hecho.push('NIF ' + f.nif); }
-    if (!nombre.value.trim() && f.nombre) { nombre.value = f.nombre; hecho.push('nombre'); }
+    // Con el NIF puesto a mano, el nombre de la ficha sustituye al leído, salvo que también se haya escrito a mano.
+    if (f.nombre && nombre.value.trim() !== f.nombre && (!nombre.value.trim() || (por === 'nif' && !nombre.dataset.tocado))) { nombre.value = f.nombre; hecho.push('nombre'); }
     if (por !== 'abrir' && !grupo.dataset.tocado && grupo.value !== f.grupo) opcionesGrupo(o.emitida ? 'emitida' : 'recibida', f.grupo);
     if (grupo.value === f.grupo && !actual.grupo && !grupo.dataset.tocado) hecho.push((o.sl ? 'cuenta ' : 'grupo ') + (grupo.selectedOptions[0]?.textContent || f.grupo));
     const linea = $('rev-lineas').querySelector<HTMLElement>('.rev-linea');
@@ -630,6 +631,11 @@ export const prerender = true;
     const ok = Math.abs(calc - (d.total as number)) <= 0.02;
     p.textContent = ok ? `Cuadra: base + IVA${d.retencion ? ' − retención' : ''} = ${eur(calc)}.` : `No cuadra: base + IVA${d.retencion ? ' − retención' : ''} da ${eur(calc)} y el total es ${eur(d.total)}.`;
     p.className = 'rev-cuadre ' + (ok ? 'ok' : 'mal');
+    // El total calculado sustituye al leído: si no coinciden, se dice, porque «cuadra» ya no lo detecta.
+    const leido = actual?.datos?.total;
+    if ($('f-total').dataset.auto === '1' && typeof leido === 'number' && Math.abs(leido - (d.total as number)) > 0.02) {
+      p.textContent += ` Ojo: en la factura se leyó un total de ${eur(leido)}.`; p.className = 'rev-cuadre mal';
+    }
   }
 
   // ¿Está todo para contabilizar? (Edurne, 2026-12-06: «cuando rellenamos los datos y está todo bien, que se ponga
@@ -737,7 +743,7 @@ export const prerender = true;
     ($('f-motivo-detalle') as HTMLInputElement).value = f.motivo_detalle || '';
     pintarLineas(d.lineas || []);
     $('f-total').dataset.auto = '';
-    delete $('f-grupo').dataset.tocado;
+    delete $('f-grupo').dataset.tocado; delete $('f-nombre').dataset.tocado;
     // Grupo: el guardado; si no, el último usado con ese NIF; si no, una propuesta por palabras.
     const sl = esSociedad(f);
     const conocida = t.nif ? fichas.porNif(origenFicha(f, d.tipo), t.nif) : fichas.porNombre(origenFicha(f, d.tipo), t.nombre);
@@ -1140,10 +1146,14 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     $('f-rect').addEventListener('change', () => { mostrarRect(); pintarEstado(); });
     $('f-actividad').addEventListener('change', () => { const a = actividadSeleccionada(); ($('f-exenta') as HTMLInputElement).checked = !!a?.exenta; comprobarCuadre(); });
     $('f-exenta').addEventListener('change', () => void guardarExenta());
-    $('f-nif').addEventListener('input', comprobarCuadre);
+    // Al escribir el NIF, en cuanto está completo y es de alguien conocido se rellena lo demás, sin salir del campo.
+    $('f-nif').addEventListener('input', () => {
+      comprobarCuadre();
+      if (actual && fichas.porNif(origenFicha(actual, ($('f-tipo') as HTMLSelectElement).value), $<HTMLInputElement>('f-nif').value)) aplicarFicha('nif');
+    });
     $('f-nif').addEventListener('change', () => aplicarFicha('nif'));
     // Al elegir un nombre de la lista (evento sin inputType, o insertReplacementText en Firefox) o al salir del campo.
-    $('f-nombre').addEventListener('input', (e) => { const t = (e as InputEvent).inputType; if (!t || t === 'insertReplacementText') aplicarFicha('nombre'); });
+    $('f-nombre').addEventListener('input', (e) => { const t = (e as InputEvent).inputType; if (!t || t === 'insertReplacementText') aplicarFicha('nombre'); else $('f-nombre').dataset.tocado = '1'; });
     $('f-nombre').addEventListener('change', () => aplicarFicha('nombre'));
     $('f-grupo').addEventListener('change', () => { $('f-grupo').dataset.tocado = '1'; });
     for (const id of ['f-numero', 'f-fecha', 'f-nombre']) $(id).addEventListener('input', pintarEstado);
