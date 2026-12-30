@@ -30,7 +30,9 @@ export const prerender = true;
           <select id="ri-trimestre"><option value="1">1T</option><option value="2">2T</option><option value="3">3T</option><option value="4">4T</option></select>
         </label>
         <button type="submit" id="ri-revisar" class="ri-btn">Revisar</button>
+        <button type="button" id="ri-leer" class="ri-btn-sec">Leer facturas nuevas</button>
       </form>
+      <p id="ri-leer-msg" class="ri-sub" role="status" hidden></p>
       <p id="ri-msg" class="ri-msg" hidden></p>
 
       <div id="ri-previo" hidden>
@@ -169,6 +171,7 @@ export const prerender = true;
 
 <script>
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
+  import { botonLeerFacturas } from '../../lib/leerFacturas';
 
   type Fila = { estado: string; texto: string; factura?: { libro: string; registro: string; numero: string; fecha: string; tercero: string; nif: string; total: number } };
   type Tabla = { concepto: string; libro: number | null; cuenta: number | null; diferencia: number; ok: boolean };
@@ -458,6 +461,7 @@ export const prerender = true;
     const { data: admin } = await supabase.from('portal_admins').select('auth_user_id').maybeSingle();
     if (!admin) { $('ri-no-admin').hidden = false; return; }
     $('ri-app').hidden = false;
+    botonLeerFacturas(supabase, $('ri-leer') as HTMLButtonElement, $('ri-leer-msg'));
     const { data: clientes, error } = await supabase.from('clientes').select('id, nombre, tipo_persona, cegid_empresa_codigo, modelos').not('cegid_empresa_codigo', 'is', null).order('nombre');
     const sel = $('ri-cliente') as HTMLSelectElement;
     const conCegid = (clientes || []).filter((c) => /^\d+$/.test(String(c.cegid_empresa_codigo || '')));

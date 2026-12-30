@@ -90,7 +90,8 @@ export const prerender = true;
           <div class="rev-grid">
             <label>Tipo<select id="f-tipo"><option value="recibida">Recibida (gasto)</option><option value="emitida">Emitida (ingreso)</option></select></label>
             <label id="l-grupo">Grupo de gastos<select id="f-grupo"></select></label>
-            <label class="ancho">Proveedor<input id="f-nombre" autocomplete="off"></label>
+            <label class="ancho">Proveedor<input id="f-nombre" list="f-nombres" autocomplete="off"></label>
+            <datalist id="f-nombres"></datalist>
             <label>NIF<input id="f-nif" autocomplete="off"></label>
             <label>Nº de factura<input id="f-numero" autocomplete="off"></label>
             <label>Fecha de la factura<input id="f-fecha" type="date"></label>
@@ -102,6 +103,9 @@ export const prerender = true;
             <label id="l-rect-num" hidden>Nº de la factura que rectifica<input id="f-rect-num" autocomplete="off"></label>
             <label id="l-rect-fecha" hidden>Fecha de la factura que rectifica<input id="f-rect-fecha" type="date"></label>
           </div>
+
+          <!-- Edurne, 2026-12-30: qué se ha rellenado solo por ser un proveedor o cliente ya conocido. -->
+          <p id="rev-ficha" class="rev-aviso info" role="status" hidden></p>
 
           <fieldset class="rev-importes">
             <legend>Importes</legend>
@@ -259,6 +263,8 @@ export const prerender = true;
   import { avisoNifMalEscrito } from '../../lib/nif';
   import { compararFacturas } from '../../lib/duplicadas';
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
+  import { recalcular, type CampoImporte, type Importes } from '../../lib/importesFactura';
+  import { FichasTerceros, type FichaTercero, type OrigenFicha } from '../../lib/fichaTercero';
   import { deducirPlantilla } from '../../lib/plantillaLectura';
   import { avisosCliente, TIPOS_EXTRANJERO, type AvisoCliente } from '../../lib/avisoCliente';
 
@@ -372,7 +378,7 @@ export const prerender = true;
     const sl = esSociedad(actual);
     const lista: Record<string, string> = { ...(sl ? (tipo === 'emitida' ? CUENTAS_INGRESO : CUENTAS_GASTO) : (tipo === 'emitida' ? INGRESOS : GASTOS)) };
     // Una cuenta guardada que no está en la lista (por ejemplo, una subcuenta concreta) se mantiene como opción.
-    if (sl && valor && !lista[valor] && /^\d{3,8}$/.test(valor)) lista[valor] = 'Cuenta ' + valor;
+    if (sl && valor && !lista[valor] && /^\d{3,8}$/.test(valor)) lista[valor] = ({ ...CUENTAS_GASTO, ...CUENTAS_INGRESO }[valor.slice(0, 3)] || 'Cuenta') + ' (subcuenta)';
     $('l-grupo').firstChild!.textContent = sl ? (tipo === 'emitida' ? 'Cuenta de ingresos' : 'Cuenta de gastos') : (tipo === 'emitida' ? 'Grupo de ingresos' : 'Grupo de gastos');
     sel.innerHTML = `<option value="">${sl ? 'Elige la cuenta' : 'Elige el grupo'}</option>` + Object.entries(lista).map(([k, v]) => `<option value="${k}">${k} · ${v}</option>`).join('');
     sel.value = valor && lista[valor] ? valor : '';
@@ -388,11 +394,75 @@ export const prerender = true;
         const inp = document.createElement('input');
         inp.dataset.campo = k; inp.inputMode = 'decimal'; inp.value = txtNum(v as number | null);
         inp.setAttribute('aria-label', k === 'base' ? 'Base' : k === 'pct' ? '% IVA' : 'Cuota IVA');
-        inp.addEventListener('input', comprobarCuadre);
+        inp.addEventListener('input', () => calcular(k, div));
+        inp.addEventListener('change', () => calcular(k, div, true));
         div.appendChild(inp);
       }
       caja.appendChild(div);
     });
+  }
+
+  // Cálculo automático de importes (src/lib/importesFactura.ts): lee los campos, recalcula lo que toque según el campo que se ha
+  // tocado y escribe solo lo que cambia. «data-auto» marca lo que ha puesto el cálculo.
+  function calcular(campo: CampoImporte, linea?: HTMLElement, fin = false) {
+    const divs = [...$('rev-lineas').querySelectorAll<HTMLElement>('.rev-linea')];
+    const inp = (div: HTMLElement, c: string) => div.querySelector(`[data-campo="${c}"]`) as HTMLInputElement;
+    const total = $<HTMLInputElement>('f-total'), retPct = $<HTMLInputElement>('f-ret-pct'), retCuota = $<HTMLInputElement>('f-ret-cuota');
+    const antes: Importes = {
+      lineas: divs.map((d) => ({ base: num(inp(d, 'base').value), pct: num(inp(d, 'pct').value), cuota: num(inp(d, 'cuota').value), baseAuto: inp(d, 'base').dataset.auto === '1' })),
+      retPct: num(retPct.value), retCuota: num(retCuota.value), total: num(total.value), totalAuto: total.dataset.auto === '1', sinIva: !!($('f-sin-iva') as HTMLSelectElement).value,
+    };
+    const e = recalcular(antes, campo, linea ? Math.max(0, divs.indexOf(linea)) : 0, fin);
+    const poner = (el: HTMLInputElement, a: number | null, b: number | null) => { if (a !== b) el.value = txtNum(b); };
+    divs.forEach((d, i) => {
+      poner(inp(d, 'base'), antes.lineas[i].base, e.lineas[i].base); inp(d, 'base').dataset.auto = e.lineas[i].baseAuto ? '1' : '';
+      poner(inp(d, 'cuota'), antes.lineas[i].cuota, e.lineas[i].cuota);
+    });
+    poner(retCuota, antes.retCuota, e.retCuota); poner(total, antes.total, e.total); total.dataset.auto = e.totalAuto ? '1' : '';
+    comprobarCuadre();
+  }
+
+  // Ficha del proveedor o cliente (src/lib/fichaTercero.ts): sale de sus facturas ya revisadas.
+  const fichas = new FichasTerceros();
+  const origenFicha = (f: Fila, tipo?: string): OrigenFicha => ({ clienteId: f.facturas_subidas?.cliente_id || '', sl: esSociedad(f), emitida: tipo === 'emitida' });
+  function aprenderFicha(f: Fila) {
+    if (!f.grupo || f.decision === 'no_contabilizar') return;
+    const d = datosDe(f), t = tercero(d), ls = d.lineas || [];
+    fichas.aprender(origenFicha(f, d.tipo), { nif: String(t.nif || ''), nombre: t.nombre || '', grupo: f.grupo, ivaPct: ls.length === 1 && !d.sin_iva ? ls[0].pct : null, sinIva: d.sin_iva || '', retPct: d.retencion?.pct || null, referencia: f.facturas_subidas?.referencia || '' });
+  }
+  function pintarNombres() {
+    if (!actual) return;
+    const nombres = new Set(fichas.lista(origenFicha(actual, ($('f-tipo') as HTMLSelectElement).value)).map((x) => x.nombre).filter(Boolean));
+    $('f-nombres').innerHTML = [...nombres].sort((a, b) => a.localeCompare(b)).map((n) => `<option value="${esc(n).replace(/"/g, '&quot;')}"></option>`).join('');
+  }
+  // Rellena con la ficha si se reconoce el NIF o, si no hay NIF, el nombre. La cuenta o el grupo se cambia salvo que se haya
+  // elegido a mano; el resto, solo lo que está vacío. IVA y retención solo si a la factura le faltan importes: si ya
+  // están la base y el total, no se añade una retención que la factura no lleva.
+  function aplicarFicha(por: 'abrir' | 'nif' | 'nombre' | 'tipo') {
+    if (!actual) return;
+    const nif = $<HTMLInputElement>('f-nif'), nombre = $<HTMLInputElement>('f-nombre'), grupo = $<HTMLSelectElement>('f-grupo'), aviso = $('rev-ficha');
+    const o = origenFicha(actual, ($('f-tipo') as HTMLSelectElement).value);
+    const f: FichaTercero | null = nif.value.trim() ? fichas.porNif(o, nif.value) : fichas.porNombre(o, nombre.value);
+    if (!f) { aviso.hidden = true; return; }
+    const hecho: string[] = [];
+    if (!nif.value.trim()) { nif.value = f.nif; hecho.push('NIF ' + f.nif); }
+    if (!nombre.value.trim() && f.nombre) { nombre.value = f.nombre; hecho.push('nombre'); }
+    if (por !== 'abrir' && !grupo.dataset.tocado && grupo.value !== f.grupo) opcionesGrupo(o.emitida ? 'emitida' : 'recibida', f.grupo);
+    if (grupo.value === f.grupo && !actual.grupo && !grupo.dataset.tocado) hecho.push((o.sl ? 'cuenta ' : 'grupo ') + (grupo.selectedOptions[0]?.textContent || f.grupo));
+    const linea = $('rev-lineas').querySelector<HTMLElement>('.rev-linea');
+    const campo = (c: string) => linea!.querySelector(`[data-campo="${c}"]`) as HTMLInputElement;
+    const varias = $('rev-lineas').querySelectorAll('.rev-linea').length > 1;
+    const total = $<HTMLInputElement>('f-total');
+    const faltan = !!linea && !varias && (!campo('base').value.trim() || !total.value.trim() || campo('base').dataset.auto === '1' || total.dataset.auto === '1');
+    if (faltan) {
+      const sinIva = $<HTMLSelectElement>('f-sin-iva'), ret = $<HTMLInputElement>('f-ret-pct');
+      if (f.sinIva && !sinIva.value && !campo('pct').value.trim() && !campo('cuota').value.trim()) { sinIva.value = f.sinIva; calcular('sinIva', linea!); hecho.push('sin IVA'); }
+      if (f.ivaPct !== null && !sinIva.value && !campo('pct').value.trim()) { campo('pct').value = txtNum(f.ivaPct); hecho.push(`IVA ${txtNum(f.ivaPct)} %`); if (!campo('cuota').value.trim()) calcular('pct', linea!); }
+      if (f.retPct && !ret.value.trim() && !$<HTMLInputElement>('f-ret-cuota').value.trim()) { ret.value = txtNum(f.retPct); calcular('retPct'); hecho.push(`retención ${txtNum(f.retPct)} %`); }
+    }
+    comprobarCuadre();
+    aviso.hidden = !hecho.length;
+    aviso.textContent = hecho.length ? `Rellenado como en la última factura de ${f.nombre || f.nif}${f.referencia ? ' (' + f.referencia + ')' : ''}: ${hecho.join(', ')}. Compruébalo con el documento.` : '';
   }
 
   function leerFormulario(): Datos {
@@ -666,13 +736,19 @@ export const prerender = true;
     ($('f-motivo') as HTMLSelectElement).value = f.motivo_no || '';
     ($('f-motivo-detalle') as HTMLInputElement).value = f.motivo_detalle || '';
     pintarLineas(d.lineas || []);
+    $('f-total').dataset.auto = '';
+    delete $('f-grupo').dataset.tocado;
     // Grupo: el guardado; si no, el último usado con ese NIF; si no, una propuesta por palabras.
     const sl = esSociedad(f);
-    let grupo = f.grupo || (t.nif ? grupoPorNif.get(claveNif(f, String(t.nif))) : '') || '';
+    const conocida = t.nif ? fichas.porNif(origenFicha(f, d.tipo), t.nif) : fichas.porNombre(origenFicha(f, d.tipo), t.nombre);
+    let grupo = f.grupo || conocida?.grupo || (t.nif ? grupoPorNif.get(claveNif(f, String(t.nif))) : '') || '';
     if (!grupo && d.tipo !== 'emitida') { const txt = `${t.nombre || ''}`; grupo = ((sl ? PALABRAS_SL : PALABRAS).find(([re]) => re.test(txt)) || [])[1] || ''; }
     if (!grupo && d.tipo === 'emitida') grupo = sl ? '705' : '01';
     opcionesGrupo(d.tipo === 'emitida' ? 'emitida' : 'recibida', grupo);
+    pintarNombres();
     comprobarCuadre();
+    $('rev-ficha').hidden = true;
+    if (['pendientes', 'error'].includes(situacion(f).clave)) aplicarFicha('abrir');
     const bloqueada = !!f.contabilizado_at;
     for (const el of $('rev-form').querySelectorAll('input, select, button')) (el as HTMLInputElement).disabled = bloqueada;
     ($('rev-eliminar') as HTMLButtonElement).disabled = false; // se puede eliminar aunque esté contabilizada (avisa de Cegid)
@@ -815,6 +891,7 @@ export const prerender = true;
     const { error } = await supabase!.from('facturas_lectura').update(cambios).eq('factura_id', actual.factura_id);
     if (error) return mensaje('No se ha podido guardar: ' + error.message, false);
     Object.assign(actual, cambios);
+    aprenderFicha(actual);
     if (grupo && tercero(d).nif) grupoPorNif.set(claveNif(actual, String(tercero(d).nif)), grupo);
     const notaPlantilla = decision !== 'no_contabilizar' && ($('f-plantilla') as HTMLInputElement).checked ? await guardarPlantilla(actual, d) : '';
     const hecho = decision === 'contabilizar' ? 'Mandando a Cegid…' : decision === 'no_contabilizar' ? 'Marcada como no contabilizada. El cliente verá el motivo en su área.' : 'Guardada.';
@@ -1034,7 +1111,9 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     enviados = (avs || []) as Enviado[];
     conPlantilla.clear();
     for (const p of pls || []) conPlantilla.add(String((p as { nif: string }).nif).toUpperCase());
-    for (const f of [...filas].reverse()) { const t = tercero(datosDe(f)); if (f.grupo && t.nif) grupoPorNif.set(claveNif(f, String(t.nif)), f.grupo); }
+    fichas.vaciar();
+    for (const f of [...filas].reverse()) {
+      aprenderFicha(f); const t = tercero(datosDe(f)); if (f.grupo && t.nif) grupoPorNif.set(claveNif(f, String(t.nif)), f.grupo); }
     const clientes = new Map(filas.map((f) => [f.facturas_subidas?.cliente_id || '', f.facturas_subidas?.clientes?.nombre || '']));
     const sel = $('rev-cliente') as HTMLSelectElement;
     sel.innerHTML = '<option value="">Todos</option>' + [...clientes].filter(([id]) => id).sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
@@ -1052,13 +1131,21 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     $('rev-app').hidden = false;
     ($('rev-filtro') as HTMLSelectElement).addEventListener('change', pintarLista);
     ($('rev-cliente') as HTMLSelectElement).addEventListener('change', pintarLista);
-    ($('f-tipo') as HTMLSelectElement).addEventListener('change', (e) => opcionesGrupo((e.target as HTMLSelectElement).value, null));
-    for (const id of ['f-total', 'f-ret-cuota', 'f-ret-pct']) $(id).addEventListener('input', comprobarCuadre);
-    $('f-sin-iva').addEventListener('change', comprobarCuadre);
+    ($('f-tipo') as HTMLSelectElement).addEventListener('change', (e) => { delete $('f-grupo').dataset.tocado; opcionesGrupo((e.target as HTMLSelectElement).value, null); pintarNombres(); aplicarFicha('tipo'); });
+    for (const [id, c] of [['f-total', 'total'], ['f-ret-cuota', 'retCuota'], ['f-ret-pct', 'retPct']] as const) {
+      $(id).addEventListener('input', () => calcular(c));
+      $(id).addEventListener('change', () => calcular(c, undefined, true));
+    }
+    $('f-sin-iva').addEventListener('change', () => calcular('sinIva'));
     $('f-rect').addEventListener('change', () => { mostrarRect(); pintarEstado(); });
     $('f-actividad').addEventListener('change', () => { const a = actividadSeleccionada(); ($('f-exenta') as HTMLInputElement).checked = !!a?.exenta; comprobarCuadre(); });
     $('f-exenta').addEventListener('change', () => void guardarExenta());
     $('f-nif').addEventListener('input', comprobarCuadre);
+    $('f-nif').addEventListener('change', () => aplicarFicha('nif'));
+    // Al elegir un nombre de la lista (evento sin inputType, o insertReplacementText en Firefox) o al salir del campo.
+    $('f-nombre').addEventListener('input', (e) => { const t = (e as InputEvent).inputType; if (!t || t === 'insertReplacementText') aplicarFicha('nombre'); });
+    $('f-nombre').addEventListener('change', () => aplicarFicha('nombre'));
+    $('f-grupo').addEventListener('change', () => { $('f-grupo').dataset.tocado = '1'; });
     for (const id of ['f-numero', 'f-fecha', 'f-nombre']) $(id).addEventListener('input', pintarEstado);
     for (const id of ['f-tipo', 'f-grupo']) $(id).addEventListener('change', comprobarCuadre);
     $('rev-mas-linea').addEventListener('click', () => { const ls = leerFormulario().lineas || []; if (ls.length < 4) pintarLineas([...ls, { base: null, pct: null, cuota: null }]); });
