@@ -187,6 +187,7 @@ Avisos del recuadro de arriba del área de clientes. `cliente_id` NULL = general
   - **Quién escribe:** n8n (`Lectura de facturas`), con la service role.
   - **Quién lee:** el cliente lee las de sus facturas (tabla del portal) y el admin, todas.
 - **Revisión (2026-11-17)**: el equipo decide en `/portal/revision` (página solo para admins).
+- **Autocompletar y calcular (2026-12-30)**: en `/portal/revision`, `src/lib/fichaTercero.ts` propone cuenta o grupo, IVA y retención según la última factura revisada de ese NIF o nombre (sale de `facturas_lectura`, sin tabla propia) y `src/lib/importesFactura.ts` calcula base, cuotas y total. Al escribir base, IVA o retención cambia siempre el total (con aviso si no es el leído); la base solo se calcula desde el total si está vacía o la había puesto el cálculo. `src/lib/leerFacturas.ts` es el botón «Leer facturas nuevas» de `/portal/impuestos`, `/portal/revision-impuestos` y `/portal/equipo`.
   - **Columnas:** `decision` (`contabilizar` o `no_contabilizar`), `motivo_no` y `motivo_detalle` (los ve el cliente), `datos_revisados` (correcciones; si es null valen `datos`), `grupo` (grupo de gastos o ingresos de Cegid), `cegid` (empresa, ejercicio, registro) y `error_cegid`.
   - **Escritura:** los admins pueden hacer `update` (política "admin revisa las lecturas").
   - **Contabilización:** n8n (`Contabilizar en Cegid`) mete las de `decision = contabilizar`.

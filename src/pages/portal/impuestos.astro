@@ -30,9 +30,11 @@ export const prerender = true;
         <div>
           <h1>Dashboard</h1>
           <p class="pi-sub" id="pi-sub"></p>
+          <p class="pi-sub" id="pi-leer-msg" role="status" hidden></p>
         </div>
         <div class="pi-controles">
           <label>Campaña<select id="pi-campana"></select></label>
+          <button type="button" id="pi-leer" class="pi-btn-sec">Leer facturas nuevas</button>
           <button type="button" id="pi-recargar" class="pi-btn-sec">Actualizar</button>
           <a class="pi-btn-sec" href="https://www.notion.so/432d087edfc981bdbe14ca1cff2f5c7c" target="_blank" rel="noopener">Abrir en Notion</a>
         </div>
@@ -146,6 +148,7 @@ export const prerender = true;
 
 <script>
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
+  import { botonLeerFacturas } from '../../lib/leerFacturas';
 
   type Modelo = { estado: string; importe: number | null; pago: string; notas: string };
   type Cliente = { nombre: string; nif: string; tipo: string; plan: string; campana: string; periodo: string; estado: string; limite: string; confirmadas: string;
@@ -313,6 +316,7 @@ export const prerender = true;
     $('pi-campana').addEventListener('change', pintar);
     $('pi-f-modelo').addEventListener('change', pintar);
     $('pi-f-estado').addEventListener('change', pintar);
+    botonLeerFacturas(supabase, $<HTMLButtonElement>('pi-leer'), $('pi-leer-msg'), () => { cargar().catch(() => {}); });
     $('pi-recargar').addEventListener('click', () => { cargar().catch(mostrarError); });
     try { await cargar(); $('pi-cargando').hidden = true; $('pi-app').hidden = false; } catch (e) { mostrarError(e); }
   }

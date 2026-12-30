@@ -28,6 +28,8 @@ export const prerender = true;
           <button type="button" class="eq-tab" data-modulo="modelos" role="tab">Modelos</button>
         </nav>
         <span class="eq-enlaces">
+          <span id="eq-leer-msg" role="status" hidden></span>
+          <button type="button" id="eq-leer" class="eq-leer">Leer facturas nuevas</button> ·
           <a href="/portal/revision" data-astro-reload>Revisión de facturas</a> ·
           <a href="/portal/revision-impuestos" data-astro-reload>Revisión de impuestos</a> ·
           <a href="/portal/impuestos" data-astro-reload>Dashboard</a> ·
@@ -96,6 +98,9 @@ export const prerender = true;
   .eq-tab.is-active { color: var(--accent); border-bottom-color: var(--accent); }
   .eq-enlaces { font-size: 0.82rem; color: var(--ink-soft); }
   .eq-enlaces a { color: var(--accent); }
+  .eq-leer { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  .eq-leer:disabled { opacity: 0.5; cursor: default; }
+  #eq-leer-msg { margin-right: 0.6rem; }
   /* Anchos de las columnas: --c1, --c2 y --c4 los cambian los separadores (se guardan en localStorage, «eq-anchos») */
   .eq-cols { display: grid; grid-template-columns: var(--c1, 220px) 10px var(--c2, 210px) 10px minmax(0, 1fr) 10px var(--c4, minmax(320px, 34%)); gap: 0; height: calc(100vh - 190px); min-height: 560px; }
   .eq-sep { cursor: col-resize; position: relative; touch-action: none; }
@@ -155,6 +160,7 @@ export const prerender = true;
 
 <script>
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
+  import { botonLeerFacturas } from '../../lib/leerFacturas';
 
   type Cliente = { id: string; nombre: string | null; tipo_persona: string | null };
   type Subida = { id: number; referencia: string | null; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null;
@@ -601,6 +607,7 @@ export const prerender = true;
     catch (e) { $('eq-cargando').innerHTML = '<p>No se han podido cargar los datos: ' + esc((e as Error).message) + '</p>'; return; }
     $('eq-cargando').hidden = true; $('eq-app').hidden = false;
     enlazar(); pintar();
+    botonLeerFacturas(supabase, $('eq-leer') as HTMLButtonElement, $('eq-leer-msg'), () => { cargar().then(pintar).catch(() => {}); });
   }
   void iniciar();
 </script>
