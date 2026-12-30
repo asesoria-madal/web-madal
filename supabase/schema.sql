@@ -2039,3 +2039,85 @@ create table if not exists aceptaciones_presupuesto (
 alter table aceptaciones_presupuesto enable row level security;
 grant all on aceptaciones_presupuesto to service_role;
 alter table traspasos_nuevos add column if not exists aceptacion_id uuid;
+
+-- ---------------------------------------------------------------------------
+-- 2026-12-30 (Edurne): bancos de las sociedades (/portal/bancos). EJECUTADO por n8n el 30-12-2026.
+-- ---------------------------------------------------------------------------
+-- El equipo lee el Excel del banco, revisa la propuesta de asiento de cada movimiento y n8n («Bancos en Cegid») lo mete en
+-- la serie de tesorería. Solo administradores: el cliente no ve nada de esto (solo sus extractos, en facturas_subidas).
+-- banco_cuentas: cada cuenta del cliente y su subcuenta 572 de Cegid.
+create table if not exists banco_cuentas (
+  id bigint generated always as identity primary key,
+  cliente_id text not null references clientes (id) on delete cascade on update cascade,
+  nombre text not null,
+  iban text,
+  subcuenta text not null,
+  creado_at timestamptz not null default now(),
+  unique (cliente_id, subcuenta)
+);
+-- banco_plantillas: qué es cada columna en el Excel de cada banco. firma = los títulos de las columnas juntos; así vale para
+-- cualquier cliente con el mismo banco, y si un cliente lo descarga de otra manera, es otra plantilla.
+create table if not exists banco_plantillas (
+  firma text primary key,
+  nombre text,
+  columnas jsonb not null,
+  actualizado_at timestamptz not null default now()
+);
+-- banco_reglas: «si el concepto contiene este texto, a esta cuenta». cliente_id null = para todos los clientes.
+-- signo: -1 cargos, 1 abonos. cuenta: la subcuenta entera en las de un cliente; tres o cuatro cifras en las generales.
+create table if not exists banco_reglas (
+  id bigint generated always as identity primary key,
+  cliente_id text references clientes (id) on delete cascade on update cascade,
+  texto text not null,
+  signo smallint,
+  cuenta text not null,
+  creado_at timestamptz not null default now()
+);
+create unique index if not exists banco_reglas_unica on banco_reglas (coalesce(cliente_id, ''), texto, coalesce(signo, 0));
+-- banco_movimientos: clave evita repetirlos al subir extractos que se solapan. importe con el signo del banco.
+--   decision: null = por revisar · contabilizar · no_contabilizar · ya_estaba (alguien lo había metido a mano en Cegid)
+--   lineas: contrapartidas [{ cuenta, importe, registro, numero, nombre, cuenta_nombre }]; suman el importe.
+--   reservado_at: n8n lo está metiendo (evita que dos personas lo metan a la vez). cegid: { ejercicio, serie, documento, registro }.
+create table if not exists banco_movimientos (
+  id bigint generated always as identity primary key,
+  cuenta_id bigint not null references banco_cuentas (id) on delete cascade,
+  cliente_id text not null references clientes (id) on delete cascade on update cascade,
+  extracto_id bigint references facturas_subidas (id) on delete set null,
+  fecha date not null,
+  fecha_valor date,
+  concepto text not null default '',
+  importe numeric(14, 2) not null,
+  saldo numeric(14, 2),
+  orden int not null,
+  clave text not null,
+  decision text,
+  motivo text,
+  lineas jsonb,
+  cegid jsonb,
+  error_cegid text,
+  reservado_at timestamptz,
+  contabilizado_at timestamptz,
+  revisado_at timestamptz,
+  revisado_por text,
+  creado_at timestamptz not null default now(),
+  unique (cuenta_id, clave)
+);
+create index if not exists banco_movimientos_cliente on banco_movimientos (cliente_id, fecha);
+alter table banco_cuentas enable row level security;
+alter table banco_plantillas enable row level security;
+alter table banco_reglas enable row level security;
+alter table banco_movimientos enable row level security;
+grant all on banco_cuentas, banco_plantillas, banco_reglas, banco_movimientos to service_role;
+grant select, insert, update, delete on banco_cuentas, banco_plantillas, banco_reglas, banco_movimientos to authenticated;
+drop policy if exists "admin gestiona cuentas de banco" on banco_cuentas;
+create policy "admin gestiona cuentas de banco" on banco_cuentas for all
+  using (auth.uid() in (select auth_user_id from portal_admins)) with check (auth.uid() in (select auth_user_id from portal_admins));
+drop policy if exists "admin gestiona plantillas de banco" on banco_plantillas;
+create policy "admin gestiona plantillas de banco" on banco_plantillas for all
+  using (auth.uid() in (select auth_user_id from portal_admins)) with check (auth.uid() in (select auth_user_id from portal_admins));
+drop policy if exists "admin gestiona reglas de banco" on banco_reglas;
+create policy "admin gestiona reglas de banco" on banco_reglas for all
+  using (auth.uid() in (select auth_user_id from portal_admins)) with check (auth.uid() in (select auth_user_id from portal_admins));
+drop policy if exists "admin gestiona movimientos de banco" on banco_movimientos;
+create policy "admin gestiona movimientos de banco" on banco_movimientos for all
+  using (auth.uid() in (select auth_user_id from portal_admins)) with check (auth.uid() in (select auth_user_id from portal_admins));
