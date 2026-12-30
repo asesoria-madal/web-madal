@@ -6,7 +6,7 @@
 // Los importes van siempre con el signo del banco: un pago es negativo y un cobro, positivo. Un pendiente también: una factura
 // recibida de 100 € está pendiente por -100, y un abono de un proveedor, por +100.
 import { normal } from './bancoExtracto';
-export type Linea = { cuenta: string; importe: number; registro?: string; numero?: string; fecha?: string; nombre?: string; cuenta_nombre?: string };
+export type Linea = { cuenta: string; importe: number; registro?: string; numero?: string; fecha?: string; total?: number; nombre?: string; cuenta_nombre?: string };
 export type Pendiente = { cuenta: string; nombre: string; registro: string; numero: string; fecha: string; importe: number };
 export type Regla = { id: number; cliente_id: string | null; texto: string; signo: number | null; cuenta: string };
 export type Mov = { id: number; fecha: string; concepto: string; importe: number };
@@ -56,7 +56,7 @@ function combinacion(ps: Pendiente[], importe: number): Pendiente[] | null | 'va
   for (let m = 1; m < 1 << l.length && ok.length < 2; m++) { let s = 0; for (let i = 0; i < l.length; i++) if (m >> i & 1) s += cent(l[i].importe); if (s === obj) ok.push(m); }
   return ok.length === 1 ? l.filter((_, i) => ok[0] >> i & 1) : ok.length ? 'varias' : null;
 }
-const lineaDe = (p: Pendiente): Linea => ({ cuenta: p.cuenta, importe: p.importe, registro: p.registro, numero: p.numero, fecha: p.fecha, nombre: p.nombre });
+const lineaDe = (p: Pendiente): Linea => ({ cuenta: p.cuenta, importe: p.importe, registro: p.registro, numero: p.numero, fecha: p.fecha, total: p.importe, nombre: p.nombre });
 export const textoRegla = (concepto: string) => normal(concepto).split(' ').filter((p) => !/\d/.test(p)).slice(0, 5).join(' ');
 const coincide = (r: Regla, m: Pick<Mov, 'importe'>, c: string) => (!r.signo || Math.sign(m.importe) === r.signo) && !!normal(r.texto) && ` ${c} `.includes(` ${normal(r.texto)} `);
 
@@ -67,7 +67,9 @@ function una(m: Mov, ctx: Contexto, libres: Pendiente[], propio: Set<string>): P
   // Un cargo paga pendientes negativos y un abono cobra positivos.
   const mios = libres.filter((p) => Math.sign(p.importe) === Math.sign(m.importe));
   // La más cercana en fecha; segura si es la única o la siguiente queda al menos 10 días más lejos (alquileres iguales cada mes).
-  const cercana = (l: Pendiente[]) => { const o = [...l].sort((a, b) => dias(a.fecha, m.fecha) - dias(b.fecha, m.fecha)); return { p: o[0], segura: o.length === 1 || dias(o[1].fecha, m.fecha) - dias(o[0].fecha, m.fecha) >= 10 }; };
+  // Lo normal es pagar después de la factura: los días de una factura posterior al pago cuentan el triple.
+  const lejos = (p: Pendiente) => dias(p.fecha, m.fecha) * (p.fecha > m.fecha ? 3 : 1);
+  const cercana = (l: Pendiente[]) => { const o = [...l].sort((a, b) => lejos(a) - lejos(b)); return { p: o[0], segura: o.length === 1 || lejos(o[1]) - lejos(o[0]) >= 10 }; };
   const regla = ctx.reglas.filter((r) => coincide(r, m, c)).sort((a, b) => Number(!!b.cliente_id) - Number(!!a.cliente_id) || b.texto.length - a.texto.length)[0];
   const cuentaRegla = regla && completar(regla.cuenta, ctx.digitos);
   const suyo = (p: Pendiente) => (regla && esTercero(regla.cuenta) ? p.cuenta === cuentaRegla : saleNombre(c, p.nombre, propio));
@@ -109,6 +111,15 @@ export function proponer(movs: Mov[], ctx: Contexto): Map<number, Propuesta> {
     if (i >= 0) { const [a] = enCegid.splice(i, 1); out.set(m.id, { color: 'gris', motivo: `Parece que ya está en Cegid (asiento ${a.registro})`, lineas: [], registro: a.registro }); }
   }
   for (const m of orden) { if (out.has(m.id)) continue; const p = una(m, ctx, libres, propio); if (p.color === 'verde') { out.set(m.id, p); quitar(p); } }
+  // Una factura pagada en dos veces (60 % y 40 %): dos movimientos sin aclarar que suman justo lo pendiente. Solo si no hay dos parejas posibles.
+  const sueltos = orden.filter((m) => { if (out.has(m.id)) return false; const p = una(m, ctx, libres, propio); return p.color === 'roja' || p.motivo.startsWith('Solo coincide'); });
+  for (const f of [...libres]) {
+    const ps: [Mov, Mov][] = [];
+    sueltos.forEach((a, i) => { for (const b of sueltos.slice(i + 1)) if (!out.has(a.id) && !out.has(b.id) && Math.sign(a.importe) === Math.sign(f.importe) && Math.sign(b.importe) === Math.sign(f.importe) && cent(a.importe) + cent(b.importe) === cent(f.importe)) ps.push([a, b]); });
+    if (ps.length !== 1) continue;
+    const [a, b] = ps[0]; for (const [m, otro] of [[a, b], [b, a]]) out.set(m.id, { color: 'naranja', motivo: `Puede ser un pago parcial: con el del ${otro.fecha.slice(0, 10).split('-').reverse().join('-')} suma justo esta factura`, lineas: [{ ...lineaDe(f), importe: m.importe }] });
+    libres = libres.filter((x) => x !== f);
+  }
   for (const m of orden) { if (out.has(m.id)) continue; const p = una(m, ctx, libres, propio); out.set(m.id, p); quitar(p); }
   return out;
 }

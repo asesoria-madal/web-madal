@@ -294,7 +294,14 @@ export const prerender = true;
   const nombreCuenta = (l: Linea) => nombres.get(l.cuenta) || l.cuenta_nombre || l.nombre || '';
   // La fecha de la factura se guarda con el asiento: al contabilizarlo, la factura deja de estar entre las pendientes.
   const fechaFra = (l: Linea) => { const p = datos?.pendientes.find((x) => x.cuenta === l.cuenta && x.registro === l.registro); return l.fecha || (p && (fechasReales.get(`${p.ejercicio}/${p.registro}`) || p.fecha)) || ''; };
-  const fraDe = (l: Linea) => `fra. ${l.numero || 'sin número'}${fechaFra(l) ? ' del ' + dma(fechaFra(l)) : ''}`;
+  const totalFra = (l: Linea) => l.total ?? datos?.pendientes.find((x) => x.cuenta === l.cuenta && x.registro === l.registro)?.importe;
+  const fraDe = (l: Linea) => `fra. ${l.numero || 'sin número'}${fechaFra(l) ? ' del ' + dma(fechaFra(l)) : ''}${totalFra(l) !== undefined ? ' · ' + eur(Math.abs(totalFra(l)!)) : ''}`;
+  // Movimiento de un proveedor o cliente que no cuadra con ninguna factura: se enseñan las que tiene pendientes, para comparar.
+  const susPendientes = (m: Mov, ls: Linea[]) => {
+    if (!datos || m.contabilizado_at || ls.length !== 1 || ls[0].registro) return '';
+    const l = datos.pendientes.filter((p) => p.cuenta === ls[0].cuenta).map((p) => fraDe({ cuenta: p.cuenta, importe: p.importe, registro: p.registro, numero: p.numero }));
+    return l.length ? `<span class="motivo">Pendientes suyas: ${esc(l.slice(0, 4).join('; '))}${l.length > 4 ? ` y ${l.length - 4} más` : ''}</span>` : '';
+  };
   function pintar() {
     const mios = deLaCuenta(), c = cuentas.find((x) => x.id === cuentaId());
     const cuantos = (k: string) => mios.filter((m) => !k || estadoDe(m) === k).length;
@@ -330,7 +337,7 @@ export const prerender = true;
       return `<tr data-mov="${m.id}"${puede ? ' class="editable" title="Doble clic para cambiar la contrapartida"' : ''}><td>${puede ? `<input type="checkbox" data-marca="${m.id}" ${marcados.has(m.id) ? 'checked' : ''} aria-label="Seleccionar" />` : ''}</td>
         <td><span class="bc-punto ${e === 'error' ? 'roja' : ['verde', 'naranja', 'roja'].includes(e) ? e : ''}"></span></td><td class="fecha">${dma(m.fecha)}</td><td>${esc(m.concepto)}</td>
         <td class="num ${m.importe < 0 ? 'neg' : ''}">${eur(m.importe)}</td><td class="num">${eur(m.saldo)}</td>
-        <td>${casilla}</td><td>${asiento}<span class="motivo">${nota}</span>${m.error_cegid && !m.contabilizado_at ? `<span class="motivo error">${esc(m.error_cegid)}</span>` : ''}</td><td>${accion}</td></tr>`
+        <td>${casilla}</td><td>${asiento}<span class="motivo">${nota}</span>${susPendientes(m, ls)}${m.error_cegid && !m.contabilizado_at ? `<span class="motivo error">${esc(m.error_cegid)}</span>` : ''}</td><td>${accion}</td></tr>`
         + (abierto === m.id ? `<tr><td colspan="9" class="bc-ed" id="bc-ed"></td></tr>` : '');
     }).join('');
     const vuelve = enCp && tb.querySelector<HTMLInputElement>(`[data-cp="${enCp.id}"]`);
@@ -466,7 +473,7 @@ export const prerender = true;
       // Si esa subcuenta tiene una sola factura pendiente por este importe, es la que se paga.
       const usadas = new Set(movs.filter((x) => x !== m && !x.contabilizado_at).flatMap((x) => (x.lineas || []).map((l) => l.cuenta + l.registro)));
       const f = (datos?.pendientes || []).filter((p) => p.cuenta === c && cent(p.importe) === cent(m.importe) && !usadas.has(c + p.registro));
-      lineas = [{ cuenta: c, importe: m.importe, nombre: nombres.get(c), ...(f.length === 1 ? { registro: f[0].registro, numero: f[0].numero, fecha: fechasReales.get(`${f[0].ejercicio}/${f[0].registro}`) || f[0].fecha } : {}) }];
+      lineas = [{ cuenta: c, importe: m.importe, nombre: nombres.get(c), ...(f.length === 1 ? { registro: f[0].registro, numero: f[0].numero, fecha: fechasReales.get(`${f[0].ejercicio}/${f[0].registro}`) || f[0].fecha, total: f[0].importe } : {}) }];
     }
     const { error } = await supabase!.from('banco_movimientos').update({ lineas, decision: null, motivo: null, error_cegid: null, revisado_at: new Date().toISOString(), revisado_por: quien }).eq('id', m.id).is('contabilizado_at', null);
     if (error) malas.set(m.id, { valor, texto: 'No se ha guardado: ' + error.message });
@@ -734,7 +741,7 @@ export const prerender = true;
     });
     tabla.addEventListener('input', (e) => {
       const x = e.target as HTMLInputElement, l = borrador[Number(x.dataset.l)]; if (!l || !x.dataset.campo) return;
-      if (x.dataset.campo === 'cuenta') { l.cuenta = x.value.trim(); delete l.registro; delete l.numero; delete l.fecha; delete l.nombre; }
+      if (x.dataset.campo === 'cuenta') { l.cuenta = x.value.trim(); delete l.registro; delete l.numero; delete l.fecha; delete l.total; delete l.nombre; }
       else if (x.dataset.campo === 'importe') l.importe = leerImporte(x.value) ?? 0; else l.cuenta_nombre = x.value;
       comprobarEditor();
     });
@@ -749,7 +756,7 @@ export const prerender = true;
         const resto = cent(m.importe) - borrador.reduce((s, l) => s + cent(l.importe), 0);
         // Si el movimiento no llega para toda la factura, es un pago parcial por lo que queda.
         const v = Math.sign(p.importe) === Math.sign(resto) && Math.abs(resto) < Math.abs(cent(p.importe)) ? resto / 100 : p.importe;
-        borrador.push({ cuenta: p.cuenta, importe: v, registro: p.registro, numero: p.numero, fecha: fechasReales.get(`${p.ejercicio}/${p.registro}`) || p.fecha, nombre: p.nombre }); pintarEditor();
+        borrador.push({ cuenta: p.cuenta, importe: v, registro: p.registro, numero: p.numero, fecha: fechasReales.get(`${p.ejercicio}/${p.registro}`) || p.fecha, total: p.importe, nombre: p.nombre }); pintarEditor();
       }
     });
     // Extractos
