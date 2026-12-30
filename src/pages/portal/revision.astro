@@ -92,6 +92,8 @@ export const prerender = true;
             <label id="l-grupo">Grupo de gastos<select id="f-grupo"></select></label>
             <!-- Edurne, 2026-12-30: subcuenta concreta en las sociedades (src/lib/subcuenta.ts). -->
             <label id="l-subcuenta" class="ancho" hidden>Subcuenta<input id="f-subcuenta" inputmode="decimal" autocomplete="off" placeholder="62300001 o 623.1"><span id="t-subcuenta" class="rev-sub" role="status"></span></label>
+            <!-- Si la subcuenta no existe en Cegid, n8n la crea con este nombre; sin nombre, da error (así una errata no crea cuentas). -->
+            <label id="l-subcuenta-nombre" class="ancho" hidden>Nombre de la subcuenta, solo si es nueva<input id="f-subcuenta-nombre" maxlength="30" autocomplete="off" placeholder="Si no existe en Cegid, se crea con este nombre"></label>
             <label class="ancho">Proveedor<input id="f-nombre" list="f-nombres" autocomplete="off"></label>
             <datalist id="f-nombres"></datalist>
             <label>NIF<input id="f-nif" autocomplete="off"></label>
@@ -277,6 +279,8 @@ export const prerender = true;
     numero?: string | null; fecha?: string | null; fecha_contable?: string | null; nota_fecha?: string; aviso?: string; lineas?: Linea[];
     base?: number | null; cuota_iva?: number | null; retencion?: { pct: number; cuota: number } | null; total?: number | null; sin_iva?: string; vies?: { valido: boolean; nombre?: string | null };
     duplicada_ok?: boolean; plantilla?: string;
+    // Nombre para crear en Cegid la subcuenta de `grupo` si no existe (sociedades, 2026-12-30).
+    subcuenta_nueva?: string;
     // Rectificativa o abono (2026-12-13): número y fecha de la factura que rectifica. Contabilizar en Cegid la marca como tal.
     rectificativa?: { numero?: string | null; fecha?: string | null };
     // Actividad de Cegid (2026-12-13), si el equipo la cambia aquí; si no, la que eligió el cliente o la principal.
@@ -390,6 +394,13 @@ export const prerender = true;
     if (sl) sel.insertAdjacentHTML('beforeend', '<option value="" data-sub="1">Escribir otra subcuenta…</option>');
     sel.value = valor && lista[valor] ? valor : '';
     $('l-subcuenta').hidden = true; $<HTMLInputElement>('f-subcuenta').value = ''; $('t-subcuenta').textContent = '';
+    $<HTMLInputElement>('f-subcuenta-nombre').value = ''; pintarNombreSubcuenta();
+  }
+  // El nombre se pide con una subcuenta de 8 cifras que todavía no se ha usado en una factura contabilizada de este cliente.
+  function pintarNombreSubcuenta() {
+    const c = $<HTMLSelectElement>('f-grupo').value;
+    const probada = filas.some((f) => f.contabilizado_at && f.grupo === c && f.facturas_subidas?.cliente_id === actual?.facturas_subidas?.cliente_id);
+    $('l-subcuenta-nombre').hidden = !esSociedad(actual) || !/^\d{8}$/.test(c) || probada;
   }
   const nombreSubcuenta = (c: string) => ({ ...CUENTAS_GASTO, ...CUENTAS_INGRESO }[c.slice(0, 3)] || 'Cuenta') + ' (subcuenta)';
   function escribirSubcuenta() {
@@ -401,11 +412,12 @@ export const prerender = true;
         const o = new Option(`${r.cuenta} · ${nombreSubcuenta(r.cuenta)}`, r.cuenta); o.dataset.escrita = '1'; sel.add(o);
       }
       sel.value = r.cuenta;
-      $('t-subcuenta').textContent = `Se contabilizará en la ${r.cuenta}. Tiene que existir en la empresa de Cegid.`;
+      $('t-subcuenta').textContent = `Se contabilizará en la ${r.cuenta}. Si todavía no existe en Cegid, ponle nombre y se creará.`;
     } else {
       sel.selectedIndex = [...sel.options].findIndex((o) => o.dataset.sub === '1');
       $('t-subcuenta').textContent = txt.trim() ? r.error : '';
     }
+    pintarNombreSubcuenta();
     comprobarCuadre();
   }
 
@@ -508,6 +520,7 @@ export const prerender = true;
       cuota_iva: lineas.length ? Math.round(lineas.reduce((s, l) => s + (l.cuota || 0), 0) * 100) / 100 : null,
       retencion: retCuota ? { pct: retPct || 0, cuota: Math.abs(retCuota) } : null, total: num(($('f-total') as HTMLInputElement).value),
       sin_iva: ($('f-sin-iva') as HTMLSelectElement).value || undefined,
+      subcuenta_nueva: (!$('l-subcuenta-nombre').hidden && $<HTMLInputElement>('f-subcuenta-nombre').value.trim()) || undefined,
       duplicada_ok: ($('f-dup-ok') as HTMLInputElement).checked || undefined,
       actividad: actsDe(actual).length > 1 ? Number(($('f-actividad') as HTMLSelectElement).value) || undefined : undefined,
       rectificativa: ($('f-rect') as HTMLInputElement).checked
@@ -776,6 +789,7 @@ export const prerender = true;
     if (!grupo && d.tipo !== 'emitida') { const txt = `${t.nombre || ''}`; grupo = ((sl ? PALABRAS_SL : PALABRAS).find(([re]) => re.test(txt)) || [])[1] || ''; }
     if (!grupo && d.tipo === 'emitida') grupo = sl ? '705' : '01';
     opcionesGrupo(d.tipo === 'emitida' ? 'emitida' : 'recibida', grupo);
+    if (!$('l-subcuenta-nombre').hidden) $<HTMLInputElement>('f-subcuenta-nombre').value = d.subcuenta_nueva || '';
     pintarNombres();
     comprobarCuadre();
     $('rev-ficha').hidden = true;
@@ -1184,6 +1198,7 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
       $('f-grupo').dataset.tocado = '1';
       const escribir = $<HTMLSelectElement>('f-grupo').selectedOptions[0]?.dataset.sub === '1';
       $('l-subcuenta').hidden = !escribir;
+      $<HTMLInputElement>('f-subcuenta-nombre').value = ''; pintarNombreSubcuenta();
       if (escribir) { $<HTMLInputElement>('f-subcuenta').value = ''; $('t-subcuenta').textContent = ''; $('f-subcuenta').focus(); }
     });
     $('f-subcuenta').addEventListener('input', escribirSubcuenta);
