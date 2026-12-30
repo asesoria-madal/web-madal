@@ -6,7 +6,7 @@
 // Los importes van siempre con el signo del banco: un pago es negativo y un cobro, positivo. Un pendiente también: una factura
 // recibida de 100 € está pendiente por -100, y un abono de un proveedor, por +100.
 import { normal } from './bancoExtracto';
-export type Linea = { cuenta: string; importe: number; registro?: string; numero?: string; nombre?: string; cuenta_nombre?: string };
+export type Linea = { cuenta: string; importe: number; registro?: string; numero?: string; fecha?: string; nombre?: string; cuenta_nombre?: string };
 export type Pendiente = { cuenta: string; nombre: string; registro: string; numero: string; fecha: string; importe: number };
 export type Regla = { id: number; cliente_id: string | null; texto: string; signo: number | null; cuenta: string };
 export type Mov = { id: number; fecha: string; concepto: string; importe: number };
@@ -56,7 +56,7 @@ function combinacion(ps: Pendiente[], importe: number): Pendiente[] | null | 'va
   for (let m = 1; m < 1 << l.length && ok.length < 2; m++) { let s = 0; for (let i = 0; i < l.length; i++) if (m >> i & 1) s += cent(l[i].importe); if (s === obj) ok.push(m); }
   return ok.length === 1 ? l.filter((_, i) => ok[0] >> i & 1) : ok.length ? 'varias' : null;
 }
-const lineaDe = (p: Pendiente): Linea => ({ cuenta: p.cuenta, importe: p.importe, registro: p.registro, numero: p.numero, nombre: p.nombre });
+const lineaDe = (p: Pendiente): Linea => ({ cuenta: p.cuenta, importe: p.importe, registro: p.registro, numero: p.numero, fecha: p.fecha, nombre: p.nombre });
 export const textoRegla = (concepto: string) => normal(concepto).split(' ').filter((p) => !/\d/.test(p)).slice(0, 5).join(' ');
 const coincide = (r: Regla, m: Pick<Mov, 'importe'>, c: string) => (!r.signo || Math.sign(m.importe) === r.signo) && !!normal(r.texto) && ` ${c} `.includes(` ${normal(r.texto)} `);
 
