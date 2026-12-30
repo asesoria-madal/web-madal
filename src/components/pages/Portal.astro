@@ -317,10 +317,21 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           <!-- Informes (2026-11-21): los calcula n8n ("Informes del portal") con los datos de Cegid al pedirlos. -->
           <section class="app-panel app-panel-ancho" data-panel="informes" hidden>
             <h2>{t.informes.title}</h2>
-            <p id="inf-intro" data-sl={t.informes.introSl} data-autonomo={t.informes.introAutonomo}>{t.informes.intro}</p>
             <!-- Banco (Edurne, 2026-12-19): solo sociedades, si el último movimiento de banco contabilizado tiene más de 2 meses. -->
             <p id="inf-banco" class="pf-aviso" hidden><span id="inf-banco-txt"></span> <button type="button" id="inf-banco-ir" class="portal-link-btn">{t.informes.bancoBoton}</button></p>
             <p id="inf-sin-conta" class="pf-estado" hidden>{t.informes.sinConta}</p>
+            <div class="mf-tabs" role="tablist">
+              <button type="button" class="inf-tab pf-tab is-active" data-inf-vista="tablero" role="tab" data-sl={t.tablero.tab} data-autonomo={t.tablero.tabAutonomo}>{t.tablero.tab}</button>
+              <button type="button" class="inf-tab pf-tab" data-inf-vista="informes" role="tab">{t.tablero.tabInformes}</button>
+            </div>
+            <!-- Tablero (2026-12-30): gráficos de ingresos, gastos y beneficio; lo pinta src/scripts/portalTablero.ts al abrir la pestaña. -->
+            <div id="inf-vista-tablero">
+              <p class="tb-intro">{t.tablero.intro}</p>
+              <p id="tb-estado" class="pf-estado" aria-live="polite"></p>
+              <div id="tb-raiz" class="tb"></div>
+            </div>
+            <div id="inf-vista-informes" hidden>
+            <p id="inf-intro" data-sl={t.informes.introSl} data-autonomo={t.informes.introAutonomo}>{t.informes.intro}</p>
             <form id="inf-form" class="inf-form">
               <label>{t.informes.informe}<select id="inf-tipo"></select></label>
               <label id="inf-l-desde">{t.informes.desde}<input type="date" id="inf-desde" required /></label>
@@ -337,6 +348,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
               </div>
               <div class="mf-tabla-caja"><table class="mf-tabla inf-tabla"><thead><tr id="inf-cols"></tr></thead><tbody id="inf-filas"></tbody></table></div>
               <p id="inf-notas" class="pf-aviso"></p>
+            </div>
             </div>
           </section>
 
@@ -693,6 +705,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   import type { Session } from '@supabase/supabase-js';
   import { iniciarLaboral } from '../../scripts/portalLaboral';
   import { renderAvisos } from '../../scripts/portalAvisos';
+  import { pintarTablero, type DatosTablero } from '../../scripts/portalTablero';
 
   // Textos que necesita este script (viajan serializados desde el servidor,
   // ya en el idioma de la página) y locale para formatear fechas/importes.
@@ -1682,6 +1695,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       intro.textContent = (tipo === 'autonomo' ? intro.dataset.autonomo : tipo === 'sl' ? intro.dataset.sl : '') || intro.textContent;
       document.querySelectorAll<HTMLElement>('.portada-card-desc[data-autonomo]').forEach((d) => { d.textContent = (tipo === 'autonomo' ? d.dataset.autonomo : d.dataset.sl) || d.textContent; });
       void comprobarBanco(tipo);
+      prepararTablero(tipo);
       const sel = document.getElementById('inf-tipo') as HTMLSelectElement;
       const lista = tipo === 'sl' ? ['pyg', 'balance', 'sumas', 'mayor', 'diario', 'emitidas', 'recibidas'] : ['pyg', 'emitidas', 'recibidas'];
       sel.innerHTML = lista.map((k) => `<option value="${k}">${I.opciones[k]}</option>`).join('');
@@ -1777,6 +1791,52 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       window.print();
       setTimeout(() => document.body.classList.remove('inf-imprimiendo'), 500);
     });
+
+    // --- Tablero (2026-12-30) ---
+    // Se pide a "Informes del portal" (informe=tablero) la primera vez que se abre la pestaña Informes de cada cliente y se guarda
+    // por año mientras dure la página. Años: desde 2026, el primero con contabilidad en Cegid.
+    const tbNav = navLinks.find((l) => l.dataset.panel === 'informes');
+    let tbDatos: Record<string, DatosTablero> = {};
+    let tbPeticion = 0;
+    let tbCargado = false;
+    function prepararTablero(tipo: string | null) {
+      document.querySelectorAll<HTMLElement>('.inf-tab[data-sl]').forEach((b) => { b.textContent = (tipo === 'autonomo' ? b.dataset.autonomo : b.dataset.sl) || ''; });
+      tbDatos = {}; tbCargado = false; tbPeticion++;
+      (document.getElementById('tb-raiz') as HTMLElement).innerHTML = '';
+      if (tbNav?.classList.contains('active')) void abrirTablero();
+    }
+    async function abrirTablero(anio?: number) {
+      const T = I18N.tablero, raiz = document.getElementById('tb-raiz') as HTMLElement, estado = document.getElementById('tb-estado') as HTMLElement;
+      const id = currentClienteId;
+      if (!id || (tbCargado && !anio)) return;
+      const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }), esteAnio = Number(hoy.slice(0, 4));
+      const y = anio || esteAnio, n = ++tbPeticion;
+      tbCargado = true;
+      try {
+        if (!tbDatos[y]) {
+          estado.textContent = T.cargando; raiz.classList.add('tb-cargando');
+          const { data: { session } } = await supabase!.auth.getSession();
+          if (!session) throw new Error('sesión');
+          const r = await fetch(INFORMES_URL + '?' + new URLSearchParams({ informe: 'tablero', desde: y + '-01-01', hasta: y === esteAnio ? hoy : y + '-12-31', cliente: id }).toString(), { headers: { Authorization: `Bearer ${session.access_token}` } });
+          const j = await r.json().catch(() => ({}));
+          if (n !== tbPeticion || id !== currentClienteId) return;
+          if (r.status === 404) { raiz.innerHTML = ''; estado.textContent = T.sinConta; return; }
+          if (!r.ok || !j.tablero) throw new Error(j.error || 'informe');
+          tbDatos[y] = j;
+        }
+        // A principios de año todavía no hay nada contabilizado: se abre el anterior.
+        if (!anio && !tbDatos[y].hayDatos && Number(hoy.slice(5, 7)) <= 3 && y > 2026) { void abrirTablero(y - 1); return; }
+        estado.textContent = '';
+        pintarTablero(raiz, tbDatos[y], T, LOCALE, { empresa: nombreEl.textContent || '', anios: Array.from({ length: esteAnio - 2025 }, (_, i) => esteAnio - i), cambiarAnio: (a) => void abrirTablero(a) });
+      } catch { if (n === tbPeticion) { estado.textContent = T.error; tbCargado = false; } }
+      finally { if (n === tbPeticion) raiz.classList.remove('tb-cargando'); }
+    }
+    tbNav?.addEventListener('click', () => void abrirTablero());
+    document.querySelectorAll<HTMLButtonElement>('.inf-tab').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.inf-tab').forEach((x) => x.classList.toggle('is-active', x === b));
+      for (const v of ['tablero', 'informes']) (document.getElementById('inf-vista-' + v) as HTMLElement).hidden = v !== b.dataset.infVista;
+      if (b.dataset.infVista === 'tablero') void abrirTablero();
+    }));
 
     let adminClientes: ClienteRow[] = [];
 
