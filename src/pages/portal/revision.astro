@@ -86,6 +86,7 @@ export const prerender = true;
           </div>
           <p id="rev-cliente-info" class="rev-sub"></p>
           <div id="rev-avisos"></div>
+          <div id="rev-dup" role="status"></div>
 
           <div class="rev-grid">
             <label>Tipo<select id="f-tipo"><option value="recibida">Recibida (gasto)</option><option value="emitida">Emitida (ingreso)</option></select></label>
@@ -268,6 +269,7 @@ export const prerender = true;
   import { compararFacturas } from '../../lib/duplicadas';
   import { getSupabaseBrowser } from '../../lib/supabaseClient';
   import { recalcular, type CampoImporte, type Importes } from '../../lib/importesFactura';
+  import { leerComoEjemplo } from '../../lib/leerComoEjemplo';
   import { leerSubcuenta } from '../../lib/subcuenta';
   import { FichasTerceros, type FichaTercero, type OrigenFicha } from '../../lib/fichaTercero';
   import { deducirPlantilla } from '../../lib/plantillaLectura';
@@ -288,7 +290,7 @@ export const prerender = true;
   };
   type Fila = {
     factura_id: number; estado: string; motivos: string[]; datos: Datos; datos_revisados: Datos | null; grupo: string | null; decision: string | null;
-    motivo_no: string | null; motivo_detalle: string | null; contabilizado_at: string | null; cegid: Record<string, unknown> | null; error_cegid: string | null; leido_at: string;
+    motivo_no: string | null; motivo_detalle: string | null; contabilizado_at: string | null; cegid: Record<string, unknown> | null; error_cegid: string | null; leido_at: string; revisado_at?: string | null;
     facturas_subidas: { id: number; referencia: string; nombre_archivo: string; carpeta: string | null; storage_path: string | null; drive_file_id: string | null; cliente_id: string; comentario: string | null; actividad: number | null;
       clientes: { nombre: string; tipo_persona: string | null; cegid_empresa_codigo: string | null; idioma: string | null; modelos: string[] | null; email: string | null } | null } | null;
   };
@@ -465,7 +467,7 @@ export const prerender = true;
   function aprenderFicha(f: Fila) {
     if (!f.grupo || f.decision === 'no_contabilizar') return;
     const d = datosDe(f), t = tercero(d), ls = d.lineas || [];
-    fichas.aprender(origenFicha(f, d.tipo), { nif: String(t.nif || ''), nombre: t.nombre || '', grupo: f.grupo, ivaPct: ls.length === 1 && !d.sin_iva ? ls[0].pct : null, sinIva: d.sin_iva || '', retPct: d.retencion?.pct || null, referencia: f.facturas_subidas?.referencia || '' });
+    fichas.aprender(origenFicha(f, d.tipo), { nif: String(t.nif || ''), nombre: t.nombre || '', grupo: f.grupo, ivaPct: ls.length === 1 && !d.sin_iva ? ls[0].pct : null, sinIva: d.sin_iva || '', retPct: d.retencion?.pct || null, referencia: f.facturas_subidas?.referencia || '', facturaId: f.factura_id });
   }
   function pintarNombres() {
     if (!actual) return;
@@ -483,8 +485,8 @@ export const prerender = true;
     if (!f) { aviso.hidden = true; return; }
     const hecho: string[] = [];
     if (!nif.value.trim()) { nif.value = f.nif; hecho.push('NIF ' + f.nif); }
-    // Con el NIF puesto a mano, el nombre de la ficha sustituye al leído, salvo que también se haya escrito a mano.
-    if (f.nombre && nombre.value.trim() !== f.nombre && (!nombre.value.trim() || (por === 'nif' && !nombre.dataset.tocado))) { nombre.value = f.nombre; hecho.push('nombre'); }
+    // El NIF manda: el nombre de la ficha sustituye al leído, salvo que se haya escrito a mano o la factura ya esté corregida.
+    if (f.nombre && nombre.value.trim() !== f.nombre && (!nombre.value.trim() || (!nombre.dataset.tocado && (por === 'nif' || (por === 'abrir' && !actual.datos_revisados))))) { nombre.value = f.nombre; hecho.push('nombre'); }
     if (por !== 'abrir' && !grupo.dataset.tocado && grupo.value !== f.grupo) opcionesGrupo(o.emitida ? 'emitida' : 'recibida', f.grupo);
     if (grupo.value === f.grupo && !actual.grupo && !grupo.dataset.tocado) hecho.push((o.sl ? 'cuenta ' : 'grupo ') + (grupo.selectedOptions[0]?.textContent || f.grupo));
     const linea = $('rev-lineas').querySelector<HTMLElement>('.rev-linea');
@@ -499,8 +501,32 @@ export const prerender = true;
       if (f.retPct && !ret.value.trim() && !$<HTMLInputElement>('f-ret-cuota').value.trim()) { ret.value = txtNum(f.retPct); calcular('retPct'); hecho.push(`retención ${txtNum(f.retPct)} %`); }
     }
     comprobarCuadre();
+    if (por === 'nif' || por === 'nombre') void leerConEjemplo();
     aviso.hidden = !hecho.length;
     aviso.textContent = hecho.length ? `Rellenado como en la última factura de ${f.nombre || f.nif}${f.referencia ? ' (' + f.referencia + ')' : ''}: ${hecho.join(', ')}. Compruébalo con el documento.` : '';
+  }
+
+  // Si faltan el número, la fecha o el total, se buscan en el texto donde estaban en la última factura corregida de ese
+  // proveedor (src/lib/leerComoEjemplo.ts). Con el total y el IVA de la ficha salen la base y la cuota. Solo rellena huecos.
+  async function leerConEjemplo() {
+    const f = actual; if (!f || f.contabilizado_at) return;
+    const val = (id: string) => $<HTMLInputElement>(id).value.trim();
+    const ficha = fichas.porNif(origenFicha(f, $<HTMLSelectElement>('f-tipo').value), val('f-nif'));
+    const ej = ficha?.facturaId ? filas.find((x) => x.factura_id === ficha.facturaId) : null;
+    if (!ej || ej.factura_id === f.factura_id || (val('f-numero') && val('f-fecha') && val('f-total'))) return;
+    const { data } = await supabase!.from('facturas_lectura').select('factura_id, texto').in('factura_id', [f.factura_id, ej.factura_id]);
+    if (actual !== f) return; // mientras tanto se ha abierto otra
+    const texto = (id: number) => String((data || []).find((x) => Number(x.factura_id) === Number(id))?.texto || '');
+    const d = datosDe(ej), v = leerComoEjemplo(texto(ej.factura_id), { numero: d.numero, fecha: d.fecha, total: d.total }, texto(f.factura_id));
+    const hecho: string[] = [];
+    if (v.numero && !val('f-numero')) { $<HTMLInputElement>('f-numero').value = v.numero; hecho.push('nº ' + v.numero); }
+    if (v.fecha && !val('f-fecha')) { $<HTMLInputElement>('f-fecha').value = v.fecha; if (!val('f-fecha-cont')) $<HTMLInputElement>('f-fecha-cont').value = v.fecha; hecho.push('fecha ' + fechaEs(v.fecha)); }
+    if (typeof v.total === 'number' && !val('f-total')) { $<HTMLInputElement>('f-total').value = txtNum(v.total); calcular('total'); hecho.push('total ' + eur(v.total)); }
+    if (!hecho.length) return;
+    comprobarCuadre();
+    const aviso = $('rev-ficha'), ref = ej.facturas_subidas?.referencia || '';
+    aviso.textContent = `${aviso.hidden ? '' : aviso.textContent + ' '}Leído en el mismo sitio que en ${ref}: ${hecho.join(', ')}. Compruébalo con el documento.`;
+    aviso.hidden = false;
   }
 
   function leerFormulario(): Datos {
@@ -686,8 +712,18 @@ export const prerender = true;
     if (Math.abs(calc - (d.total as number)) > 0.02) return false;
     return !fiscal(d).bloqueos.length;
   }
+  // Duplicadas en el momento (Edurne, 2026-12-30): se miran con lo que hay escrito, y la casilla «No es duplicada» sale con el aviso.
+  // Con el intervalo de fechas puede salir como duplicada solo al pulsar: desde entonces la casilla ya no se esconde.
+  let dupAvisada = false;
+  function pintarDuplicadas() {
+    if (!actual) return;
+    const f = actual, dups = f.contabilizado_at ? [] : duplicadas(f, leerFormulario()), segura = dups.some((x) => x.segura);
+    $('rev-dup').innerHTML = dups.length ? `<div class="rev-aviso ${segura ? 'roja' : 'naranja'}"><strong>${segura ? 'Duplicada' : 'Posible duplicada'}</strong>: ${dups.map((x) => esc(x.texto)).join('; ')}. Si no lo es, marca abajo «No es duplicada».</div>` : '';
+    $('l-dup-ok').hidden = !(dups.length || /duplicada/i.test(f.error_cegid || '') || dupAvisada || $<HTMLInputElement>('f-dup-ok').checked);
+  }
   function pintarEstado() {
     if (!actual) return;
+    pintarDuplicadas();
     const pill = $('rev-estado');
     const sit = situacion(actual);
     if (sit.clave !== 'pendientes' && sit.clave !== 'error') { pill.textContent = sit.texto; pill.className = 'rev-pill'; return; }
@@ -749,11 +785,8 @@ export const prerender = true;
     if (f.decision === 'no_contabilizar') avisos.push(`<div class="rev-aviso info">Marcada como no contabilizada: ${esc(MOTIVOS[f.motivo_no || ''] || '')}${f.motivo_detalle ? '. ' + esc(f.motivo_detalle) : ''}. El cliente lo ve en su área. Puedes cambiar la decisión.</div>`);
     if (f.contabilizado_at && f.cegid && f.cegid.pdf === false && cli?.tipo_persona === 'sl') avisos.push(`<div class="rev-aviso naranja">El PDF no se ha adjuntado en Cegid${f.cegid.errorPdf ? ' (' + esc(String(f.cegid.errorPdf)) + ')' : ''}. Adjúntalo a mano si hace falta.</div>`);
     if (f.contabilizado_at && f.cegid?.errorAsiento) avisos.push(`<div class="rev-aviso roja"><strong>Revisa el asiento en Cegid:</strong> la factura está dada de alta, pero no se ha podido poner la cuenta de la retención o del IVA (${esc(String(f.cegid.errorAsiento))}).</div>`);
-    const dups = f.contabilizado_at ? [] : duplicadas(f, d);
-    if (dups.length) avisos.push(`<div class="rev-aviso ${dups.some((x) => x.segura) ? 'roja' : 'naranja'}"><strong>${dups.some((x) => x.segura) ? 'Duplicada' : 'Posible duplicada'}</strong> : ${dups.map((x) => esc(x.texto)).join('; ')}.</div>`);
     $('rev-avisos').innerHTML = avisos.join('');
-    $('l-dup-ok').hidden = !(dups.length || /duplicada/i.test(f.error_cegid || '') || d.duplicada_ok);
-    ($('f-dup-ok') as HTMLInputElement).checked = !!d.duplicada_ok;
+    dupAvisada = false; ($('f-dup-ok') as HTMLInputElement).checked = !!d.duplicada_ok;
     // Plantilla: marcada de entrada si el proveedor aún no tiene y la lectura no salió verde.
     const nifT = String(tercero(d).nif || '').toUpperCase();
     $('t-plantilla').textContent = conPlantilla.has(nifT) ? 'Actualizar la plantilla de este proveedor' : 'Guardar como plantilla de este proveedor';
@@ -793,7 +826,7 @@ export const prerender = true;
     pintarNombres();
     comprobarCuadre();
     $('rev-ficha').hidden = true;
-    if (['pendientes', 'error'].includes(situacion(f).clave)) aplicarFicha('abrir');
+    if (['pendientes', 'error'].includes(situacion(f).clave)) { aplicarFicha('abrir'); void leerConEjemplo(); }
     const bloqueada = !!f.contabilizado_at;
     for (const el of $('rev-form').querySelectorAll('input, select, button')) (el as HTMLInputElement).disabled = bloqueada;
     ($('rev-eliminar') as HTMLButtonElement).disabled = false; // se puede eliminar aunque esté contabilizada (avisa de Cegid)
@@ -919,7 +952,7 @@ export const prerender = true;
     const cambios: Record<string, unknown> = { datos_revisados: d, grupo, revisado_at: new Date().toISOString(), revisado_por: emailAdmin };
     if (decision === 'contabilizar') {
       const r = paraContabilizar(actual, d, grupo);
-      if (r.error) return mensaje(r.error, false);
+      if (r.error) { if (/duplicada/i.test(r.error)) { dupAvisada = true; pintarDuplicadas(); } return mensaje(r.error, false); }
       d = r.d;
       Object.assign(cambios, { datos_revisados: d, decision, motivo_no: null, motivo_detalle: null, error_cegid: null });
     } else if (decision === 'no_contabilizar') {
@@ -1141,7 +1174,7 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
 
   async function cargar() {
     const { data, error } = await supabase!.from('facturas_lectura')
-      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, comentario, actividad, clientes(nombre, tipo_persona, cegid_empresa_codigo, idioma, modelos, email))')
+      .select('factura_id, estado, motivos, datos, datos_revisados, grupo, decision, motivo_no, motivo_detalle, contabilizado_at, cegid, error_cegid, leido_at, revisado_at, facturas_subidas(id, referencia, nombre_archivo, carpeta, storage_path, drive_file_id, cliente_id, comentario, actividad, clientes(nombre, tipo_persona, cegid_empresa_codigo, idioma, modelos, email))')
       .order('leido_at', { ascending: false }).limit(500);
     if (error) { $('rev-resumen').textContent = 'No se han podido cargar las facturas: ' + error.message; return; }
     filas = (data || []) as unknown as Fila[];
@@ -1157,8 +1190,10 @@ Se borra del portal y del área del cliente, y su archivo de Drive va a la papel
     conPlantilla.clear();
     for (const p of pls || []) conPlantilla.add(String((p as { nif: string }).nif).toUpperCase());
     fichas.vaciar();
-    for (const f of [...filas].reverse()) {
-      aprenderFicha(f); const t = tercero(datosDe(f)); if (f.grupo && t.nif) grupoPorNif.set(claveNif(f, String(t.nif)), esSociedad(f) ? f.grupo.slice(0, 3) : f.grupo); }
+    // Fichas: manda la última revisada, no la última leída (se pueden leer varias a la vez y corregirlas en otro orden).
+    const cuando = (f: Fila) => Date.parse(f.revisado_at || f.leido_at) || 0;
+    for (const f of [...filas].sort((a, b) => cuando(a) - cuando(b))) aprenderFicha(f);
+    for (const f of [...filas].reverse()) { const t = tercero(datosDe(f)); if (f.grupo && t.nif) grupoPorNif.set(claveNif(f, String(t.nif)), esSociedad(f) ? f.grupo.slice(0, 3) : f.grupo); }
     const clientes = new Map(filas.map((f) => [f.facturas_subidas?.cliente_id || '', f.facturas_subidas?.clientes?.nombre || '']));
     const sel = $('rev-cliente') as HTMLSelectElement;
     sel.innerHTML = '<option value="">Todos</option>' + [...clientes].filter(([id]) => id).sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');

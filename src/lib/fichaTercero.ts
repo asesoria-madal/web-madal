@@ -2,7 +2,7 @@
 // nombre en /portal/revision se proponen la misma cuenta o grupo, el IVA y la retención de la última vez.
 // No hay tabla aparte: sale de `facturas_lectura`. Manda la última factura del mismo cliente nuestro; si no hay, la última
 // de cualquier otro del mismo tipo (autónomo o sociedad, porque unos usan grupos y las otras cuentas).
-export type FichaTercero = { nif: string; nombre: string; grupo: string; ivaPct: number | null; sinIva: string; retPct: number | null; referencia: string };
+export type FichaTercero = { nif: string; nombre: string; grupo: string; ivaPct: number | null; sinIva: string; retPct: number | null; referencia: string; facturaId?: number };
 export type OrigenFicha = { clienteId: string; sl: boolean; emitida: boolean };
 
 export const normNif = (s?: string | null) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
