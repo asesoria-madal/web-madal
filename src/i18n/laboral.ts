@@ -126,7 +126,7 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       vacioTitle: 'Todavía no tienes trabajadores',
       vacioIntro: 'Cuando vayas a contratar a alguien, empieza por aquí. Es sencillo y nosotros nos encargamos del resto:',
       pasos: [
-        'Rellenas el formulario de alta con los datos del trabajador y del contrato (unos 10 minutos, y mejor con 3 días o más de antelación).',
+        'Rellenas el formulario de alta con los datos del trabajador y del contrato (unos 10 minutos, y con al menos 3 días hábiles de antelación).',
         'Nosotros lo damos de alta en nómina, hacemos el alta en la Seguridad Social y el contrato.',
         'Desde el mes de su alta, cada mes nos mandas aquí las incidencias antes del día 20 (horas extra, vacaciones, bajas…) y preparamos las nóminas.',
       ],
@@ -223,7 +223,7 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       vacioTitle: 'Encara no tens treballadors',
       vacioIntro: 'Quan vagis a contractar algú, comença per aquí. És senzill i nosaltres ens encarreguem de la resta:',
       pasos: [
-        "Omples el formulari d'alta amb les dades del treballador i del contracte (uns 10 minuts, i millor amb 3 dies o més d'antelació).",
+        "Omples el formulari d'alta amb les dades del treballador i del contracte (uns 10 minuts, i amb almenys 3 dies feiners d'antelació).",
         "Nosaltres el donem d'alta a nòmina, fem l'alta a la Seguretat Social i el contracte.",
         "Des del mes de la seva alta, cada mes ens envies aquí les incidències abans del dia 20 (hores extra, vacances, baixes…) i preparem les nòmines.",
       ],
@@ -320,7 +320,7 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       vacioTitle: 'You have no employees yet',
       vacioIntro: 'When you are about to hire someone, start here. It is simple and we take care of the rest:',
       pasos: [
-        'You fill in the hiring form with the employee’s and contract details (about 10 minutes, ideally 3 or more days in advance).',
+        'You fill in the hiring form with the employee’s and contract details (about 10 minutes, at least 3 working days in advance).',
         'We register them in payroll, do the Social Security registration and the contract.',
         'From the month they start, you send us the payroll changes here each month before the 20th (overtime, holidays, sick leave…) and we prepare the payslips.',
       ],
