@@ -2121,3 +2121,17 @@ create policy "admin gestiona reglas de banco" on banco_reglas for all
 drop policy if exists "admin gestiona movimientos de banco" on banco_movimientos;
 create policy "admin gestiona movimientos de banco" on banco_movimientos for all
   using (auth.uid() in (select auth_user_id from portal_admins)) with check (auth.uid() in (select auth_user_id from portal_admins));
+
+-- ============================================================================
+-- 2026-12-31: auditoría de seguridad (ver ../AUDITORIA-SEGURIDAD-2026-12-31.md, M2). YA EJECUTADO en producción.
+-- Antes, `anon` tenía GRANT de lectura en todas las tablas y solo RLS impedía leerlas. Ahora:
+--  - sin sesión (`anon`) no hay ningún permiso sobre las tablas de `public` (el portal siempre trabaja con sesión
+--    y los formularios públicos escriben por los endpoints con la service role);
+--  - las tablas internas solo las usa `service_role` (n8n y los endpoints).
+-- altas_trabajadores y bajas_trabajadores NO van en la lista: las lee el portal con sesión (portalLaboral.ts).
+revoke all on table
+  public.leads, public.borradores_envios, public.constituciones_formulario,
+  public.seguimiento_negocios, public.obligaciones_censales,
+  public.portal_accesos, public.alta_nuevos_autonomos, public.traspasos_nuevos
+from anon, authenticated;
+revoke all on all tables in schema public from anon;

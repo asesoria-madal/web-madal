@@ -51,6 +51,13 @@ Si algún día se recrea el proyecto de Supabase desde cero, esto hay que rehace
 - **Triggers de Supabase hacia n8n** (creados a mano en Database > Triggers; **no están en `schema.sql`**): `cliente-nuevo` (AFTER INSERT en `clientes`, onboarding), uno en `alta_nuevos_autonomos` y otro en `traspasos_nuevos` (`Responden formulario`). Cada uno hace POST a un webhook de **producción** de `n8n.asesoriamadal.es` con una cabecera secreta que debe coincidir con la credencial Header Auth del nodo Webhook; si no coincide, n8n responde 403 y no deja ejecución (fallo silencioso). Diagnóstico en el SQL editor: `select status_code, left(content,100) from net._http_response order by created desc;`.
 - El trigger `on_auth_user_created` → `vincular_cliente_nuevo()` (que rellena `auth_user_id` en el primer login) **sí** está en `schema.sql`.
 
+- **Seguridad, desde la auditoría del 2026-12-31** (detalle en `../AUDITORIA-SEGURIDAD-2026-12-31.md`):
+  - Supabase → Authentication → Sign In / Providers → **«Allow new users to sign up» desactivado**. Las cuentas solo las crea n8n con la API de administración (`generate_link`), que sigue funcionando así.
+  - Supabase: **sin permisos para `anon` en ninguna tabla de `public`**, y sin permisos para `anon` ni `authenticated` en `leads`, `borradores_envios`, `constituciones_formulario`, `seguimiento_negocios`, `obligaciones_censales`, `portal_accesos`, `alta_nuevos_autonomos` y `traspasos_nuevos` (solo `service_role`). Si se crea una tabla que el portal deba leer, hay que darle `grant select … to authenticated` en su migración.
+  - Vercel → Firewall → regla **«Limite API»**: 30 peticiones por minuto e IP en `/api/` (responde 429). n8n llama a `/api/documentos-alta` y `/api/documentos-red` 10 veces por vuelta como mucho: si algún día manda más, subir el límite.
+  - Vercel → Deployment Protection: **Vercel Authentication** en las previews (estaba ya). Retención: cancelados y con error 1 día, previews 1 semana, producción 30 días.
+  - El equipo de Vercel se llama `asesoria-madal1` en las URL del panel (no `asesoria-madal`, que da 404).
+
 ## 6. Pasos manuales del día a día (hasta que n8n los automatice)
 
 Todos se hacen en el **Table Editor de Supabase**. Son exactamente las tareas que los workflows de n8n deben ir asumiendo.
