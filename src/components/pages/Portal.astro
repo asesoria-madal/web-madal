@@ -694,10 +694,21 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
   import { iniciarLaboral } from '../../scripts/portalLaboral';
   import { renderAvisos } from '../../scripts/portalAvisos';
   import { pintarTablero, type DatosTablero } from '../../scripts/portalTablero';
+  import { track } from '../../scripts/analytics';
 
   // Textos que necesita este script (viajan serializados desde el servidor,
   // ya en el idioma de la página) y locale para formatear fechas/importes.
   const I18N = JSON.parse(document.getElementById('portal-i18n')?.textContent || '{}');
+
+  // Umami en el portal (2026-12-31, Hugo): saber si entran los clientes y qué miran. Eventos anónimos,
+  // igual que el resto de la web (sin cookies, sin NIF, nombre ni correo; ver la política de cookies):
+  // portal_entra (tipo de cliente), portal_seccion, portal_subpestana, portal_sube (carpeta y nº de
+  // archivos), portal_login_error (motivo) y portal_pide_correo (tipo). Solo se mide con la sesión de
+  // un cliente: con la de un admin, medirPortal queda en false y además se pone umami.disabled en
+  // localStorage, que hace que Umami ignore ese navegador en toda la web (las visitas del equipo
+  // no cuentan). Para volver a contar un navegador: localStorage.removeItem('umami.disabled').
+  let medirPortal = false;
+  const medir = (evento: string, datos?: Record<string, unknown>) => { if (medirPortal) track(evento, datos); };
   const LOCALE = (document.querySelector('.portal-page') as HTMLElement | null)?.dataset.locale || 'es-ES';
 
   function tpl(str: string, vars: Record<string, string | number>): string {
@@ -847,6 +858,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     link.addEventListener('click', () => {
       menu(false);
       const target = link.dataset.panel;
+      if (target && !link.classList.contains('active')) medir('portal_seccion', { seccion: target });
       navLinks.forEach((l) => l.classList.toggle('active', l === link));
       panels.forEach((p) => { p.hidden = p.dataset.panel !== target; });
     });
@@ -1277,6 +1289,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
 
     document.querySelectorAll<HTMLButtonElement>('.mf-tab').forEach((b) => b.addEventListener('click', () => {
       mfTipo = b.dataset.mfTipo === 'emitida' ? 'emitida' : 'recibida';
+      medir('portal_subpestana', { seccion: 'facturas', vista: mfTipo });
       document.querySelectorAll('.mf-tab').forEach((x) => x.classList.toggle('is-active', x === b));
       pintarMisFacturas();
     }));
@@ -1493,6 +1506,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
     // --- Modelos presentados (2026-11-20) ---
     const JUSTIFICANTE_URL = 'https://n8n.asesoriamadal.es/webhook/justificante-portal';
     document.querySelectorAll<HTMLButtonElement>('.pf-tab').forEach((b) => b.addEventListener('click', () => {
+      medir('portal_subpestana', { seccion: 'prevision', vista: b.dataset.pfVista || '' });
       document.querySelectorAll('.pf-tab').forEach((x) => x.classList.toggle('is-active', x === b));
       (document.getElementById('pf-vista-actual') as HTMLElement).hidden = b.dataset.pfVista !== 'actual';
       (document.getElementById('pf-vista-modelos') as HTMLElement).hidden = b.dataset.pfVista !== 'modelos';
@@ -1949,6 +1963,8 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       }
 
       if (adminRow) {
+        medirPortal = false;
+        try { localStorage.setItem('umami.disabled', '1'); } catch { /* navegador sin localStorage */ }
         await renderAdmin();
         return;
       }
@@ -1969,6 +1985,10 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
       docAdminNotas.forEach((n) => { n.hidden = true; });
       aplicarCliente(cliente as ClienteRow);
       showOnly(dashEl);
+      if (!medirPortal) {
+        medirPortal = true;
+        medir('portal_entra', { tipo: (cliente as ClienteRow).tipo_persona || 'desconocido' });
+      }
     }
 
     // --- Alta manual de cliente (vía /api/alta-cliente) ---
@@ -2121,6 +2141,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
           : /rate|too many|429/i.test(codigo + ' ' + error.message) ? I18N.login.tooMany
           : I18N.login.otherError;
         avisoLogin(texto, 'is-error');
+        track('portal_login_error', { motivo: codigo || 'otro' });
         return;
       }
       loginMsg.hidden = true;
@@ -2137,6 +2158,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         return;
       }
       avisoLogin(I18N.login.sending);
+      track('portal_pide_correo', { tipo });
       let ok = false;
       try {
         const res = await fetch('/api/portal-login', {
@@ -2302,6 +2324,7 @@ const textosCarpeta = { subir: t.doc.subir, foto: t.facturas.cameraSubmit, ver: 
         }
         subidas++;
       }
+      if (subidas > 0) medir('portal_sube', { carpeta, archivos: subidas });
 
       if (fallos === 0) {
         const ok = subidas > 1 ? tpl(I18N.facturas.okMany, { n: subidas }) : I18N.facturas.okOne;
