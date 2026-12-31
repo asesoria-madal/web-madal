@@ -2135,3 +2135,39 @@ revoke all on table
   public.portal_accesos, public.alta_nuevos_autonomos, public.traspasos_nuevos
 from anon, authenticated;
 revoke all on all tables in schema public from anon;
+
+-- ---------------------------------------------------------------------------
+-- 2026-12-31 (Hugo): contrato de encargado del tratamiento aceptado en el apartado Laboral del portal.
+-- ---------------------------------------------------------------------------
+-- Una fila por cliente y versión del contrato (src/lib/encargoTratamiento.ts). La inserta solo api/encargo-tratamiento
+-- con la service role, después de comprobar que la sesión es la del propio cliente. El cliente (y los administradores)
+-- la leen para saber si ya está aceptado y descargar el justificante. Sin clave ajena a clientes a propósito: es la
+-- prueba de lo aceptado y no debe desaparecer si se borra la ficha.
+create table if not exists aceptaciones_encargo (
+  id uuid primary key,
+  cliente_id text not null,
+  nombre_cliente text not null,
+  version text not null,
+  idioma text not null,
+  firmante text not null,
+  dni text not null,
+  usuario text not null,
+  auth_user_id uuid not null,
+  declaraciones jsonb not null,
+  texto_sha256 text not null,
+  ip text,
+  navegador text,
+  aceptado_at timestamptz not null,
+  pdf_base64 text not null,
+  unique (cliente_id, version)
+);
+alter table aceptaciones_encargo enable row level security;
+revoke all on aceptaciones_encargo from anon, authenticated;
+grant all on aceptaciones_encargo to service_role;
+grant select on aceptaciones_encargo to authenticated;
+drop policy if exists "cliente ve su encargo" on aceptaciones_encargo;
+create policy "cliente ve su encargo" on aceptaciones_encargo for select
+  using (cliente_id in (select c.id from clientes c where c.auth_user_id = auth.uid()));
+drop policy if exists "admin ve los encargos" on aceptaciones_encargo;
+create policy "admin ve los encargos" on aceptaciones_encargo for select
+  using (auth.uid() in (select auth_user_id from portal_admins));

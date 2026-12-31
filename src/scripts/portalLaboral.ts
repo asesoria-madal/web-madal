@@ -9,6 +9,7 @@ import {
   TIPOS_INCIDENCIA, TIPO_POR_CLAVE, tipoPorNombre, nombreTipo, plazoIncidencias, DIA_LIMITE_INCIDENCIAS,
   type IdiomaPortal, type TipoIncidencia,
 } from '../lib/incidenciasLaborales';
+import { TEXTOS_ENCARGO, VERSION_ENCARGO } from '../lib/encargoTratamiento';
 
 type Fila = Record<string, any>;
 interface Estado {
@@ -570,6 +571,77 @@ function engancharEventos() {
   $('lab-sin-inc').addEventListener('click', () => void sinIncidencias());
 }
 
+// --- Contrato de encargado del tratamiento (2026-12-31) ---------------------------------------------------------
+// El cliente lo acepta una vez por versión (api/encargo-tratamiento); hasta entonces solo ve la tarjeta de aceptación.
+// Un administrador ve el apartado igualmente, con un aviso. Si la consulta falla (p. ej. falta la tabla), no se bloquea.
+let encargoEnganchado = false;
+let encargoId: string | null = null;
+
+async function comprobarEncargo(): Promise<boolean> {
+  const te = TEXTOS_ENCARGO[E!.lang];
+  const { data, error } = await E!.supabase.from('aceptaciones_encargo')
+    .select('id, firmante, aceptado_at').eq('cliente_id', E!.cliente.id).eq('version', VERSION_ENCARGO).maybeSingle();
+  if (error) console.error('aceptaciones_encargo', error.message);
+  const aceptado = !!data || !!error;
+  encargoId = data?.id ?? null;
+  $('lab-encargo').hidden = aceptado || E!.soloLectura;
+  $('lab-encargo-admin').hidden = aceptado || !E!.soloLectura;
+  $('lab-contenido').hidden = !aceptado && !E!.soloLectura;
+  $('lab-encargo-ok').hidden = !data;
+  if (data) $('lab-encargo-ok-texto').textContent = tpl(te.aceptado, { fecha: fechaCorta(data.aceptado_at), nombre: data.firmante });
+  return aceptado || E!.soloLectura;
+}
+
+function engancharEncargo() {
+  if (encargoEnganchado) return;
+  encargoEnganchado = true;
+  $('lab-encargo-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!E) return;
+    const te = TEXTOS_ENCARGO[E.lang];
+    const msg = $('lab-encargo-msg');
+    const btn = $<HTMLButtonElement>('lab-encargo-btn');
+    const firmante = $<HTMLInputElement>('lab-encargo-firmante').value.trim();
+    const dni = $<HTMLInputElement>('lab-encargo-dni').value.trim();
+    const acepto = $<HTMLInputElement>('lab-encargo-acepto').checked;
+    const representa = $<HTMLInputElement>('lab-encargo-representa').checked;
+    msg.hidden = true;
+    if (firmante.length < 3 || !dni || !acepto || !representa) { msg.textContent = te.errorCampos; msg.hidden = false; return; }
+    btn.disabled = true;
+    btn.textContent = te.enviando;
+    try {
+      const { data: { session } } = await E.supabase.auth.getSession();
+      const r = await fetch('/api/encargo-tratamiento', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
+        body: JSON.stringify({ cliente_id: E.cliente.id, idioma: E.lang, firmante, dni, acepto, representa }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) { msg.textContent = j.error || te.errorServidor; msg.hidden = false; return; }
+      if (await comprobarEncargo()) { await cargarDatos(); await pintar(); }
+    } catch {
+      msg.textContent = te.errorServidor;
+      msg.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = te.boton;
+    }
+  });
+  $('lab-encargo-pdf').addEventListener('click', async (ev) => {
+    ev.preventDefault();
+    if (!E || !encargoId) return;
+    const { data } = await E.supabase.from('aceptaciones_encargo').select('pdf_base64').eq('id', encargoId).maybeSingle();
+    if (!data?.pdf_base64) return;
+    const bytes = Uint8Array.from(atob(data.pdf_base64), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `encargado-tratamiento-${E.cliente.id}-${VERSION_ENCARGO}.pdf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+}
+
 export async function iniciarLaboral(supabase: any, cliente: { id: string; nombre: string; email?: string | null }, opciones: { lang: IdiomaPortal; soloLectura: boolean }) {
   const [act] = mesesDisponibles();
   const cambioDeCliente = !E || E.cliente.id !== cliente.id;
@@ -580,8 +652,10 @@ export async function iniciarLaboral(supabase: any, cliente: { id: string; nombr
     mes: cambioDeCliente || !E ? act : E.mes, enviando: false, sondeos: 0, temporizador: undefined,
   };
   engancharEventos();
+  engancharEncargo();
   mostrarErrores([]);
   mensaje('', '');
+  if (!(await comprobarEncargo())) return;
   await cargarDatos();
   await pintar();
 }

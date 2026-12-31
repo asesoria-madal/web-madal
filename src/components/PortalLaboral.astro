@@ -3,16 +3,49 @@
 // textos fijos; todo lo que depende del cliente (trabajadores, plantillas, estados) lo rellena el script.
 // Se incluye dentro de <section data-panel="laboral"> en components/pages/Portal.astro.
 import { LABORAL } from '../i18n/laboral';
+import { TEXTOS_ENCARGO } from '../lib/encargoTratamiento';
 import type { Locale } from '../i18n/ui';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const t = LABORAL[lang];
+const te = TEXTOS_ENCARGO[lang];
 ---
 
 <h2>{t.title}</h2>
 <p>{t.intro}</p>
 <p id="lab-solo-lectura" class="lab-nota" hidden>{t.soloLectura}</p>
+
+<!-- Contrato de encargado del tratamiento: hasta que el cliente lo acepta, es lo único que ve (src/lib/encargoTratamiento.ts) -->
+<p id="lab-encargo-admin" class="lab-nota lab-encargo-aviso" hidden>{te.pendienteAdmin}</p>
+<div class="lab-card" id="lab-encargo" hidden>
+  <h3>{te.titulo}</h3>
+  <p>{te.intro}</p>
+  <details class="lab-encargo-texto">
+    <summary>{te.ver}</summary>
+    <p>{te.partes}</p>
+    {te.clausulas.map((c) => (
+      <>
+        <h4>{c.titulo}</h4>
+        {c.texto.map((x) => <p>{x}</p>)}
+      </>
+    ))}
+  </details>
+  <form id="lab-encargo-form" class="lab-encargo-form" novalidate>
+    <label class="field">{te.firmante}
+      <input type="text" id="lab-encargo-firmante" autocomplete="name" maxlength="120" required />
+    </label>
+    <label class="field">{te.dni}
+      <input type="text" id="lab-encargo-dni" maxlength="12" required />
+    </label>
+    <label class="lab-check"><input type="checkbox" id="lab-encargo-acepto" required /> {te.acepto}</label>
+    <label class="lab-check"><input type="checkbox" id="lab-encargo-representa" required /> {te.representa}</label>
+    <p id="lab-encargo-msg" class="portal-msg is-error" role="alert" hidden></p>
+    <button type="submit" id="lab-encargo-btn" class="btn btn-primary">{te.boton}</button>
+  </form>
+</div>
+
+<div id="lab-contenido">
 
 <!-- Incidencias del mes -->
 <div class="lab-card" id="lab-incidencias">
@@ -80,7 +113,18 @@ const t = LABORAL[lang];
   <ul id="lab-altas-lista" class="lab-lista"></ul>
 </div>
 
+<p id="lab-encargo-ok" class="lab-nota" hidden><span id="lab-encargo-ok-texto"></span> <a href="#" id="lab-encargo-pdf">{te.descargar}</a></p>
+</div>
+
 <style is:global>
+  .lab-encargo-texto { margin: .75rem 0 1rem; }
+  .lab-encargo-texto summary { cursor: pointer; font-weight: 600; }
+  .lab-encargo-texto > :not(summary) { font-size: .9rem; }
+  .lab-encargo-texto h4 { margin: 1rem 0 .25rem; }
+  .lab-encargo-form { display: grid; gap: .75rem; max-width: 34rem; }
+  .lab-check { display: flex; gap: .5rem; align-items: flex-start; }
+  .lab-check input { margin-top: .25rem; }
+  .lab-encargo-aviso { font-weight: 600; }
   .lab-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 1.25rem 1.4rem; margin-top: 1.4rem; background: var(--paper); }
   .lab-card h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
   .lab-card h4, #lab-altas h4, #lab-bajas h4 { margin: 1.2rem 0 0.5rem; font-size: 0.95rem; }

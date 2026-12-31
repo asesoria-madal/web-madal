@@ -11,7 +11,7 @@ export type JustificanteDatos = {
 
 // Las fuentes estándar de PDF solo cubren WinAnsi: lo que no esté, sin diacrítico o fuera (igual que documentos-alta.ts).
 const EXTRA: Record<string, string> = { ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ı: 'i' };
-const winAnsi = (s: string) => [...s.replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ')].map((c) => {
+export const winAnsi = (s: string) => [...s.replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ')].map((c) => {
   if (/[\x20-\x7E\xA1-\xFF€]/.test(c)) return c;
   const base = EXTRA[c] ?? c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   return /^[\x20-\x7E\xA1-\xFF]*$/.test(base) ? base : '';
