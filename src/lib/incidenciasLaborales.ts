@@ -102,12 +102,13 @@ export function tipoPorNombre(texto: string): TipoIncidencia | undefined {
   return TIPOS_INCIDENCIA.find((t) => t.clave === x || Object.values(t.nombre).some((v) => v.toLowerCase() === x));
 }
 
-/** Día del mes límite para entregar la plantilla (decisión de Hugo, 2026-11-21). */
-export const DIA_LIMITE_INCIDENCIAS = 15;
+/** Día del mes límite para entregar la plantilla. Desde el 2026-12-31 (Hugo) la nómina es la del MES EN CURSO:
+ *  las incidencias se cierran el día 20 del propio mes (antes: el 15 del mes siguiente, con el mes ya cerrado). */
+export const DIA_LIMITE_INCIDENCIAS = 20;
 
-/** Fin de plazo de la nómina de un mes: el día límite del mes SIGUIENTE (las nóminas se preparan con el mes ya cerrado). */
+/** Fin de plazo de la nómina de un mes: el día límite del MISMO mes (la nómina se calcula del 21 al 25 y se paga ese mes). */
 export function plazoIncidencias(anio: number, mes: number): Date {
-  return new Date(anio, mes, DIA_LIMITE_INCIDENCIAS, 23, 59, 59); // mes (1-12) como índice = mes siguiente
+  return new Date(anio, mes - 1, DIA_LIMITE_INCIDENCIAS, 23, 59, 59);
 }
 
 // Las causas de baja ya no viven aquí: las pide el formulario /formulario-laboral-baja (i18n/formularioBaja.ts)

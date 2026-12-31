@@ -55,12 +55,13 @@ function fechaCorta(iso: string): string {
 }
 const nombreMes = (mes: number) => MESES_LABORAL[E!.lang][mes - 1];
 
-/** Mes que acaba de terminar (el de la nómina que se prepara, por defecto) y el anterior a ese (envíos con retraso). */
+/** Mes en curso (el de la nómina que se prepara, por defecto) y el anterior (lo que pasó después de su cierre del día 20,
+ *  que se regulariza en la nómina siguiente). Calendario del mes en curso desde el 2026-12-31. */
 function mesesDisponibles(): { anio: number; mes: number }[] {
   const atras = (a: number, m: number) => (m === 1 ? { anio: a - 1, mes: 12 } : { anio: a, mes: m - 1 });
   const hoy = new Date();
-  const ult = atras(hoy.getFullYear(), hoy.getMonth() + 1);
-  return [ult, atras(ult.anio, ult.mes)];
+  const act = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1 };
+  return [act, atras(act.anio, act.mes)];
 }
 
 const empleadosActivos = () => E!.empleados.filter((e) => !e.fecha_baja);
