@@ -1584,7 +1584,7 @@ create table if not exists incidencias_cargas (
   anio integer not null,
   mes integer not null check (mes between 1 and 12),
   nombre_archivo text,
-  estado text not null default 'pendiente',  -- subiendo (el navegador aún inserta las filas) | pendiente (lista para n8n) | cargada | con_errores | sustituida
+  estado text not null default 'pendiente',  -- subiendo (el navegador aún inserta las filas) | pendiente (lista para n8n) | cargada | con_errores | sustituida | regularizar (mes ya cerrado: no se toca DiezNom, va en la nómina siguiente)
   resumen jsonb,                             -- lo que escribe n8n: cargadas, errores, por revisar
   created_at timestamptz not null default now(),
   procesada_at timestamptz,

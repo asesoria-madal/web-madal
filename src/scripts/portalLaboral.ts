@@ -107,6 +107,7 @@ async function pintar(): Promise<void> {
   let clase = 'lab-chip is-pend';
   if (carga) {
     if (carga.estado === 'pendiente') { textoEstado = t.inc.estado.pendiente; clase = 'lab-chip is-proc'; }
+    else if (carga.estado === 'regularizar') { textoEstado = t.inc.estado.regularizar; clase = 'lab-chip is-proc'; }
     else if (carga.estado === 'con_errores') { textoEstado = t.inc.estado.conErrores; clase = 'lab-chip is-err'; }
     else if (total === 0) { textoEstado = t.inc.estado.sinIncidencias; clase = 'lab-chip is-ok'; }
     else { textoEstado = t.inc.estado.cargada; clase = 'lab-chip is-ok'; }

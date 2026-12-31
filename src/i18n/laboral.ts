@@ -11,11 +11,11 @@ export interface TextosLaboral {
   inc: {
     title: string; intro: string; mesLabel: string; mesActual: string; mesAnterior: string;
     plazo: string; plazoVencido: string;
-    estado: { sinEnviar: string; pendiente: string; cargada: string; conErrores: string; sinIncidencias: string };
+    estado: { sinEnviar: string; pendiente: string; cargada: string; conErrores: string; sinIncidencias: string; regularizar: string };
     descargar: string; subir: string; sinIncidencias: string; confirmarSin: string; sinTrabajadores: string;
     leyendo: string; subiendo: string; hecho: string; sustituye: string; resultado: string;
     cols: { fila: string; trabajador: string; tipo: string; estado: string; detalle: string };
-    estadoLinea: { pendiente: string; cargada: string; revisar: string; error: string };
+    estadoLinea: { pendiente: string; cargada: string; revisar: string; error: string; regularizar: string };
     notaRevisar: string; errorGenerico: string; erroresPlantilla: string; ultimaCarga: string;
   };
   // Errores al leer la plantilla ({fila}, {mes})
@@ -69,12 +69,13 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       mesActual: '{mes} (este mes)',
       mesAnterior: '{mes} (lo que pasó después del día 20)',
       plazo: 'Plazo para enviarlas: hasta el {fecha}.',
-      plazoVencido: 'El plazo terminó el {fecha}. Puedes subirlas igualmente, pero no podemos garantizar que entren en la nómina de este mes.',
+      plazoVencido: 'El plazo terminó el {fecha}. Puedes subirlas igualmente: la nómina de este mes ya está cerrada, así que entrarán como regularización en la del mes siguiente.',
       estado: {
         sinEnviar: 'Sin enviar',
         pendiente: 'Recibida, procesándose…',
         cargada: 'Recibida y cargada',
         conErrores: 'Recibida, con filas por corregir',
+        regularizar: 'Recibida fuera de plazo: entra en la nómina del mes siguiente',
         sinIncidencias: 'Nos has indicado que este mes no hay incidencias',
       },
       descargar: 'Descargar plantilla de {mes}',
@@ -88,7 +89,7 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       sustituye: 'Si ya habías enviado la de este mes, esta la sustituye.',
       resultado: 'Resultado de tu último envío',
       cols: { fila: 'Fila', trabajador: 'Trabajador', tipo: 'Incidencia', estado: 'Estado', detalle: 'Detalle' },
-      estadoLinea: { pendiente: 'Pendiente', cargada: 'Cargada', revisar: 'La revisamos nosotros', error: 'Por corregir' },
+      estadoLinea: { pendiente: 'Pendiente', cargada: 'Cargada', revisar: 'La revisamos nosotros', error: 'Por corregir', regularizar: 'En la nómina del mes siguiente' },
       notaRevisar: '«La revisamos nosotros» no es un error: algo (por ejemplo una baja médica) necesita que lo comprobemos a mano.',
       errorGenerico: 'No hemos podido enviar la plantilla. Inténtalo de nuevo y, si sigue fallando, escríbenos.',
       erroresPlantilla: 'La plantilla tiene filas que corregir antes de enviarla:',
@@ -165,12 +166,13 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       mesActual: '{mes} (aquest mes)',
       mesAnterior: '{mes} (el que va passar després del dia 20)',
       plazo: "Termini per enviar-les: fins al {fecha}.",
-      plazoVencido: "El termini va acabar el {fecha}. Les pots pujar igualment, però no podem garantir que entrin a la nòmina d'aquest mes.",
+      plazoVencido: "El termini va acabar el {fecha}. Les pots pujar igualment: la nòmina d'aquest mes ja està tancada, així que entraran com a regularització a la del mes següent.",
       estado: {
         sinEnviar: 'Sense enviar',
         pendiente: 'Rebuda, processant-se…',
         cargada: 'Rebuda i carregada',
         conErrores: 'Rebuda, amb files per corregir',
+        regularizar: 'Rebuda fora de termini: entra a la nòmina del mes següent',
         sinIncidencias: "Ens has indicat que aquest mes no hi ha incidències",
       },
       descargar: 'Descarregar plantilla de {mes}',
@@ -184,7 +186,7 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       sustituye: "Si ja havies enviat la d'aquest mes, aquesta la substitueix.",
       resultado: "Resultat de l'últim enviament",
       cols: { fila: 'Fila', trabajador: 'Treballador', tipo: 'Incidència', estado: 'Estat', detalle: 'Detall' },
-      estadoLinea: { pendiente: 'Pendent', cargada: 'Carregada', revisar: 'La revisem nosaltres', error: 'Per corregir' },
+      estadoLinea: { pendiente: 'Pendent', cargada: 'Carregada', revisar: 'La revisem nosaltres', error: 'Per corregir', regularizar: 'A la nòmina del mes següent' },
       notaRevisar: "«La revisem nosaltres» no és un error: alguna cosa (per exemple una baixa mèdica) necessita que ho comprovem a mà.",
       errorGenerico: "No hem pogut enviar la plantilla. Torna-ho a provar i, si continua fallant, escriu-nos.",
       erroresPlantilla: 'La plantilla té files per corregir abans d’enviar-la:',
@@ -261,12 +263,13 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       mesActual: '{mes} (this month)',
       mesAnterior: '{mes} (anything after the 20th)',
       plazo: 'Deadline to send them: {fecha}.',
-      plazoVencido: 'The deadline was {fecha}. You can still upload them, but we cannot guarantee they will be included in this month’s payroll.',
+      plazoVencido: 'The deadline was {fecha}. You can still upload them: this month’s payroll is already closed, so they will be included as an adjustment in next month’s payroll.',
       estado: {
         sinEnviar: 'Not sent',
         pendiente: 'Received, being processed…',
         cargada: 'Received and loaded',
         conErrores: 'Received, some rows need fixing',
+        regularizar: 'Received after the deadline: it goes into next month’s payroll',
         sinIncidencias: 'You told us there are no changes this month',
       },
       descargar: 'Download {mes} template',
@@ -280,7 +283,7 @@ export const LABORAL: Record<'es' | 'ca' | 'en', TextosLaboral> = {
       sustituye: 'If you already sent this month’s, this one replaces it.',
       resultado: 'Result of your last submission',
       cols: { fila: 'Row', trabajador: 'Employee', tipo: 'Change', estado: 'Status', detalle: 'Details' },
-      estadoLinea: { pendiente: 'Pending', cargada: 'Loaded', revisar: 'We will check it', error: 'To fix' },
+      estadoLinea: { pendiente: 'Pending', cargada: 'Loaded', revisar: 'We will check it', error: 'To fix', regularizar: 'In next month’s payroll' },
       notaRevisar: '“We will check it” is not an error: something (for example sick leave) needs to be checked by hand.',
       errorGenerico: 'We could not send the template. Please try again and, if it keeps failing, write to us.',
       erroresPlantilla: 'The template has rows to fix before it can be sent:',
