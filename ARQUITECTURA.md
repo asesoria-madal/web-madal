@@ -61,6 +61,7 @@ Al enviar el formulario de traspaso con un plan elegido, el cliente acepta el pr
 - Solo SL: `domicilio_social`.
 - `nombre_razon_social` y `nif_cif` están unificados a propósito: es el mismo dato de negocio bajo dos etiquetas según el tipo.
 - Desde el 2026-11-30: `dia_cobro` (1-15, obligatorio en los dos tipos) y `nss` (número de la Seguridad Social: obligatorio en autónomo, del administrador y opcional en SL). Las mismas dos columnas existen en `alta_nuevos_autonomos` y en `clientes` (allí `dia_cobro` admite 1-28); `Responden formulario` las copia a la ficha si están vacías.
+- Desde el 2027-01-02: `descripcion_actividad` (a qué se dedica, hasta 500 caracteres, obligatoria en los dos tipos; `NULL` en los traspasos anteriores). La usa el workflow `Ayudas para clientes`.
 
 Este formulario **no sube archivos**. La documentación a pedir a la gestoría anterior y a aportar por el cliente se muestra como texto informativo, y el equipo la recoge por email/Drive.
 

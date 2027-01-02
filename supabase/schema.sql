@@ -2171,3 +2171,9 @@ create policy "cliente ve su encargo" on aceptaciones_encargo for select
 drop policy if exists "admin ve los encargos" on aceptaciones_encargo;
 create policy "admin ve los encargos" on aceptaciones_encargo for select
   using (auth.uid() in (select auth_user_id from portal_admins));
+
+-- ---------------------------------------------------------------------------
+-- 2027-01-02 (Edurne): a qué se dedica el cliente, en los formularios de traspaso (autónomo y SL). EJECUTADO por n8n el 02-01-2027.
+-- ---------------------------------------------------------------------------
+-- Obligatoria en el formulario; null en los traspasos anteriores. La usa «Ayudas para clientes» (las SL no tienen epígrafes).
+alter table traspasos_nuevos add column if not exists descripcion_actividad text;

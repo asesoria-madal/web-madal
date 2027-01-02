@@ -94,6 +94,11 @@ const planesInfo: PlanInfo[] = (isAutonomo ? precios.autonomoTiers : precios.pym
       <legend>{t.situacion}</legend>
       <p class="field-hint">{t.situacionHint}</p>
 
+      {/* A qué se dedica (Edurne, 2027-01-02): obligatorio en los dos tipos. */}
+      <label class="field">{isAutonomo ? t.actividadAutonomo : t.actividadSl} <textarea id="fActividad" maxlength="500" rows="2" required></textarea>
+        <span class="field-hint">{t.actividadHint}</span>
+      </label>
+
       {isAutonomo && (
         <>
           <label class="field">{t.fechaAlta} <input type="date" id="fFechaAlta" required /></label>
@@ -439,6 +444,7 @@ const planesInfo: PlanInfo[] = (isAutonomo ? precios.autonomoTiers : precios.pym
         telefono: valor('fTelefono'),
         domicilioFiscal: valor('fDomicilioFiscal'),
         ibanImpuestos: limpiarIban(valor('fIbanImpuestos')),
+        descripcionActividad: valor('fActividad'),
         regimenIvaActual: radioValue('regimenIva') === 'otro' ? (valor('fRegimenIvaOtro') || 'otro') : radioValue('regimenIva'),
         tieneTrabajadores: !!el<HTMLInputElement>('fTrabajadores')?.checked,
         operacionesIntracomunitarias: !!el<HTMLInputElement>('fIntracomunitarias')?.checked,

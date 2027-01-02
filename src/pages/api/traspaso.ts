@@ -64,6 +64,8 @@ function primerCampoInvalido(body: unknown): string | null {
   // Domicilio social: solo SL y solo si es distinto del fiscal.
   if (isAutonomo ? b.domicilioSocial !== undefined : !opcional(b.domicilioSocial, 300)) return 'domicilioSocial';
 
+  // A qué se dedica (Edurne, 2027-01-02): obligatorio en los dos tipos.
+  if (!isNonEmptyString(b.descripcionActividad, 500)) return 'descripcionActividad';
   if (!isNonEmptyString(b.regimenIvaActual, 100)) return 'regimenIvaActual';
   if (isAutonomo) {
     if (typeof b.fechaAltaActividad !== 'string' || !FECHA_PATTERN.test(b.fechaAltaActividad)) return 'fechaAltaActividad';
@@ -220,6 +222,7 @@ export const POST: APIRoute = async ({ request, clientAddress, url }) => {
     // ya leen la hoja de clientes y la Empresa de HubSpot (Número de cuenta).
     iban: limpiarIban(b.ibanImpuestos),
     iban_impuestos: limpiarIban(b.ibanImpuestos),
+    descripcion_actividad: b.descripcionActividad.trim(),
     regimen_iva_actual: b.regimenIvaActual.trim(),
     tiene_trabajadores: b.tieneTrabajadores,
     operaciones_intracomunitarias: b.operacionesIntracomunitarias,
